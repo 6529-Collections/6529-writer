@@ -9,6 +9,9 @@ The choice is deterministic: for each grade from 2 to 7, the review passages are
 taken in turn from different reviews, up to PER_GRADE; passing texts are the shortest whole pages
 graded 8 or 9. Grade-1 passages are left out: each was graded 1 for an untrue statement, which a
 model can only find with the record beside the text, and calibration grades language alone.
+
+Those passages are all curatorial. The other voices' passages are graded by hand in
+judge/calibration/voices.jsonl, each with who graded it, and are appended as they are.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ PER_GRADE = 5
 PASSING = 8
 MAX_CHARS = 2400
 EXAMPLES = {2, 4, 6, 7, 8, 9}
+JUDGE = "the language judge, in its reviews of Museum pull requests on 29 November 2026"
 
 
 def main() -> int:
@@ -46,17 +50,20 @@ def main() -> int:
             chosen.append({
                 "id": f"cal-{grade}-{i + 1}", "voice": r["voice"], "kind": r["kind"], "grade": grade,
                 "why": r["note"], "text": r["text"],
-                "replacement": replacement.get((r["origin"], r["note"]), ""),
-                "example": grade in EXAMPLES and i == 0, "origin": r["origin"],
+                "replacement": replacement.get((r["origin"], r["note"]), ""), "context": "",
+                "example": grade in EXAMPLES and i == 0, "origin": r["origin"], "graded_by": JUDGE,
             })
     pages = sorted((r for r in rows if r["source"] == "page" and r["grade"] and r["grade"] >= 8
                     and len(r["text"]) <= 3200), key=lambda r: (len(r["text"]), r["id"]))
     for i, r in enumerate(pages[:PASSING]):
         chosen.append({
             "id": f"cal-pass-{i + 1}", "voice": r["voice"], "kind": "text", "grade": r["grade"],
-            "why": f"passed: {r['note']}", "text": r["text"], "replacement": "",
-            "example": i < 2, "origin": r["origin"],
+            "why": f"passed: {r['note']}", "text": r["text"], "replacement": "", "context": "",
+            "example": i < 2, "origin": r["origin"], "graded_by": JUDGE,
         })
+    voices = ROOT / "judge" / "calibration" / "voices.jsonl"
+    if voices.is_file():
+        chosen += [json.loads(line) for line in voices.read_text(encoding="utf-8").splitlines() if line.strip()]
     out = ROOT / "judge" / "calibration" / "passages.jsonl"
     out.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in chosen), encoding="utf-8")
     print(f"{len(chosen)} calibration passages: " + ", ".join(

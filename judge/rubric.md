@@ -1,6 +1,6 @@
 # The language rubric
 
-Rubric 1.0, shipped with 6529 Writer 0.1.0. The language judge grades every public text a change
+Rubric 1.0, unchanged since 6529 Writer 0.1.0, ships with 6529 Writer 0.2.0. The language judge grades every public text a change
 adds or edits, in every 6529 repository, on one scale from 1 to 10. A text passes at 8.
 
 The rubric began as the 6529 Network Museum's, written on 29 November 2026 against the collection

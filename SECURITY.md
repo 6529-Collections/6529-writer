@@ -2,7 +2,7 @@
 
 6529 Writer holds no key, sends nothing over the network and stores nothing. It reads files in a
 checkout and prints what it finds. What it can get wrong is a verdict: a CI check that passes text
-the guide fails, or fails text the guide passes. Release 0.1.0 is the first release.
+the guide fails, or fails text the guide passes. Release 0.2.0 is the current release.
 
 ## Report a vulnerability
 
