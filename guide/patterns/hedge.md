@@ -2,7 +2,7 @@
 
 > Rule `hedge` · flagged · all voices but curatorial
 
-"May", "might", "could", "should", "generally", "typically" and "will" each soften or postpone a claim. Some claims need it; most need the condition under which they hold instead. "Will" for a feature describes a plan as if it were built. The rule does not run in the curatorial voice: a Museum text states uncertainty on purpose, the precision table shows single hedges there were wrong more often than right, and `hedge-pile` catches the stacked hedges the Museum's rubric bans.
+"May", "might", "could", "should", "generally", "typically" and "will" each soften or postpone a claim. Some claims need it; most need the condition under which they hold instead. "Will" for a feature describes a plan as if it were built. The rule does not run in the curatorial voice: a Museum text states uncertainty on purpose, and on the 0.1.0 test set 28 of its 49 curatorial hits landed on passing text. `hedge-pile` catches the stacked hedges the Museum's rubric bans. A capitalized "May" or "Will" in mid-sentence is a month or a name, and passes.
 
 Ask: Under what condition does the claim hold, and can the sentence say so?
 

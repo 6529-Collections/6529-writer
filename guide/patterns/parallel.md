@@ -13,4 +13,4 @@ Ask: What relation between the two facts does the semicolon hide?
 
 Examples are illustrative.
 
-The checker matches: One semicolon, with the same verb-like word among the first five words on each side. The test is loose: a plural noun on both sides matches too.
+The checker matches: One semicolon, with the same verb-like word among the five words after the first on each side. The test is loose: a plural noun on both sides matches too.

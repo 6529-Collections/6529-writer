@@ -1,11 +1,23 @@
 # Language review in the 6529 review bot
 
 The 6529 review bot, `6529-Collections/6529reviewbot`, posts reviews on pull requests as 6529bot.
-A new review kind can grade the language of a pull request with the judge, as specified here;
-nothing in the bot is changed yet. The specification reads the bot as of `2df909c317` on
-6 November 2026. Its review kinds are defined in `src/review-bot.cjs`. A repository opts in through
-`.github/6529bot.yml`, read from the base ref, and every comment carries a
-`<!-- 6529-review-bot:{...} -->` marker.
+A new review kind, `language`, would grade the language of a pull request with the judge. It is
+a proposal: nothing in the bot is changed yet, and no repository runs the judge in CI.
+
+The proposal reads the bot as of `2df909c317`, 6 November 2026:
+
+- The review kinds are the `REVIEW_KINDS` list in `src/github-webhook.cjs`. It has no language
+  kind.
+- A repository opts in through `.github/6529bot.yml`, read from the base ref.
+- `buildComment` in `src/review-bot.cjs` writes each review comment, opening with a
+  `<!-- 6529-review-bot:{...} -->` marker whose JSON holds `version`, `marker`, `kind`, `lane`,
+  `provider`, `model`, `headSha`, `repo`, `pr` and the change's size. `extractReviewHistory` reads
+  those markers back, from trusted authors only, to find earlier reviews.
+- The GitHub App manifest's required permissions (`src/github-app-manifest.cjs`) are `contents`,
+  `members`, `metadata` and `pull_requests` read, and `issues` write. It cannot set a commit
+  status.
+- The webhook handles the pull request actions `opened`, `synchronize`, `reopened` and
+  `ready_for_review`, not `edited`.
 
 ## What the pass does
 
@@ -29,7 +41,7 @@ reviewKinds:
   followup: [followup, language]
 
 language:
-  writer: v0.2.0
+  writer: v0.3.0
   config: .6529-writer.json
   sources:
     - records/**/*.json
@@ -52,7 +64,19 @@ contents API, and caches them by tag:
 
 It checks the tag against the release's commit, recorded in the bot's central config when the
 release is approved for use, and refuses a tag whose commit differs. The prompt is assembled
-exactly as `6529-writer judge prompt` assembles it, so a person can reproduce any review locally.
+exactly as `6529-writer judge prompt` assembles it.
+
+The review record holds what a person needs to rebuild the prompt:
+
+- the Writer tag and the head commit;
+- each text's path and voice, and the text itself for `pr:title` and `pr:body`, which an edit can
+  change without a new commit;
+- the path and blob SHA of each source sent, and the SHA-256 of each media file sent.
+
+With those, `6529-writer judge prompt` rebuilds the text part of the prompt
+locally. The grade itself cannot be reproduced exactly: the record also names the model, its
+version and settings, and keeps the model's original answer, but a model can answer the same
+prompt differently.
 
 ## Finding the text
 
@@ -60,10 +84,12 @@ The pass reads the pull request's diff and keeps:
 
 - Markdown files the config includes and does not freeze, with each file's voice;
 - JSON files the config names under `json`, with the changed string fields and their voices;
-- the pull request's title and description, graded in one line, as the Museum's judge does today.
+- the pull request's title and description, each as one text with the ID `pr:title` or
+  `pr:body`.
 
-It grades whole texts, not changed lines: a label is read as a label. The review lists only the
-texts the pull request changed.
+Each text has a stable ID: its path, or its path and JSON pointer, or one of the two IDs above. It
+grades whole texts, not changed lines: a label is read as a label. The review lists only the texts
+the pull request changed.
 
 ## Grading
 
@@ -72,8 +98,9 @@ texts the pull request changed.
   inputs. A description the media contradicts is untrue.
 - The model answers in the form `judge/prompt.md` sets, ending with one JSON line:
   `{"grade": 6, "before_cap": 6, "passes": false, "texts": {...}, "untrue": [...]}`.
-- The pass rejects an answer without that line, or whose grade disagrees with the lowest text
-  grade, and retries once.
+- The pass rejects an answer without that line, an answer whose `texts` does not grade every text
+  it sent, by ID, and an answer whose grade differs from the lowest text grade. It retries once,
+  then sets the status to `error`.
 
 The model comes from the bot's central allow-list, like every other review kind. Before a
 model is allowed for `language`, it is calibrated: `6529-writer judge score` on its answers to
@@ -82,11 +109,12 @@ result with the model ID and the release.
 
 ## The review comment
 
-The comment is the judge's Markdown, with the bot's marker:
+The comment is the judge's Markdown, with the bot's marker. It goes through `buildComment`, so its
+marker carries the same metadata as every other kind, and the history reader finds it. The language kind adds three fields to that metadata:
 
 ```text
-<!-- 6529-review-bot:{"kind":"language","head":"<sha>","writer":"v0.2.0","grade":6} -->
-## Language review: 6/10, fails (pass mark 8)
+<!-- 6529-review-bot:{"version":1,"marker":"...","kind":"language","lane":"...","headSha":"<sha>",...,"writer":"v0.3.0","grade":6,"texts":["docs/a.md","pr:title"]} -->
+## 6529bot Language review - <short sha>
 ...
 ```
 
@@ -98,14 +126,26 @@ comment stays, marked outdated.
 
 ## The check
 
-The pass sets a commit status on the head commit with the context `6529 Writer / language`:
+The pass sets a commit status on the head commit with the context `6529 Writer / language`. The
+bot's GitHub App needs the `statuses: write` permission for it, added to the manifest and to
+`REQUIRED_DEFAULT_PERMISSIONS`; each installation then accepts the new permission.
 
 | Outcome | State | Description |
 | --- | --- | --- |
 | Every text 8 or above | success | "8/10: passes" |
 | A text below 8 | failure | "6/10: fails (pass mark 8)" |
 | An untrue statement | failure | "1/10: untrue statement (8 before the cap)" |
+| A source or media file a text names is missing | error | "missing source: <path>" |
+| Over the budget cap | error | "over the budget: not graded" |
 | The pass could not run | error | the reason, in one line |
+
+The status is for one snapshot: the head commit, with the title and description as they were
+when the pass started. The pass makes one call per voice, so a snapshot has one validated answer
+for each voice in it. The status is `success` only when every voice has its answer and every text
+the pass found in the snapshot has a grade of 8 or above. A push sets
+the status back to `pending` until the new grades are in. So does an edit of the title or
+description, which keeps the same head commit; the webhook must start handling the `edited`
+action for it.
 
 A repository makes the status required in its ruleset. A status of `error` blocks the merge like a
 failure, so an outage of the model cannot let text through ungraded.
@@ -113,8 +153,9 @@ failure, so an outage of the model cannot let text through ungraded.
 ## Cost and admission
 
 The pass uses the bot's existing budget caps and admission policy. A pull request that changes no
-text the config includes posts nothing and sets the status to success with the description "no
-text to grade". A draft pull request is graded only on a comment command, `/6529bot language`.
+text the config includes, and whose title and description are graded already, posts nothing and
+sets the status to success with the description "no text to grade". A draft pull request is
+graded only on a comment command, `/6529bot language`.
 
 ## What the bot does not do
 

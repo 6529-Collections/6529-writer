@@ -1,9 +1,9 @@
 - id: 6529-writer
   name: 6529 Writer
-  description: Check the Markdown and configured JSON a commit touches against the 6529 writing guide.
-  entry: 6529-writer check
+  description: Check the staged text files that the repository's 6529 Writer config selects.
+  entry: 6529-writer check --selected
   language: python
-  types_or: [markdown, json]
+  types: [text]
   require_serial: true
 
 - id: 6529-writer-commit-msg

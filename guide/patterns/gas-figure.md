@@ -13,4 +13,4 @@ Ask: Which hardfork, which tool, and what did the transaction contain?
 
 The Better row is from the 6529 Provenance writing guide.
 
-The checker matches: A paragraph with a number next to "gas", on a page that names no hardfork (Osaka, Prague, Pectra, Cancun, Fusaka, Glamsterdam and others), tool (Anvil, Forge, Foundry, Hardhat, `eth_estimateGas`, `eth_simulateV1`) or network anywhere. A page that states its conditions once, for every figure on it, passes.
+The checker matches: A paragraph with a number next to "gas", on a page that names no hardfork (Osaka, Prague, Pectra, Cancun, Fusaka, Glamsterdam and others), tool (Anvil, Forge, Foundry, Hardhat, `eth_estimateGas`, `eth_simulateV1`) or network anywhere. A page that states its conditions once, for every figure on it, passes. The word "measured" alone is not a condition.

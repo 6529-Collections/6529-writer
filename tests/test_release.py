@@ -40,6 +40,23 @@ class Release(unittest.TestCase):
         pins = set(re.findall(r"6529-writer(?:/\.github/workflows/writing\.yml)?@(v[0-9.]+)", text))
         self.assertEqual(pins, {f"v{__version__}"})
 
+    # Every page a consumer copies a pin or a release name from. The changelog is history and keeps
+    # the old versions; so do the pattern pages that cite an older test set's numbers.
+    COPIED = ("README.md", "SECURITY.md", "judge/README.md", "judge/rubric.md", "docs/ci.md",
+              "docs/org-ruleset.md", "docs/judge-integration.md", "docs/releasing.md",
+              ".github/workflows/writing.yml", ".github/workflows/required-writing.yml",
+              ".github/ISSUE_TEMPLATE/false-alarm.yml")
+
+    def test_every_copied_pin_names_this_release(self):
+        for name in self.COPIED:
+            text = (ROOT / name).read_text(encoding="utf-8")
+            pins = set(re.findall(r"(?:@|rev: |refs/tags/|commits/|tag -a |push origin |`|\"|, )v(\d+\.\d+\.\d+)", text))
+            # "unchanged since 6529 Writer 0.1.0" is history, not a pin.
+            pins |= set(re.findall(r"(?<!since )6529 Writer (\d+\.\d+\.\d+)", text))
+            pins |= set(re.findall(r"Release (\d+\.\d+\.\d+) is the current release", text))
+            with self.subTest(file=name):
+                self.assertLessEqual(pins, {__version__}, f"{name} names {sorted(pins)}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,8 @@
 Every text in a 6529 repository follows these rules: READMEs, documentation, code comments, error
 messages, commit messages, interface strings, posts, proposals, Museum labels and essays. They
 apply to people and to AI agents alike. A voice page adds the rules for one kind of text, and each
-pattern page explains one fault with an example of it, a better version and a case to keep.
+pattern page explains one fault and the question to ask about it, with examples where a sentence
+can show it.
 
 Readers come to 6529 texts to check them: what a contract stores, what a signer is about to
 approve, what a work shows, when a vote closes. A sentence that does not survive a reader who
@@ -138,10 +139,10 @@ squeezing.
 - Good: "When the whole file does not match, the package tries each top-level member of the JSON
   object."
 
-### 13. Name the actor, in the present tense
+### 13. Name the actor
 
-Name who does what, in the present tense: "the registry reverts", "the Safe signs", "the 6529
-Network voted". A passive is fine when the actor is unknown or does not matter; it is a fault when
+Name who does what. Current behavior takes the present tense: "the registry reverts", "the Safe
+signs". A dated act takes the past: "the 6529 Network voted on 3 May". A passive is fine when the actor is unknown or does not matter; it is a fault when
 it hides who decided. Use "we" only for 6529 as an organization. The voice pages say whether to
 address the reader as "you".
 
@@ -171,8 +172,8 @@ vote closes at 18:00 UTC on 4 December", never "the vote closes soon".
 ### 16. Headings, bold and tables
 
 Headings name a task or a thing, in sentence case. Bold marks the one thing a skimming reader must
-not miss; it is not a lead-in for every bullet. A table cell holds a value or a short phrase, under
-40 words; a longer cell becomes prose under the table. Use a table when its rows share fields a
+not miss; it is not a lead-in for every bullet. A table cell holds a value or a short phrase, at
+most 40 words; a longer cell becomes prose under the table. Use a table when its rows share fields a
 reader compares.
 
 ### 17. No summary, conclusion or repeated FAQ
@@ -207,16 +208,15 @@ does navigation.
 
 ## Patterns that mark machine-written text
 
-Text written on autopilot has tells, and readers who look for them find them in seconds. Once they
-find one, they stop trusting the facts around it. Studies of large corpora measure the same
-drift. From the excess vocabulary in more than 15 million PubMed abstracts, Kobak and colleagues
+Text written on autopilot has tells: words and shapes that stand where a fact should be. Studies of
+large corpora measure their spread. From the excess vocabulary in more than 15 million PubMed abstracts, Kobak and colleagues
 estimate that at least 13.5% of those from 2024 were processed with a language model
 ([Science Advances, 2025](https://arxiv.org/abs/2406.07016)). Juzek and Ward find 21 words whose
 rise in scientific abstracts is likely the result of such use
 ([COLING 2025](https://aclanthology.org/2025.coling-main.426/)). Those studies describe
 populations. One word in one text says nothing about who wrote it, and a precise "intricate" in a
 description of a drawing can be right. The rules here are about what the reader loses, and the
-pattern pages give each one a case to keep.
+pattern pages say when a sentence that matches is right.
 
 | Pattern | Looks like | Write instead | Page |
 | --- | --- | --- | --- |
