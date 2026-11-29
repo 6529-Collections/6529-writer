@@ -46,6 +46,14 @@ class Calibration(unittest.TestCase):
         for voice in patterns.VOICES:
             self.assertGreaterEqual(len(judge.examples(voice, ROOT)), 2, voice)
 
+    def test_the_readme_counts_each_voice(self):
+        import re
+        text = (ROOT / "judge" / "README.md").read_text(encoding="utf-8")
+        counted = collections.Counter(r["voice"] for r in self.rows)
+        stated = {m.group(1): int(m.group(2)) for m in re.finditer(r"^\| (\w+) \| (\d+) \|", text, re.M)}
+        self.assertEqual(stated, dict(counted))
+        self.assertIn(f"holds {len(self.rows)} graded texts", text)
+
     def test_the_file_is_what_the_builder_builds(self):
         path = ROOT / "judge" / "calibration" / "passages.jsonl"
         before = path.read_text(encoding="utf-8")
