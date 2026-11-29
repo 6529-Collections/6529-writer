@@ -2,7 +2,7 @@
 
 > Rule `long` · flagged · technical, solidity, developer and editorial
 
-A sentence over 35 words usually holds two ideas. Split it, or keep it when its length carries one qualified relation, or when it is a list. In the curatorial voice the judge grades length instead: the Museum's essays hold long sentences on purpose, and the precision table showed the rule was wrong more often than right there.
+A sentence over 35 words usually holds two ideas. Split it, or keep it when its length carries one qualified relation, or when it is a list. In the curatorial voice the judge grades length instead: the Museum's essays hold long sentences on purpose, and on the 0.1.0 test set 40 of the rule's 68 curatorial hits landed on passing text.
 
 Ask: Where does the second idea start?
 

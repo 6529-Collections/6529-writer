@@ -14,4 +14,4 @@ Ask: Which mark says what the dash means: a comma, a colon, parentheses, or a fu
 
 Examples are illustrative.
 
-The checker matches: The character U+2014. It skips quoted text, code, a table cell that is only a dash, and an attribution line of eight words or fewer that starts with the dash.
+The checker matches: The character U+2014. It skips quoted text, code, a table cell that is only a dash, and an attribution line of eight words or fewer that starts with the dash and has no full stop.

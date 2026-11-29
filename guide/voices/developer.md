@@ -2,8 +2,7 @@
 
 Code comments, error and log messages, commit messages, pull request descriptions, the READMEs in
 code folders and an agent's hand-over report are read by the next person to change the code. They
-read with the code open. Every claim they meet is one they can check in a minute, and one they will
-act on if they trust it. The core guide holds; these rules add to it.
+read with the code open, check what a claim says against it, and act on it if it holds. The core guide holds; these rules add to it.
 
 ## Comments say why
 
@@ -32,7 +31,7 @@ operation, the identifiers that let them find the record, and the outcome.
 
 ## Commits
 
-A commit's first line names the area, then what changed, in under 72 characters:
+A commit's first line names the area, then what changed, in at most 72 characters:
 "verify: say whether the digest covers the whole file or one member". The body says why, and what
 the change costs or risks. It does not list every file touched. `6529-writer commit-msg` checks
 the first line; a repository can run it as a commit-msg hook.

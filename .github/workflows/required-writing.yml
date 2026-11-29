@@ -13,6 +13,9 @@ permissions:
 jobs:
   writing:
     name: writing
+    # 6529 Writer's own pull requests run the action from the candidate checkout in CI (ci.yml).
+    # Here the release tag does not exist until the release pull request merges.
+    if: github.repository != '6529-Collections/6529-writer'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,6 +26,6 @@ jobs:
           persist-credentials: false
 
       - name: 6529 Writer
-        uses: 6529-Collections/6529-writer@v0.2.0
+        uses: 6529-Collections/6529-writer@v0.3.0
         with:
           mode: changed

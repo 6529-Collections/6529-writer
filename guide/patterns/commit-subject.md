@@ -2,7 +2,7 @@
 
 > Rule `commit-subject` · flagged · developer
 
-A commit's first line names the area, then what changed, in under 72 characters: "verify: say whether the digest covers the whole file or one member". "Update files" and "Fix stuff" tell a reader of the log nothing they can check.
+A commit's first line names the area, then what changed, in at most 72 characters: "verify: say whether the digest covers the whole file or one member". "Update files" and "Fix stuff" tell a reader of the log nothing they can check.
 
 Ask: Which area changed, and what does it do now that it did not before?
 
