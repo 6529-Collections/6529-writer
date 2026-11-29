@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import fnmatch
+import functools
 import json
 import pathlib
 import re
@@ -83,10 +84,11 @@ def match(rel: str, pattern: str) -> bool:
     folder at any depth."""
     if pattern.endswith("/"):
         return f"/{pattern}" in f"/{rel}" or rel.startswith(pattern)
-    return re.fullmatch(_glob(pattern), rel) is not None
+    return _glob(pattern).fullmatch(rel) is not None
 
 
-def _glob(pattern: str) -> str:
+@functools.lru_cache(maxsize=256)
+def _glob(pattern: str) -> re.Pattern[str]:
     out, i = "", 0
     while i < len(pattern):
         if pattern.startswith("**/", i):
@@ -104,7 +106,7 @@ def _glob(pattern: str) -> str:
         else:
             out += re.escape(pattern[i])
             i += 1
-    return out
+    return re.compile(out)
 
 
 def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
