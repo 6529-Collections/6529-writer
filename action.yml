@@ -63,6 +63,10 @@ runs:
           elif [ "$EVENT" = "push" ] && [ -n "$DEFAULT_BRANCH" ]; then
             # A new branch compares with the default branch.
             git fetch --no-tags origin "$DEFAULT_BRANCH" 2>/dev/null || true
+            if ! git rev-parse --verify -q "origin/$DEFAULT_BRANCH^{commit}" >/dev/null; then
+              echo "::error title=6529 Writer::could not fetch origin/$DEFAULT_BRANCH to compare this new branch with"
+              exit 2
+            fi
             args+=(--diff "origin/$DEFAULT_BRANCH")
           else
             echo "::notice title=6529 Writer::no base commit for a $EVENT event; checking every file the config names"

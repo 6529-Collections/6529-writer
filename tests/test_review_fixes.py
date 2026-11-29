@@ -234,6 +234,12 @@ class Command(unittest.TestCase):
         out = self.launch("check", "--since", before)
         self.assertIn("README.md:5: banned", out.stdout)
 
+    def test_a_base_that_does_not_resolve_exits_2(self):
+        out = self.launch("check", "--diff", "origin/no-such-branch")
+        self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
+        self.assertIn("no merge base between origin/no-such-branch and HEAD", out.stderr)
+        self.assertEqual(self.launch("check", "--since", "0" * 40).returncode, 2)
+
     def test_selected_honors_include(self):
         (self.repo / ".6529-writer.json").write_text(json.dumps({"include": ["docs/**/*.md"]}), encoding="utf-8")
         (self.repo / "README.md").write_text("# R\n\nA robust page.\n", encoding="utf-8")

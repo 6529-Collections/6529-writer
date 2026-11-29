@@ -108,10 +108,8 @@ result with the model ID and the release.
 
 ## The review comment
 
-The comment is the judge's Markdown, with the bot's marker:
-
-The comment goes through `buildComment`, so its marker carries the same metadata as every other
-kind, and the history reader finds it. The language kind adds three fields to that metadata:
+The comment is the judge's Markdown, with the bot's marker. It goes through `buildComment`, so its
+marker carries the same metadata as every other kind, and the history reader finds it. The language kind adds three fields to that metadata:
 
 ```text
 <!-- 6529-review-bot:{"version":1,"marker":"...","kind":"language","lane":"...","headSha":"<sha>",...,"writer":"v0.3.0","grade":6,"texts":["docs/a.md","pr:title"]} -->
