@@ -14,4 +14,4 @@ Ask: Which glossary term names this, and does the sentence still hold with it?
 
 The Flag and Better rows follow the glossary of 6529 Provenance.
 
-The checker matches: Each phrase in the first column of the table under the glossary's "Words we do not use" heading, plus the patterns the config lists under `glossary_patterns`. It runs only when the config names a glossary.
+The checker matches: Each phrase in the first column of the table under the glossary's "Words we do not use" heading, plus the patterns the config lists under `glossary_patterns`. It runs when the config names a glossary, lists `glossary_patterns`, or both; the rule uses the union.

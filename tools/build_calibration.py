@@ -1,35 +1,59 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Choose judge/calibration/passages.jsonl from the test set: texts the language judge graded,
-spread across the scale, with the judge's reason and, for a failing passage, its replacement.
+"""Build judge/calibration/passages.jsonl: graded texts in every voice, each with its grade, the
+reason, who graded it, any second opinion, and whether it is agreed.
 
-    python tools/build_calibration.py
+    python tools/build_calibration.py           # write the file
+    python tools/build_calibration.py --check   # exit 1 if the file differs from what it builds
 
-The choice is deterministic: for each grade from 2 to 7, the review passages are sorted by ID and
-taken in turn from different reviews, up to PER_GRADE; passing texts are the shortest whole pages
-graded 8 or 9. Grade-1 passages are left out: each was graded 1 for an untrue statement, which a
-model can only find with the record beside the text, and calibration grades language alone.
+Sources, all in the repository:
 
-Those passages are all curatorial. The other voices' passages are graded by hand in
-judge/calibration/voices.jsonl, each with who graded it, and are appended as they are.
+- testset/passages.jsonl: the curatorial passages, chosen the same way each time. For each grade
+  from 2 to 7, review passages are sorted by ID and taken in turn from different reviews, up to
+  PER_GRADE; passing texts are the shortest whole pages graded 8 or 9. Grade-1 review passages are
+  left out: each grade of 1 rests on a record, a page or a template around the passage (an untrue
+  statement, a placeholder shown as content), and the set does not hold them.
+- judge/calibration/voices.jsonl: the other voices' passages, graded on rubric 1.0 by 6529 Writer
+  for the owner, who delegated the grading.
+- judge/calibration/opinions.jsonl: second opinions on passages, with who gave them.
+- judge/calibration/rulings.jsonl: grades that supersede an earlier one, with the evidence. The
+  earlier grade stays in the passage's history.
+
+A passage is "disputed" when a second opinion differs by two or more, or falls on the other side
+of the pass mark, and no ruling settles it. Disputed passages stay in the file and out of the score.
+A passage graded 1 with the record that makes it untrue in its context is a truth control: a
+calibrated model must give it 1. IDs are hashes of the passage, so they say nothing of its grade.
 """
 
 from __future__ import annotations
 
+import argparse
 import collections
+import hashlib
 import json
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+CAL = ROOT / "judge" / "calibration"
 PER_GRADE = 5
 PASSING = 8
 MAX_CHARS = 2400
-EXAMPLES = {2, 4, 6, 7, 8, 9}
+EXAMPLE_GRADES = {2, 4, 6, 7, 8, 9}
 JUDGE = "the language judge, in its reviews of Museum pull requests on 29 November 2026"
 
 
-def main() -> int:
-    rows = [json.loads(line) for line in (ROOT / "testset" / "passages.jsonl").read_text(encoding="utf-8").splitlines()]
+def load(path: pathlib.Path) -> list[dict]:
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def pid(voice: str, origin: str, text: str) -> str:
+    return "c" + hashlib.sha256(f"{voice}\0{origin}\0{text}".encode()).hexdigest()[:10]
+
+
+def curatorial(rows: list[dict]) -> list[dict]:
     replacement = {}
     for r in rows:
         if r["source"] == "replacement":
@@ -39,7 +63,7 @@ def main() -> int:
         pool = sorted((r for r in rows if r["source"] == "review" and r["grade"] == grade
                        and len(r["text"]) <= MAX_CHARS and "untrue" not in r["note"].lower()), key=lambda r: r["id"])
         seen: collections.Counter = collections.Counter()
-        picked = []
+        picked: list[dict] = []
         for rnd in range(3):
             for r in pool:
                 review = r["origin"].split(" review ")[1].split(",")[0]
@@ -47,29 +71,70 @@ def main() -> int:
                     picked.append(r)
                     seen[review] += 1
         for i, r in enumerate(picked):
-            chosen.append({
-                "id": f"cal-{grade}-{i + 1}", "voice": r["voice"], "kind": r["kind"], "grade": grade,
-                "why": r["note"], "text": r["text"],
-                "replacement": replacement.get((r["origin"], r["note"]), ""), "context": "",
-                "example": grade in EXAMPLES and i == 0, "origin": r["origin"], "graded_by": JUDGE,
-            })
+            chosen.append({"voice": r["voice"], "kind": r["kind"], "grade": grade, "why": r["note"], "text": r["text"],
+                           "replacement": replacement.get((r["origin"], r["note"]), ""), "context": "",
+                           "example": grade in EXAMPLE_GRADES and i == 0, "origin": r["origin"], "graded_by": JUDGE})
     pages = sorted((r for r in rows if r["source"] == "page" and r["grade"] and r["grade"] >= 8
                     and len(r["text"]) <= 3200), key=lambda r: (len(r["text"]), r["id"]))
     for i, r in enumerate(pages[:PASSING]):
-        chosen.append({
-            "id": f"cal-pass-{i + 1}", "voice": r["voice"], "kind": "text", "grade": r["grade"],
-            "why": f"passed: {r['note']}", "text": r["text"], "replacement": "", "context": "",
-            "example": i < 2, "origin": r["origin"], "graded_by": JUDGE,
-        })
-    voices = ROOT / "judge" / "calibration" / "voices.jsonl"
-    if voices.is_file():
-        chosen += [json.loads(line) for line in voices.read_text(encoding="utf-8").splitlines() if line.strip()]
-    out = ROOT / "judge" / "calibration" / "passages.jsonl"
-    out.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in chosen), encoding="utf-8")
-    print(f"{len(chosen)} calibration passages: " + ", ".join(
-        f"{g}: {sum(1 for c in chosen if c['grade'] == g)}" for g in sorted({c['grade'] for c in chosen})))
+        chosen.append({"voice": r["voice"], "kind": "text", "grade": r["grade"], "why": f"passed: {r['note']}",
+                       "text": r["text"], "replacement": "", "context": "", "example": i < 2,
+                       "origin": r["origin"], "graded_by": JUDGE})
+    return chosen
+
+
+def build() -> str:
+    rows = load(ROOT / "testset" / "passages.jsonl")
+    chosen = curatorial(rows)
+    for v in load(CAL / "voices.jsonl"):
+        v = {k: v[k] for k in ("voice", "kind", "grade", "why", "text", "replacement", "context", "example",
+                               "origin", "graded_by")}
+        chosen.append(v)
+    opinions: dict[str, list[dict]] = collections.defaultdict(list)
+    for o in load(CAL / "opinions.jsonl"):
+        opinions[o["id"]].append({"grader": o["grader"], "grade": o["grade"], "reason": o["reason"]})
+    rulings = {r["id"]: r for r in load(CAL / "rulings.jsonl")}
+    out = []
+    for c in chosen:
+        c["id"] = pid(c["voice"], c["origin"], c["text"])
+        c["history"] = []
+        c["opinions"] = opinions.get(c["id"], [])
+        ruling = rulings.get(c["id"])
+        if ruling:
+            c["history"].append({"grade": c["grade"], "graded_by": c["graded_by"], "why": c["why"]})
+            c["grade"], c["graded_by"], c["why"] = ruling["grade"], ruling["graded_by"], ruling["why"]
+            c["context"] = ruling.get("context", c["context"])
+        disputed = any(abs(o["grade"] - c["grade"]) >= 2 or (o["grade"] >= 8) != (c["grade"] >= 8)
+                       for o in c["opinions"]) and not ruling
+        c["status"] = "disputed" if disputed else "agreed"
+        c["control"] = c["grade"] == 1 and bool(c["context"]) and c["status"] == "agreed"
+        if c["control"] or c["status"] == "disputed":
+            c["example"] = False
+        out.append(c)
+    order = ("id", "voice", "kind", "grade", "status", "control", "example", "why", "text", "replacement",
+             "context", "origin", "graded_by", "opinions", "history")
+    out.sort(key=lambda c: c["id"])
+    return "".join(json.dumps({k: c[k] for k in order}, ensure_ascii=False) + "\n" for c in out)
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--check", action="store_true", help="compare with the committed file; write nothing")
+    a = ap.parse_args(argv)
+    text = build()
+    path = CAL / "passages.jsonl"
+    if a.check:
+        current = path.read_bytes().decode("utf-8").replace("\r\n", "\n") if path.is_file() else ""
+        if current != text:
+            print("judge/calibration/passages.jsonl is stale: run python tools/build_calibration.py", file=sys.stderr)
+            return 1
+        return 0
+    path.write_bytes(text.encode("utf-8"))
+    rows = [json.loads(line) for line in text.splitlines()]
+    print(f"{len(rows)} calibration passages; {sum(r['status'] == 'agreed' for r in rows)} agreed, "
+          f"{sum(r['control'] for r in rows)} truth controls, {sum(r['example'] for r in rows)} prompt examples")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main(sys.argv[1:]))

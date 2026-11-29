@@ -71,14 +71,17 @@ its check is required, reviewers read the sign-off on every commit.
   A push after the approval needs a new one. These rules, and the rule that only maintainers update
   `main`, are in a second rule set, "main: maintainer review and merge".
 - Only maintainers merge, with a squash merge.
-- GitHub does not let the author of a pull request approve it. While the team has one active
-  reviewer, the second rule set lets the maintainers team skip the approval, and only the approval:
-  the required checks still decide. Each such merge shows as a bypass in the rule history.
+- GitHub does not let the author of a pull request approve it. The second rule set lets the
+  maintainers team bypass it through a pull request: a maintainer can then merge without the
+  approval, with conversations unresolved and after a later push. The first rule set has no bypass,
+  so the required checks still decide. Each bypass shows in the rule history. Maintainers use it
+  only while the team has one active reviewer, and resolve each review conversation before they
+  merge.
 
 ## Writing
 
 Pages, comments and commit messages here follow the guide they define. A commit's first line names
-the area and what changed, in under 72 characters.
+the area and what changed, in at most 72 characters.
 
 ## Security
 

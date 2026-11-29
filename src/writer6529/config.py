@@ -108,7 +108,10 @@ def _glob(pattern: str) -> str:
 
 
 def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
-    """Read the config at `path`, or `.6529-writer.json` in `root`, or use the defaults."""
+    """Read the config at `path`, or `.6529-writer.json` in `root`, or use the defaults. A config
+    named explicitly must exist; the default one is optional."""
+    if path is not None and not path.is_file():
+        raise ConfigError(f"no config file at {path}")
     path = path or root / FILE_NAME
     if not path.is_file():
         return Config(root=root)
@@ -136,6 +139,8 @@ def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
         raise ConfigError(f"{path.name}: \"word_lists\" maps a path pattern to \"all\" or a list of rules")
     cfg.word_lists = word_lists
     cfg.glossary = data.get("glossary")
+    if cfg.glossary is not None and not (isinstance(cfg.glossary, str) and cfg.glossary.strip()):
+        raise ConfigError(f"{path.name}: \"glossary\" is the path of the glossary page")
     cfg.glossary_patterns = _strings(data.get("glossary_patterns", []), "glossary_patterns", path)
     for p in cfg.glossary_patterns:
         _regex(p, "glossary_patterns", path)
@@ -145,6 +150,9 @@ def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
         cfg.strict = _strings(data["strict"], "strict", path)
     cfg.relax = _reasons(data.get("relax", {}), "relax", path)
     cfg.raise_ = _strings(data.get("raise", []), "raise", path)
+    for key, kind in (("json", list), ("false_claims", list)):
+        if key in data and not isinstance(data[key], kind):
+            raise ConfigError(f"{path.name}: \"{key}\" is a list")
     for spec in data.get("json", []):
         if not isinstance(spec, dict) or "files" not in spec or "fields" not in spec:
             raise ConfigError(f"{path.name}: each \"json\" entry has \"files\" and \"fields\"")

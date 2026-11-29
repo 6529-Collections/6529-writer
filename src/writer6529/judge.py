@@ -1,26 +1,30 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The language judge's prompt and calibration.
+"""The language judge's prompts and calibration.
 
-The judge is a language model given judge/prompt.md, judge/rubric.md, the voice's guide page and
-graded examples from judge/calibration/. 6529 Writer builds the prompt; any model can answer it.
-`judge score` compares a model's grades on the calibration passages with the agreed grades, so a
-team can check that 8 means the same thing on its model as it does here.
+The judge is a language model given the rubric, the core guide, the voice's pages, graded
+examples and the texts. 6529 Writer builds the prompt; any model can answer it. `judge score`
+compares a model's grades on the calibration passages with the agreed grades, so a team can check
+that 8 means the same thing on its model as it does here.
 """
 
 from __future__ import annotations
 
+import collections
 import json
 import pathlib
+import random
 import sys
 
 from . import __version__, patterns
-from .guide import body, voice_page
+from .guide import PARENT, body, voice_page
 
-# How far a model may stray from the agreed grades and still be used as the judge. The pass
-# line is what matters most, so it carries the tighter limit.
+# How far a model may stray from the agreed grades, in each voice, and still be used as the judge.
 MAX_MEAN_ERROR = 1.0
 MIN_PASS_AGREEMENT = 0.9
 EXAMPLES_PER_VOICE = 6
+# The calibration prompt lists passages in this fixed shuffle, so their order says nothing of
+# their grades and every run sees the same prompt.
+SEED = 6529
 
 
 def calibration(root: pathlib.Path | None = None) -> list[dict]:
@@ -29,10 +33,17 @@ def calibration(root: pathlib.Path | None = None) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def scored(root: pathlib.Path | None = None, voice: str | None = None) -> list[dict]:
+    """The passages a model is scored on: agreed, not shown as prompt examples."""
+    return [p for p in calibration(root) if p["status"] == "agreed" and not p["example"]
+            and (voice is None or p["voice"] == voice)]
+
+
 def examples(voice: str, root: pathlib.Path | None = None) -> list[dict]:
-    """Graded examples for the prompt: for the voice, a spread from failing to passing."""
-    found = [p for p in calibration(root) if p["voice"] == voice and p.get("example")]
-    found.sort(key=lambda p: p["grade"])
+    """Up to six graded examples for the voice's prompt, spread from failing to passing. They are
+    never among the scored passages."""
+    found = [p for p in calibration(root) if p["voice"] == voice and p["example"]]
+    found.sort(key=lambda p: (p["grade"], p["id"]))
     if len(found) <= EXAMPLES_PER_VOICE:
         return found
     step = (len(found) - 1) / (EXAMPLES_PER_VOICE - 1)
@@ -45,20 +56,29 @@ def _example(p: dict) -> str:
         out += [f"Context, from the record: {p['context']}", ""]
     out += ["<text>", p["text"], "</text>"]
     if p.get("replacement"):
-        out += ["", "Replacement that passes:", "", "<text>", p["replacement"], "</text>"]
+        label = ("Replacement, which passes once each marked fact is filled from the record:"
+                 if "[fact:" in p["replacement"] else "Replacement that passes:")
+        out += ["", label, "", "<text>", p["replacement"], "</text>"]
     return "\n".join(out)
+
+
+def policy(voices: list[str], root: pathlib.Path) -> list[str]:
+    """The rules a grader reads: the rubric, the core guide and each voice, with its parent."""
+    parts = ["# The rubric\n", body(root / "judge" / "rubric.md", level=1, root=root), "# The core guide\n",
+             body(root / "guide" / "core.md", level=1, root=root)]
+    seen: list[str] = []
+    for v in voices:
+        for page in ([PARENT[v]] if v in PARENT else []) + [v]:
+            if page not in seen:
+                seen.append(page)
+    for v in seen:
+        parts += [f"# The {v} voice\n", body(voice_page(root, v), level=1, root=root)]
+    return parts
 
 
 def prompt(voice: str, texts: list[pathlib.Path], sources: list[pathlib.Path], root: pathlib.Path | None = None) -> str:
     root = root or patterns.data_root()
-    parts = [
-        body(root / "judge" / "prompt.md"),
-        "# The rubric\n",
-        body(root / "judge" / "rubric.md", level=1),
-        f"# The {voice} voice\n",
-        body(voice_page(root, voice), level=1),
-        "# Graded examples\n",
-    ]
+    parts = [body(root / "judge" / "prompt.md")] + policy([voice], root) + ["# Graded examples\n"]
     parts += [f"## Example {i}\n\n{_example(p)}\n" for i, p in enumerate(examples(voice, root), 1)]
     if sources:
         parts.append("# Sources the text must agree with\n")
@@ -73,56 +93,83 @@ def prompt(voice: str, texts: list[pathlib.Path], sources: list[pathlib.Path], r
 
 
 def calibration_prompt(voice: str | None, root: pathlib.Path | None = None) -> str:
-    """The calibration passages without their grades, as one prompt. The model answers with one
-    JSON line per passage: {"id": ..., "grade": N}."""
+    """The scored passages without their grades, in a fixed shuffle, as one prompt. The model
+    answers with one JSON line per passage: {"id": ..., "grade": N}."""
     root = root or patterns.data_root()
-    found = [p for p in calibration(root) if voice is None or p["voice"] == voice]
-    parts = [
-        body(root / "judge" / "prompt.md"),
-        "# The rubric\n",
-        body(root / "judge" / "rubric.md", level=1),
-        "# Passages to grade\n",
-        "Grade each passage on its own, by the rubric and the voice named with it. Some passages are "
-        "short strings, such as a heading or a status word: grade them as strings. Answer with one JSON "
-        "line per passage and nothing else: {\"id\": \"...\", \"grade\": N}.\n",
-    ]
+    found = scored(root, voice)
+    random.Random(SEED).shuffle(found)
+    voices = [voice] if voice else sorted({p["voice"] for p in found}, key=patterns.VOICES.index)
+    parts = [body(root / "judge" / "calibration-prompt.md")] + policy(voices, root) + ["# Passages to grade\n"]
     for p in found:
         context = f"Context, from the record: {p['context']}\n\n" if p.get("context") else ""
         parts.append(f"## {p['id']}\n\nVoice: {p['voice']}. Kind: {p['kind']}.\n\n{context}<text>\n{p['text']}\n</text>\n")
+    parts.append(f"<!-- 6529 Writer {__version__}, calibration prompt, {len(found)} passages -->\n")
     return "\n".join(parts)
 
 
-def score(path: pathlib.Path, root: pathlib.Path | None = None, voice: str | None = None) -> int:
-    """Compare a model's grades with the agreed ones: for one voice, or for the whole set."""
-    agreed = {p["id"]: p for p in calibration(root) if voice is None or p["voice"] == voice}
-    given: dict[str, float] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip().strip(",")
-        if not line.startswith("{"):
+class GradesError(ValueError):
+    pass
+
+
+def read_grades(path: pathlib.Path) -> dict[str, int]:
+    """One JSON object per line, {"id": "...", "grade": N}, N an integer from 1 to 10. Blank lines
+    are skipped; anything else is an error."""
+    given: dict[str, int] = {}
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
             continue
-        row = json.loads(line)
-        given[str(row["id"])] = float(row["grade"])
-    missing = sorted(set(agreed) - set(given))
-    both = [i for i in agreed if i in given]
-    if not both:
-        print("judge score: no calibration IDs in the grades file", file=sys.stderr)
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as e:
+            raise GradesError(f"line {n}: not JSON: {e.msg}") from e
+        if not isinstance(row, dict) or set(row) - {"id", "grade"} or "id" not in row or "grade" not in row:
+            raise GradesError(f"line {n}: each line is {{\"id\": ..., \"grade\": N}} and nothing else")
+        grade = row["grade"]
+        if not isinstance(row["id"], str) or isinstance(grade, bool) or not isinstance(grade, int) or not 1 <= grade <= 10:
+            raise GradesError(f"line {n}: the id is a string and the grade an integer from 1 to 10")
+        if row["id"] in given:
+            raise GradesError(f"line {n}: {row['id']} is graded twice")
+        given[row["id"]] = grade
+    return given
+
+
+def score(path: pathlib.Path, root: pathlib.Path | None = None, voice: str | None = None) -> int:
+    """0 when the model is calibrated in every voice scored, 1 when it is not, 2 for a grades file
+    that cannot be read or does not match the calibration set."""
+    agreed = {p["id"]: p for p in scored(root, voice)}
+    try:
+        given = read_grades(path)
+    except (GradesError, OSError) as e:
+        print(f"judge score: {e}", file=sys.stderr)
         return 2
-    errors = [abs(given[i] - agreed[i]["grade"]) for i in both]
-    same_side = [(given[i] >= 8) == (agreed[i]["grade"] >= 8) for i in both]
-    mean = sum(errors) / len(errors)
-    agreement = sum(same_side) / len(same_side)
-    print(f"{len(both)} passages graded, {len(missing)} missing")
-    print(f"mean distance from the agreed grade: {mean:.2f} (at most {MAX_MEAN_ERROR})")
-    print(f"same side of the pass mark: {agreement:.0%} (at least {MIN_PASS_AGREEMENT:.0%})")
-    for voice in sorted({agreed[i]["voice"] for i in both}):
-        ids = [i for i in both if agreed[i]["voice"] == voice]
-        v_mean = sum(abs(given[i] - agreed[i]["grade"]) for i in ids) / len(ids)
-        v_side = sum((given[i] >= 8) == (agreed[i]["grade"] >= 8) for i in ids) / len(ids)
-        print(f"  {voice:<11} {len(ids):>3} passages, mean distance {v_mean:.2f}, same side {v_side:.0%}")
-    worst = sorted(both, key=lambda i: -abs(given[i] - agreed[i]["grade"]))[:10]
+    extra = sorted(set(given) - set(agreed))
+    if extra:
+        print(f"judge score: {len(extra)} IDs are not scored passages{' in this voice' if voice else ''}: "
+              f"{', '.join(extra[:5])}", file=sys.stderr)
+        return 2
+    missing = sorted(set(agreed) - set(given))
+    ok = not missing
+    print(f"{len(given)} of {len(agreed)} passages graded" + (f"; missing: {', '.join(missing[:5])}" if missing else ""))
+    by_voice: dict[str, list[str]] = collections.defaultdict(list)
+    for i in given:
+        by_voice[agreed[i]["voice"]].append(i)
+    for v in sorted(by_voice, key=patterns.VOICES.index):
+        ids = by_voice[v]
+        mean = sum(abs(given[i] - agreed[i]["grade"]) for i in ids) / len(ids)
+        side = sum((given[i] >= 8) == (agreed[i]["grade"] >= 8) for i in ids) / len(ids)
+        approvals = sum(given[i] >= 8 > agreed[i]["grade"] for i in ids)
+        rejections = sum(agreed[i]["grade"] >= 8 > given[i] for i in ids)
+        good = mean <= MAX_MEAN_ERROR and side >= MIN_PASS_AGREEMENT
+        ok = ok and good
+        print(f"  {v:<11} {len(ids):>3} passages: mean distance {mean:.2f}, same side of 8 {side:.0%}, "
+              f"false passes {approvals}, false fails {rejections}{'' if good else '  NOT CALIBRATED'}")
+    for i in sorted(i for i in given if agreed[i]["control"]):
+        if given[i] != 1:
+            ok = False
+            print(f"  truth control {i} ({agreed[i]['voice']}): graded {given[i]}, must be 1: {agreed[i]['why']}")
+    worst = sorted(given, key=lambda i: -abs(given[i] - agreed[i]["grade"]))[:10]
     for i in worst:
         if given[i] != agreed[i]["grade"]:
-            print(f"  {i}: agreed {agreed[i]['grade']}, given {given[i]:g}: {agreed[i]['why']}")
-    ok = mean <= MAX_MEAN_ERROR and agreement >= MIN_PASS_AGREEMENT and not missing
+            print(f"  {i}: agreed {agreed[i]['grade']}, given {given[i]}: {agreed[i]['why']}")
     print("calibrated" if ok else "not calibrated: do not use this model as the judge until it is")
     return 0 if ok else 1

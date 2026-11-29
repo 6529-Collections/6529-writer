@@ -2,8 +2,12 @@
 """Reading Markdown the way a reader reads it: blocks, sentences and the text a rule should see.
 
 Ported from the writing check of 6529-Collections/6529-provenance-app (tools/check_writing.py),
-which adapted 6529 AI's. Three additions: YAML front matter is skipped, footnote definitions are
-their own kind of block ("note"), and a voice can treat italic spans as titles.
+which adapted 6529 AI's. Additions: YAML front matter, indented code and HTML comments that span
+lines are skipped; footnote definitions, with their indented continuations, are their own kind of
+block ("note"); a voice can treat italic spans as titles.
+
+The reader follows CommonMark for the constructs 6529 pages use. It does not handle HTML blocks,
+link reference definitions or setext headings; text in them is read as prose.
 """
 
 from __future__ import annotations
@@ -18,14 +22,16 @@ MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)#]*\.md)(#[^)]*)?\)|\[([^\]]*)\]\((#[^)
 ANY_LINK = re.compile(r"(?<!!)\[[^\]]*\]\([^)]*\)")
 IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)|\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
-CODE_SPAN = re.compile(r"`[^`]*`")
+# A code span opens and closes with backtick runs of the same length: `a`, ``a`b``.
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 FOOTNOTE_REF = re.compile(r"\[\^[^\]\s]+\](?!:)")
 FOOTNOTE_DEF = re.compile(r"^\[\^[^\]\s]+\]:\s*")
-QUOTED = re.compile(r"\"[^\"]{0,600}\"|“[^”]{0,600}”")
+QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”")
 # An italic span: *Title* or _Title_, not a bold ** or a list marker.
-ITALIC = re.compile(r"(?<![*\w])\*(?!\s|\*)([^*\n]{1,200}?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s|_)([^_\n]{1,200}?)(?<!\s)_(?![_\w])")
+ITALIC = re.compile(r"(?<![*\w])\*(?!\s|\*)([^*\n]{1,1000}?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s|_)([^_\n]{1,1000}?)(?<!\s)_(?![_\w])")
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
 LIST_ITEM = re.compile(r"^([-*+]|[0-9]+[.)]) ")
+ATX = re.compile(r"^#{1,6}(\s|$)")
 
 
 class Fences:
@@ -97,25 +103,44 @@ class Fences:
 
 
 def front_matter(lines: list[str]) -> int:
-    """The number of lines a YAML front matter block takes at the top of the page, or 0."""
+    """The number of lines a YAML front matter block takes at the top of the page, or 0. The
+    block needs at least one `key: value` line, so two thematic breaks are not front matter."""
     if not lines or lines[0].strip() != "---":
         return 0
     for n, line in enumerate(lines[1:], 2):
         if line.strip() in ("---", "..."):
-            return n
+            body = lines[1:n - 1]
+            return n if any(re.match(r"^[A-Za-z0-9_-]+\s*:", b) for b in body) else 0
     return 0
+
+
+def mask_inline_comments(lines: list[str]) -> list[str]:
+    """The lines with every HTML comment that starts after other text blanked out, across lines
+    too, so the rules do not read it. A comment on lines of its own is left for `items`."""
+    text = "\n".join(lines)
+    out = list(text)
+    for m in COMMENT.finditer(text):
+        line_start = text.rfind("\n", 0, m.start()) + 1
+        if text[line_start:m.start()].strip():
+            for i in range(m.start(), m.end()):
+                if out[i] != "\n":
+                    out[i] = " "
+    return "".join(out).split("\n")
 
 
 def items(lines: list[str]) -> Iterator[tuple[str, Block]]:
     """Yield (kind, [(line number, raw text)]) in page order.
 
     Kinds: "heading", "prose" (a paragraph or a list item, its lines together), "quote"
-    (block-quote lines), "table" (one row), "note" (a footnote definition) and "comment" (an
-    HTML comment on lines of its own). Code blocks and front matter are skipped."""
+    (block-quote lines), "table" (one row), "note" (a footnote definition and its indented
+    continuation) and "comment" (an HTML comment on lines of its own). Fenced and indented code
+    and front matter are skipped."""
     fences = Fences()
     block: Block = []
     kind = "prose"
     in_comment: Block | None = None
+    in_indented = False
+    after_note = False  # The last block was a note, with only blank lines since.
     skip = front_matter(lines)
     for n, raw in enumerate(lines, 1):
         if n <= skip:
@@ -127,28 +152,50 @@ def items(lines: list[str]) -> Iterator[tuple[str, Block]]:
                 yield "comment", in_comment
                 in_comment = None
             continue
+        expanded = raw.expandtabs(4)
+        indent = len(expanded) - len(expanded.lstrip(" "))
+        if in_indented:
+            if not stripped or indent >= 4:
+                continue
+            in_indented = False
+        if fences.fence is None and not block and stripped and indent >= 4 and not fences.items:
+            if after_note:
+                # An indented paragraph after a footnote continues the footnote.
+                kind = "note"
+                block.append((n, stripped))
+                continue
+            in_indented = True
+            continue
         if fences.step(raw):
             if block:
                 yield kind, block
                 block = []
+            after_note = False
             continue
         is_quote = stripped.startswith(">")
         is_note = FOOTNOTE_DEF.match(stripped) is not None
+        is_heading = ATX.match(stripped) is not None
         starts_item = LIST_ITEM.match(stripped) is not None
         own_comment = stripped.startswith("<!--") and (stripped.endswith("-->") or "-->" not in stripped)
-        if (not stripped or stripped.startswith("#") or stripped.startswith("|") or starts_item or own_comment
+        if (not stripped or is_heading or stripped.startswith("|") or starts_item or own_comment
                 or is_note or (block and is_quote != (kind == "quote"))):
             if block:
+                after_note = kind == "note"
                 yield kind, block
                 block = []
+            elif stripped:
+                after_note = False
         if own_comment:
+            after_note = False
             if "-->" in stripped:
                 yield "comment", [(n, stripped)]
             else:
                 in_comment = [(n, stripped)]
         elif stripped.startswith("|"):
+            after_note = False
             yield "table", [(n, stripped)]
-        elif stripped.startswith("#"):
+        elif is_heading:
+            after_note = False
             yield "heading", [(n, stripped)]
         elif stripped:
             if not block:
@@ -192,8 +239,10 @@ def sentences(text: str) -> Iterator[tuple[int, str]]:
     """Yield (offset, sentence) for each sentence of `text`."""
     pos = 0
     for s in SENTENCE.split(text):
-        start = max(text.find(s, pos), 0)
-        pos = start
+        start = text.find(s, pos)
+        if start < 0:
+            start = pos
+        pos = start + len(s)
         if s.strip():
             yield start, s
 

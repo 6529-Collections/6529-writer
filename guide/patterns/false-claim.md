@@ -14,4 +14,4 @@ Ask: Is this sentence true today, and where is the record that shows it?
 
 The Flag and Better rows follow the status of 6529 Provenance on 29 November 2026.
 
-The checker matches: Each `claim` pattern in the config's `false_claims`, in a sentence where no negation ("not", "no", "never", "without", "un-", "pre-", "before") comes before the match.
+The checker matches: Each `claim` pattern in the config's `false_claims`, unless a negation ("not", "no", "never", "without", "cannot", "yet to", "before") comes before it in the same clause. Each match is read on its own, so a negated first clause does not cover an affirmative second one.

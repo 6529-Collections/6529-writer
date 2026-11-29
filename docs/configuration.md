@@ -2,9 +2,18 @@
 
 A repository configures 6529 Writer in `.6529-writer.json` at its root. Every key is optional;
 without the file, the check reads every Markdown page git lists in the technical voice. The format
-is JSON because Python's standard library reads it, and the checker installs nothing else. An
-unknown key, an unknown voice or a pattern that does not compile stops the check with exit status
-2, so a typo cannot turn a rule off.
+is JSON because Python's standard library reads it, and the checker installs nothing else.
+
+The check stops with exit status 2, and names the key, when the config holds any of these, so a
+typo cannot turn a rule off:
+
+- an unknown key, voice or rule ID;
+- a value of the wrong type;
+- a pattern that does not compile;
+- a `glossary` that is missing or outside the repository;
+- a config file given with `--config` that does not exist.
+
+Without a `.6529-writer.json` at the root, the defaults below apply.
 
 ## Keys
 
@@ -15,9 +24,9 @@ unknown key, an unknown voice or a pattern that does not compile stops the check
 | `voices` | Path pattern to voice, first match wins. | none |
 | `include` | Path patterns of the pages to read. | `["**/*.md"]` |
 | `frozen` | Path pattern to the reason the check skips it. | none |
-| `word_lists` | Path pattern to `"all"` or a list of rules: pages that list the words they retire, which those rules skip. The page rules still read them. | none |
-| `glossary` | The glossary page. Its "Words we do not use" table feeds the `glossary` rule, and the terms it defines are exempt from `process`. | none |
-| `glossary_patterns` | Regular expressions the `glossary` rule also matches. | none |
+| `word_lists` | Path pattern to `"all"` or a list of word rules: pages that list the words they retire, which those rules skip. A list names word rules only (`6529-writer rules` marks them); the page rules still read every page. | none |
+| `glossary` | The glossary page, inside the repository. Its "Words we do not use" table feeds the `glossary` rule, and the terms it defines are exempt from `process`. | none |
+| `glossary_patterns` | Regular expressions the `glossary` rule matches, together with the glossary page's terms. Either one is enough to run the rule. | none |
 | `proper_nouns` | Words that are names here, skipped by `flagged`, `banned` and `praise` when capitalized. `"Safe"` is always one. | `["Safe"]` |
 | `strict` | The full list of strict rules, instead of each pattern's status. Most repositories leave it out. | each pattern's status |
 | `raise` | Rules to make strict in this repository. | none |
@@ -46,14 +55,21 @@ each field its voice; `"*"` stands for every string field:
 ```
 
 Each string is checked with the word and phrase rules of its voice; a hit names the field as a JSON
-pointer, such as `/works/3/label`, and the line the value is on. JSON has no comments, so a string
+pointer, such as `/works/3/label`, and the line the value is on. A string in an array takes the
+voice of the field that holds the array, so `"titles": "interface"` covers `/titles/0` and
+`/titles/1`. A `/` or `~` in a key is written `~1` or `~0` in the pointer, as JSON Pointer writes
+it. `--voice` on the command line sets the voice of Markdown pages only; the fields keep theirs.
+A file that is not valid JSON gets one `unreadable` hit across the file, which is strict. JSON has no comments, so a string
 cannot opt out of a rule; give the field another voice, or relax the rule for the repository.
 
 ## False claims
 
 A repository lists the claims that are untrue for it, as regular expressions with the reason. The
-`false-claim` rule hits a sentence that makes the claim with no negation before it, so "has not been
-audited" passes and "is audited" does not:
+`false-claim` rule hits each match with no negation before it in the same clause, so "has not been
+audited" passes, and "is audited" and "it is not a toy, and it is audited" do not. A negation is a
+word such as "not", "no", "never", "without" or "yet to". The pattern is matched against every
+sentence, whatever its subject. Where another subject can take the same word, put the claim's
+subject in the pattern:
 
 ```json
 {
@@ -70,6 +86,9 @@ what a repository that lists its false claims usually wants.
 
 ## The config of 6529 Writer itself
 
-This repository's own [`.6529-writer.json`](../.6529-writer.json) is a worked example: the guide's
-pages are word lists, because they quote every fault they describe, and the test set is frozen,
-because it keeps faults on purpose.
+This repository's own [`.6529-writer.json`](../.6529-writer.json) is a worked example. The guide's
+pages are word lists, because they quote every fault they describe. Three files are frozen: the
+changelog, which names old releases and rules on purpose; `CLAUDE.md`, one line that includes
+`AGENTS.md`; and `docs/precision.md`, which `tools/measure.py` generates. The test set and the
+calibration set are JSON Lines files, which `include` (`**/*.md`) does not select, so the check
+never reads the faults they keep on purpose; `testset/README.md` is a page and is checked.

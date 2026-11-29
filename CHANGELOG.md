@@ -2,6 +2,93 @@
 
 ## Unreleased
 
+## 0.3.0 (2026-11-29)
+
+Fixes from Codex's review of release 0.2.0, which the owner asked for.
+
+### Changes that can fail a pull request that passed before
+
+- Headings get the word rules: `# Robust launch!` now hits `banned` and `exclaim`.
+- `exclaim` matches repeated marks ("Saved!!"), and `emoji` matches flags and keycaps.
+- A JSON file the config names that does not parse gets one strict `unreadable` hit across the
+  file, instead of a hit on a line the change may not touch. A file over 1 MB is not read and gets
+  the same hit.
+- An opt-out comment left without its closing `-->`, or whose second rule is a misspelling read as
+  the reason, fails the run as `opt-out`.
+- Config mistakes exit 2: a `--config` file that does not exist, a `glossary` that is missing or
+  outside the repository, a rule ID in `strict`, `raise` or `relax` that the checker does not run,
+  a page rule in a `word_lists` list, and a value of the wrong type.
+- `--diff` exits 2 when it finds no merge base, instead of comparing with the base itself; fetch
+  the full history or use `--since`.
+
+### Checker
+
+- The composite action starts Python in isolated mode from a launcher in the release,
+  `action/run.py`, so a module in the checked repository cannot stand in for one of the checker's.
+- The action compares each event with the right commit: a merge group with its base, a push with
+  the commit before it (force-pushes included) through the new `--since COMMIT`, and a new branch
+  with the default branch. Another event checks every file and says so.
+- `--selected` reads a named file only if the config selects it; the pre-commit hook uses it, and
+  now runs on every staged text file.
+- Changed files with non-ASCII names keep their changed lines, and links that point outside the
+  checkout are skipped.
+- JSON hits name the line of the string itself, through escapes and values on the line after their
+  key; strings in arrays take the field's voice; pointers escape `~` and `/`. The text, GitHub and
+  summary outputs show the field.
+- Markdown read as rendered: indented code, code spans of two or more backticks, comments across
+  lines and footnote continuations are not prose; `#tag` is not a heading; two thematic breaks are
+  not front matter.
+- `false-claim` reads each clause, so "It is not a toy, and it is audited" hits, and only real
+  negations count ("unit" no longer does).
+- Fewer false hits: `banned` phrases end on a word boundary; `semicolons` counts within a
+  sentence; `vague-verb` drops "examine" and "investigate"; `mind-reading` needs a verb of the
+  mind; `defensive-heading` leaves "Comparison operators" alone; `pointer-ending` drops the bare
+  "below"; `what-why`, `relative-time` and `vague-error` skip ordinary uses; capitals in mid-sentence
+  stay names for `flagged`, `praise` and `hedge`, but ALL CAPS does not.
+- Hits span what they match: a phrase or claim across a line break, a long sentence, or a
+  rebuttal from its first contributor to its last.
+- Annotation properties and summary cells are escaped; the opt-out and unreadable hits link to
+  their own pattern pages, which are new.
+- `6529-writer rules` shows what each rule reads (word, page, commit, file or judge).
+- The rendered guide and judge prompts link to files at the release, so their links work outside
+  this repository.
+
+### Judge
+
+- The calibration set gives each passage an ID that says nothing of its grade, and the prompt
+  shuffles them with a recorded seed.
+- Prompt examples are never scored. A passage has a status: agreed, or disputed when a second
+  opinion differs by two or more or crosses the pass mark; disputed passages are not scored.
+- 37 second opinions from Codex's review are in `judge/calibration/opinions.jsonl`; 22 passages
+  are disputed until a person rules.
+- `judge/calibration/rulings.jsonl` holds grades that supersede an earlier one, with the evidence;
+  the earlier grade stays in the passage's history. One ruling: a curatorial heading dated 2020,
+  where the accession certificate dates *Chromie Squiggle #6529* 2021, is graded 1 and becomes a
+  truth control.
+- `judge score` enforces the bar in every voice, requires each truth control to get 1, reports
+  false passes and false fails, and exits 2 on a malformed grades file.
+- The production and calibration prompts share the rubric, the core guide and each voice with its
+  parent; the calibration prompt has its own instructions, `judge/calibration-prompt.md`. A
+  replacement with a `[fact: ...]` mark is a draft until a person fills it.
+- Rubric 1.0 is unchanged; its opening says the review bot is a proposal.
+
+### Measurement
+
+- The test set leaves out replacements with a `[fact: ...]` mark and keeps each passage's path:
+  612 passages.
+- The table is "label precision", marks five rules "not measured", and counts a ruling only when it
+  names who ruled, the date, the line and a real hit on a passing passage.
+
+### Documentation
+
+- README, SECURITY, the judge's README, the configuration, CI, organization ruleset, release and
+  integration pages say what the release does and does not do: the judge runs when a person sends
+  its prompt, and the review bot integration is a proposal; the integration spec cites the bot's
+  real modules, permissions and triggers.
+- Guide fixes: no prediction about how fast readers stop trusting a text; tense by what a
+  sentence describes; alt text by the image's purpose; literal limits ("at most 72", "at most 40").
+- The release test checks every page a consumer copies a pin from.
+
 ## 0.2.0 (2026-11-29)
 
 ### Judge
