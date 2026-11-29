@@ -2,7 +2,7 @@
 
 > Rule `opening-fragment` · flagged · technical, solidity and developer
 
-A first sentence with no verb ("The registry contract, its interface and one library.") is a label, not a fact. The test for a verb is rough, so the rule is flagged, and it does not run in the curatorial or editorial voices, where it was wrong more often than right.
+A first sentence with no verb ("The registry contract, its interface and one library.") is a label, not a fact. The test for a verb is rough, so the rule is flagged. It does not run in the curatorial voice, where 15 of its 18 hits on the 0.1.0 test set landed on passing text, or in the editorial voice, an editorial choice: the test set has no editorial pages to measure it on.
 
 Ask: What does the subject do?
 

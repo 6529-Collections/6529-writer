@@ -14,4 +14,4 @@ Ask: What is the fact, stated without the imagined question?
 
 The Flag and Better rows are from the provenance writing guide.
 
-The checker matches: "a reviewer is likely to", "readers are most likely to", "you might wonder", "the obvious question", "reviewers often ask", "it's natural to ask", "you may be thinking", and the same with visitors, viewers or collectors.
+The checker matches: "a reviewer is likely to ask" (or question, wonder, object, doubt, think, expect, assume, worry, notice, care), "you might wonder", "the obvious question", "reviewers often ask", "it's natural to ask", "you may be thinking", and the same with visitors, viewers or collectors.

@@ -110,8 +110,8 @@ class Consumer(unittest.TestCase):
         out = run(self.repo, "check", "--format", "github", "records/work.json")
         self.assertEqual(out.returncode, 0, out.stdout)
         self.assertIn("::warning file=records/work.json,line=2", out.stdout)
-        self.assertIn("title=6529 Writer: vague-verb", out.stdout)
-        self.assertIn("title=6529 Writer: vague-action", out.stdout)
+        self.assertIn("title=6529 Writer vague-verb", out.stdout)
+        self.assertIn("title=6529 Writer vague-action", out.stdout)
 
     def test_usage_errors_exit_2(self):
         self.assertEqual(run(self.repo, "check", "--strict", "nosuchrule").returncode, 2)
@@ -146,17 +146,46 @@ class Judge(unittest.TestCase):
         self.assertIn("## Example 1", out.stdout)
         self.assertIn("   1  The work explores memory.", out.stdout)
 
-    def test_score_against_the_calibration_set(self):
-        rows = [json.loads(line) for line in (ROOT / "judge" / "calibration" / "passages.jsonl").read_text(encoding="utf-8").splitlines()]
+    def _score(self, grades: dict, *args: str) -> subprocess.CompletedProcess:
         with tempfile.TemporaryDirectory() as d:
-            exact = pathlib.Path(d) / "exact.jsonl"
-            exact.write_text("".join(json.dumps({"id": r["id"], "grade": r["grade"]}) + "\n" for r in rows), encoding="utf-8")
-            self.assertEqual(run(ROOT, "judge", "score", str(exact)).returncode, 0)
-            lenient = pathlib.Path(d) / "lenient.jsonl"
-            lenient.write_text("".join(json.dumps({"id": r["id"], "grade": 9}) + "\n" for r in rows), encoding="utf-8")
-            out = run(ROOT, "judge", "score", str(lenient))
-            self.assertEqual(out.returncode, 1)
-            self.assertIn("not calibrated", out.stdout)
+            path = pathlib.Path(d) / "grades.jsonl"
+            path.write_text("".join(json.dumps({"id": i, "grade": g}) + "\n" for i, g in grades.items()), encoding="utf-8")
+            return run(ROOT, "judge", "score", str(path), *args)
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "src"))
+        from writer6529 import judge
+        self.scored = judge.scored(ROOT)
+        self.exact = {r["id"]: r["grade"] for r in self.scored}
+
+    def test_exact_grades_calibrate_and_lenient_ones_do_not(self):
+        self.assertEqual(self._score(self.exact).returncode, 0)
+        out = self._score({i: 9 for i in self.exact})
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("not calibrated", out.stdout)
+
+    def test_a_truth_control_must_get_1(self):
+        control = next(r for r in self.scored if r["control"])
+        out = self._score({**self.exact, control["id"]: 10})
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("truth control", out.stdout)
+
+    def test_each_voice_must_pass_on_its_own(self):
+        # Failing every passing interface passage would hide in the overall average.
+        interface = {r["id"]: 3 for r in self.scored if r["voice"] == "interface" and r["grade"] >= 8}
+        out = self._score({**self.exact, **interface})
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("NOT CALIBRATED", out.stdout)
+
+    def test_malformed_grades_exit_2(self):
+        first = next(iter(self.exact))
+        for bad in ({first: 11}, {first: True}, {first: "8"}, {"not-an-id": 5}):
+            self.assertEqual(self._score(bad).returncode, 2, bad)
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "grades.jsonl"
+            path.write_text(json.dumps({"id": first, "grade": 5}) + "\n" + json.dumps({"id": first, "grade": 6}) + "\n",
+                            encoding="utf-8")
+            self.assertEqual(run(ROOT, "judge", "score", str(path)).returncode, 2)
 
 
 class Repository(unittest.TestCase):

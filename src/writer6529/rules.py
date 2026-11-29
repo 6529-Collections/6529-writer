@@ -36,10 +36,10 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"unparalleled|utili[sz]\w*|unlock(s|ing)? the|elevat(e|es|ing) (your|the)|journey|"
         r"production-ready|battle-tested|enterprise-grade|military-grade|bulletproof|unhackable|trustless)\b", I)),
     ("banned", re.compile(
-        r"(it.?s (important|worth) (to note|noting)|please note|in today.?s|whether you.?re|navigat\w+ the|"
+        r"\b(it.?s (important|worth) (to note|noting)|please note|in today.?s|whether you.?re|navigat\w+ the|"
         r"let.s dive|deep dive|in (summary|conclusion)|key takeaways?|plays? an? (crucial|key|pivotal|vital) role|"
         r"a (wide|diverse) (range|array) of|ever-evolving|under the hood|out of the box|i hope this helps|"
-        r"happy coding)", I)),
+        r"happy coding)\b", I)),
     ("flagged", re.compile(
         r"\b(comprehensive|crucial|pivotal|essential|vital|ensur(e|es|ed|ing)|facilitat\w+|enhanc\w+|"
         r"foster\w*|showcas\w+|underscor\w+|highlight(s|ing)?|additionally|furthermore|moreover|notably|"
@@ -72,11 +72,12 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"\bnot [^.,;:]{1,40},? but\b|"
         r"\b(is|was|are|were) not [^.;:]{1,60}\. (it|this|they|that|the work) (is|was|are|were)\b|\bless [^.,;:]{1,30} than\b|\brather than [^.,;:]{1,40}, ", I)),
     ("nested", re.compile(r"\([^()]*\([^()]*\)[^()]*\)")),
-    ("semicolons", re.compile(r"([^;.]*;){3,}")),
+    ("semicolons", re.compile(r"([^;.!?]*;){3,}")),
     ("refs", re.compile(r"\([^()]*(§|\bD[0-9]{2,3}\b|\bP[0-9]{1,3}\b)[^()]*[,;][^()]*\)")),
     ("emdash", re.compile("—")),
-    ("exclaim", re.compile(r"\w!(?=[\s*_)\"”’\]]|$)")),
-    ("emoji", re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅❌]")),
+    ("exclaim", re.compile(r"\w!+(?=[\s*_)\"”’\]]|$)")),
+    # Emoji, regional-indicator pairs (flags) and keycap sequences.
+    ("emoji", re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅❌]|[\U0001F1E6-\U0001F1FF]{2}|[0-9#*]️?⃣")),
     ("hedge-pile", re.compile(
         r"\b(may|might|could|can) (perhaps|possibly|potentially|arguably|conceivably)\b|"
         r"\b(perhaps|possibly|potentially|arguably) (may|might|could|suggest\w*|indicat\w*)\b|"
@@ -94,7 +95,7 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("vague-verb", re.compile(
         r"\b(explor(e|es|ed|ing)|engag(e|es|ed|ing) with|interrogat(e|es|ed|ing)|reflect(s|ed|ing)? on|"
         r"speaks to|grappl(e|es|ed|ing) with|delv(e|es|ed|ing) into|navigat(e|es|ed|ing)|"
-        r"examin(e|es|ed|ing)|investigat(e|es|ed|ing)|question(s|ed|ing)? the|probe(s|d)?|probing)\b", I)),
+        r"question(s|ed|ing)? the|probe(s|d)?|probing)\b", I)),
     ("praise", re.compile(
         r"\b(important|seminal|iconic|pioneering|striking|compelling|remarkable|masterful|stunning|profound|"
         r"influential|celebrated|acclaimed|renowned|visionary|innovative|landmark|breathtaking|"
@@ -155,10 +156,12 @@ GAS_NUM = re.compile(r"\b\d[\d,]*(\.\d+)?\s*(k|m|million|thousand)?\s*gas\b|\bga
 GAS_CONTEXT = re.compile(
     r"\b(osaka|prague|pectra|cancun|dencun|shanghai|fusaka|glamsterdam|london|berlin|istanbul|paris|"
     r"anvil|forge|foundry|hardhat|tenderly|eth_estimateGas|eth_simulateV1|gas report|snapshot|"
-    r"mainnet fork|sepolia|holesky|hoodi|measured)\b", I)
+    r"mainnet fork|sepolia|holesky|hoodi)\b", I)
+# Words that negate the claim after them in the same clause.
 NEGATION = re.compile(
-    r"\b(not|no|never|nor|without|neither|none|nobody|nothing|isn.t|aren.t|wasn.t|hasn.t|haven.t|won.t|cannot|"
-    r"un\w+|pre-\w+|before)\b", I)
+    r"\b(not|no|never|nor|without|neither|none|nobody|nothing|isn.t|aren.t|wasn.t|weren.t|hasn.t|haven.t|"
+    r"won.t|cannot|can.t|doesn.t|don.t|didn.t|yet to|before)\b", I)
+CLAUSE = re.compile(r"[;:,]|\b(but|while|whereas|although|though)\b", I)
 
 PAGE_VOICES = {"developer", "solidity", "technical", "editorial", "curatorial"}
 PROSE_VOICES = {"curatorial", "editorial", "interface"}
@@ -176,7 +179,8 @@ def phrase_rules(voice: str) -> list[tuple[str, re.Pattern[str]]]:
     return [
         ("mind-reading", re.compile(
             r"\b((an?|the|every|each|most) )?(reviewers?|readers?|auditors?|integrators?|users?|developers?|"
-            r"visitors?|viewers?|collectors?) (is|are) (most |more |the most )?likely to\b|"
+            r"visitors?|viewers?|collectors?) (is|are) (most |more |the most )?likely to "
+            r"(ask|question|wonder|object|doubt|think|expect|assume|worry|notice|care)\b|"
             r"\b(most|more) likely to (question|ask|wonder|object|doubt)\b|"
             r"\byou (might|may|could) (be )?(wonder(ing)?|ask(ing)?|think(ing)?|expect(ing)?|object)\b|"
             r"\bthe (obvious|natural|first|usual) (question|objection)\b|"
@@ -196,13 +200,14 @@ def phrase_rules(voice: str) -> list[tuple[str, re.Pattern[str]]]:
 
 
 DEFENSIVE = re.compile(
-    r"\bwhy not\b|\balternatives\b|\balternative (to|designs?|approach(es)?)\b|\bcomparisons?\b|\bcompared (with|to)\b|"
+    r"\bwhy not\b|\balternatives\b|\balternative (to|designs?|approach(es)?)\b|\bcomparisons? (with|to|of|between)\b|"
+    r"^comparisons?$|\bcompared (with|to)\b|"
     r"\bvs\.?(?=\s|$)|\bversus\b|\binstead of\b|\bunlike\b|\bother (systems|designs|options|approaches)\b", I)
 REBUTTAL = re.compile(r"\bwhy not\b|\binstead of\b|\brather than\b|\bunlike\b", I)
 REBUTTAL_PER_1000 = 4
 POINTERS = (r"\b(listed|shown|described|explained|given|set out|summari[sz]ed|see|sections?|tables?|steps?|"
             r"examples?|links?|pages?) below\b|"
-            r"(^|[.:] )below\b|\bbelow,? (you|we)\b|\bthe following\b|\bhere,? you\b|"
+            r"\bbelow,? (you|we)\b|\bthe following\b|\bhere,? you\b|"
             r"\bas follows\b")
 PAGE = re.compile(r"\b(this|the present) (page|document|section|file|guide|chapter|readme)\b|\bon this page\b", I)
 SECTION_SELF = re.compile(POINTERS, I)
@@ -220,7 +225,7 @@ PAGE_RULE_IDS = {
     "section-opening", "rebuttal", "parallel", "triplet", "filler", "opening-caveat", "slogan-opener",
     "pointer-ending", "disclaimer-pile", "negative-close",
 }
-ALL_RULE_IDS = WORD_RULE_IDS | PAGE_RULE_IDS | {"opt-out", "commit-subject"}
+ALL_RULE_IDS = WORD_RULE_IDS | PAGE_RULE_IDS | {"opt-out", "commit-subject", "unreadable"}
 
 
 class Context:
@@ -259,6 +264,7 @@ def _sentence_around(text: str, pos: int) -> str:
     return text[start:end if end != -1 else len(text)]
 
 
+DOCUMENT = re.compile(r"\b(specification|spec|page|document|readme|guide|section|chapter|design|docs?|record|standard)\b", I)
 PRIVATE_TERM = re.compile(r"\s+(vulnerability report|repositor|key|sale|collection|collector|holder|message|beta|preview)", I)
 
 
@@ -272,9 +278,19 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
     word = m.group(0).strip()
     if rule in ("flagged", "banned", "praise") and word in ctx.proper_nouns:
         return False
-    if rule in ("flagged", "praise") and word[:1].isupper() and not _sentence_start(text, m.start()):
-        # A capital in mid-sentence marks a name or a title: "Lightweight Information Describing
-        # Objects", "Safe{Wallet}".
+    if (rule in ("flagged", "praise", "hedge") and word[:1].isupper() and not word.isupper()
+            and not _sentence_start(text, m.start())):
+        # A capital in mid-sentence marks a name, a title or a month: "Lightweight Information
+        # Describing Objects", "Safe{Wallet}", "in May". A word in capitals is not a name.
+        return False
+    if rule == "what-why" and not DOCUMENT.search(m.group(0)):
+        # Mirrored instruments ("the sensor shows how; the alarm shows why") are not documents.
+        return False
+    if rule == "relative-time" and word.lower() == "soon" and re.search(r"\bas\s+$", text[max(0, m.start() - 4):m.start()], I):
+        # "as soon as" is a condition, not a date.
+        return False
+    if rule == "vague-error" and re.match(r"\s*[:—-]\s*\S+(\s+\S+){2,}", text[m.end():]):
+        # "Invalid input: enter a whole number from 1 to 7" says what to do.
         return False
     if rule == "flagged" and word.lower() == "private" and PRIVATE_TERM.match(text, m.end()):
         return False
@@ -296,8 +312,9 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
         if before.endswith("|") and after.startswith("|"):
             # A table cell that holds only a dash means "none".
             return False
-        if not before and 0 < len(after.split()) <= 8 and "." not in after.rstrip(". "):
-            # An attribution line under a statement: "— 6529 Network Museum".
+        if not before and 0 < len(after.split()) <= 8 and not re.search(r"[.!?]", after):
+            # An attribution line under a statement, with no full stop: "— 6529 Network Museum".
+            # "— Retry with the same key." is a sentence, and is not one.
             return False
     if rule == "process" and word.lower().rstrip("s") in ctx.terms:
         # A word the repository's glossary defines is its own term, not talk about process.
@@ -329,32 +346,41 @@ def check_words(text: str, where: list[int], kind: str, ctx: Context, first: int
                 ctx.hit(where[m.start()], rule, m.group(0), where[min(m.end(), len(where)) - 1])
     if ctx.glossary is not None and ctx.on("glossary"):
         for m in ctx.glossary.finditer(text):
-            ctx.hit(where[m.start()], "glossary", m.group(0))
+            ctx.hit(where[m.start()], "glossary", m.group(0), where[max(m.end() - 1, m.start())])
     if ctx.false_claims and ctx.on("false-claim"):
         for off, s in sentences(text):
             for claim in ctx.false_claims:
-                m = re.search(claim["claim"], s, I)
-                if m and not NEGATION.search(s[:m.start()]):
-                    ctx.hit(where[off + m.start()], "false-claim", f"{m.group(0)}: {claim['why']}")
+                for m in re.finditer(claim["claim"], s, I):
+                    # Negation counts only in the same clause, before the claim: "has not been
+                    # audited" passes; "It is not a toy, and it is audited" does not.
+                    clause = s[:m.start()]
+                    cut = list(CLAUSE.finditer(clause))
+                    if cut:
+                        clause = clause[cut[-1].end():]
+                    if not NEGATION.search(clause):
+                        ctx.hit(where[off + m.start()], "false-claim", f"{m.group(0)}: {claim['why']}",
+                                where[off + max(m.end() - 1, m.start())])
     # A page that names its hardfork or tool once, say under "How the figures were measured",
     # has given the conditions for every figure on it.
     if ctx.on("gas-figure") and kind == "prose" and not ctx.gas_context:
         m = GAS_NUM.search(text)
         if m and not GAS_CONTEXT.search(text):
             ctx.hit(where[m.start()], "gas-figure", f"no hardfork or tool named: {m.group(0)}", last)
-    if kind == "table":
+    if kind in ("table", "heading"):
         return
     if kind != "note" and ctx.on("long"):
         for start, s in sentences(text):
             words = s.split()
             if len(words) > 35:
-                ctx.hit(where[start], "long", f"{len(words)} words: {s.strip()}", last)
+                end = where[min(start + len(s.rstrip()), len(where)) - 1]
+                ctx.hit(where[start], "long", f"{len(words)} words: {s.strip()}", end)
 
 
 def check_cells(raw: str, line: int, ctx: Context) -> None:
     if not ctx.on("cell"):
         return
-    for cell in raw.strip().strip("|").split("|"):
+    # Cells split on unescaped pipes only: `a \| b` is one cell.
+    for cell in re.split(r"(?<!\\)\|", raw.strip().strip("|")):
         words = len(prose(cell).split())
         if words > 40:
             ctx.hit(line, "cell", f"{words} words: {cell.strip()}")
@@ -439,7 +465,7 @@ def check_page(lines: list[str], ctx: Context) -> None:
         for rule, pattern in phrases:
             for m in pattern.finditer(text):
                 if _keep(rule, m, text, ctx):
-                    ctx.hit(where[m.start()], rule, m.group(0))
+                    ctx.hit(where[m.start()], rule, m.group(0), where[max(m.end() - 1, m.start())])
         if k == "table":
             continue
         words += len(text.split())
@@ -459,7 +485,7 @@ def check_page(lines: list[str], ctx: Context) -> None:
     _rhythm(seq, ctx)
     if ctx.on("rebuttal") and len(rebuttals) >= 3 and len(rebuttals) * 1000 > REBUTTAL_PER_1000 * max(words, 1):
         ctx.hit(rebuttals[0], "rebuttal", f"{len(rebuttals)} of 'why not', 'instead of', 'rather than', 'unlike' "
-                f"in {words} words (lines {', '.join(map(str, rebuttals))})")
+                f"in {words} words (lines {', '.join(map(str, rebuttals))})", rebuttals[-1])
 
 
 def check_phrases(text: str, where: list[int], ctx: Context) -> None:
@@ -468,7 +494,7 @@ def check_phrases(text: str, where: list[int], ctx: Context) -> None:
         if ctx.on(rule):
             for m in pattern.finditer(text):
                 if _keep(rule, m, text, ctx):
-                    ctx.hit(where[m.start()], rule, m.group(0))
+                    ctx.hit(where[m.start()], rule, m.group(0), where[max(m.end() - 1, m.start())])
 
 
 STOP = {"the", "a", "an", "of", "and", "or", "for", "to", "in", "on", "with", "its", "it", "is", "this"}

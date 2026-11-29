@@ -89,4 +89,4 @@ jobs:
           "$RUNNER_TEMP/venv/bin/6529-writer" --version
           "$RUNNER_TEMP/venv/bin/6529-writer" guide --voice curatorial | grep -q "# Curatorial"
           "$RUNNER_TEMP/venv/bin/6529-writer" rules | grep -q "^emdash"
-          "$RUNNER_TEMP/venv/bin/6529-writer" judge calibration --voice curatorial | grep -q "cal-pass-1"
+          "$RUNNER_TEMP/venv/bin/6529-writer" judge calibration --voice curatorial | grep -q "^## c"

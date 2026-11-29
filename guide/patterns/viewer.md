@@ -2,7 +2,7 @@
 
 > Rule `viewer` · flagged · curatorial
 
-Wall text at MoMA, Tate and the Met does not address "you" or tell the visitor what the work invites, asks or rewards. Say what the work does: "The grid breaks at the lower right." A visitor who sees it can decide what it asks of them.
+The 6529 Network Museum writes wall text, labels and entries in the third person: they do not address "you" or tell the visitor what the work invites, asks or rewards. That is a house rule; other museums sometimes address the visitor. Say what the work does: "The grid breaks at the lower right." A visitor who sees it can decide what it asks of them.
 
 Ask: What does the work do that produces the response the sentence describes?
 

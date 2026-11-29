@@ -8,7 +8,7 @@ Ask: What fact would end the paragraph if the link were not there?
 
 | | Example |
 | --- | --- |
-| Flag | "The owner signs releases. SECURITY.md lists every limit. / A key publishes versions. Read publishing.md before you sign." |
+| Flag | The owner signs releases. [SECURITY.md](SECURITY.md) lists every limit. / A key publishes versions. Read [publishing.md](publishing.md) before you sign. |
 | Better | "A stolen publisher key can publish until the owner revokes it; every version it published stays attributed to it." |
 | Keep | "A paragraph that is only the pointer: a link line." |
 

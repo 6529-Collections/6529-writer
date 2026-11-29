@@ -11,15 +11,16 @@ CI fails when that table is stale or a rule fails its threshold.
 | --- | --- |
 | `passages.jsonl` | Passages built by `tools/build_testset.py` from the judge's reviews and from git history |
 | `cases.jsonl` | Whole-page cases added by hand, each from a public repository's history |
-| `adjudications.jsonl` | A person's ruling on a hit on passing text that found the fault the rule names |
+| `adjudications.jsonl` | Rulings on hits on passing text that found the fault the rule names, each with who ruled, when, the line and the reason |
 
 ## Where the passages come from
 
 - `review`: a passage the language judge quoted as failing in a review it posted on a
   `6529-Collections/6529networkmuseum` pull request on 29 November 2026, labelled with the
   judge's grade and reason. A passage graded 8 or above is labelled pass.
-- `replacement`: the text the judge wrote to replace a failing passage, labelled pass. The judge
-  marked missing facts as `[fact: ...]`; the builder removes those marks. In the review of the
+- `replacement`: the text the judge wrote to replace a failing passage, labelled pass. A
+  replacement in which the judge marked a missing fact as `[fact: ...]` is a draft, not passing
+  text, and the builder leaves it out (23 of them). In the review of the
   rendered Museum site, the judge quoted a page's title and first paragraph on one line joined by
   a dash; the builder splits them back into a heading and a paragraph.
 - `page`: a whole Museum page the judge graded in a review's table, read at the commit the review
@@ -35,12 +36,35 @@ The Museum dedicates its own writing to the public domain under CC0 1.0 (its RIG
 Provenance repositories are licensed under the Apache License 2.0. Only passages from public
 repositories are in the set.
 
+The builder prints what it leaves out and why: replacements with a `[fact: ...]` mark, and graded
+pages missing at the commit their review names (42) or over 40,000 characters.
+
 ## How a hit is counted
 
-A rule hits a passage or it does not. A hit on a failing passage is a true positive. A hit on a
-passing passage is a false positive, unless `adjudications.jsonl` records that a person found the
-fault the rule names there. An em dash on a page the judge graded 8 as a whole is one such case. Page rules
-that read a page's opening run on whole pages only, never on a passage cut from the middle of one.
+A rule hits a passage or it does not. A hit on a failing passage counts as true, whether or not the
+rule found the fault the passage failed for. A hit on a passing passage counts as false, unless
+`adjudications.jsonl` holds a ruling that the fault the rule names is there. An em dash on a page
+the judge graded 8 as a whole is one such case. Page rules that read a page's opening run on whole
+pages only, never on a passage cut from the middle of one. Each passage keeps the path of its file,
+so a rule that treats a README differently sees the name.
+
+The four rulings in `adjudications.jsonl` are 6529 Writer's, made for the owner, who delegated
+them; Codex's review of release 0.2.0 checked the text of the first three again. No person has
+ruled on them yet, and each ruling says so. `tools/measure.py` counts a ruling only when it names
+a passing passage, a rule that hits it, the verdict "fault", who ruled, the date, the line and the
+reason.
+
+## What the numbers cannot show
+
+- The count is agreement with a passage's label, not proof that a hit is right: a rule that fires
+  on a failing passage for the wrong reason still counts as true.
+- Nothing counts the faults a rule misses.
+- Passages from one page, one pull request or one rewrite are not independent, so a rule's count
+  overstates the evidence behind it.
+- The set has 417 curatorial, 127 solidity and 68 technical passages, and none in the developer,
+  editorial or interface voices. A rule's numbers say nothing of the voices the set lacks.
+- `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a repository's
+  config, a commit message or a whole file; the table marks them "not measured".
 
 ## Adding a passage
 

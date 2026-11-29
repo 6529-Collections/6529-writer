@@ -2,7 +2,7 @@
 
 > Rule `slogan-opener` · strict · all voices but interface and curatorial
 
-Two paragraphs in a row that open with a short slogan ("Nobody grants access." "The institution keeps the authority to curate.") before the sentences that explain it read like a pitch. Open on the fact the paragraph is about. The curatorial voice is exempt: the Museum's standard builds a paragraph on a short claim, and the judge grades that shape there.
+Two paragraphs in a row that open with a short slogan ("Nobody grants access." "The institution keeps the authority to curate.") before the sentences that explain it read like a pitch. Open on the fact the paragraph is about. The curatorial voice is exempt by an editorial choice: the Museum's standard builds a paragraph on a short claim, and the judge grades that shape there. On the 0.1.0 test set the rule had 4 curatorial hits, 1 of them on passing text.
 
 Ask: What fact is the slogan gesturing at?
 

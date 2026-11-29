@@ -11,11 +11,13 @@ inputs:
     default: .6529-writer.json
   mode:
     description: >
-      "changed" checks the lines a pull request or push changes, so a new rule never fails an old
-      page; "all" checks every file the config names.
+      "changed" checks the lines a pull request, merge group or push changes, so a new rule never
+      fails an old page; "all" checks every file the config names.
     default: changed
   base:
-    description: The commit to compare with in "changed" mode. Defaults to the pull request's base, or the commit before a push.
+    description: >
+      A commit to compare with, in place of the one the event gives. The comparison starts from
+      the merge base of this commit and HEAD.
     default: ""
   python-version:
     description: The Python that runs the check (3.10 or later).
@@ -35,21 +37,42 @@ runs:
         CONFIG: ${{ inputs.config }}
         MODE: ${{ inputs.mode }}
         BASE: ${{ inputs.base }}
+        EVENT: ${{ github.event_name }}
         PR_BASE: ${{ github.event.pull_request.base.sha }}
+        QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
         PUSH_BEFORE: ${{ github.event.before }}
-        PYTHONPATH: ${{ github.action_path }}/src
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        LAUNCHER: ${{ github.action_path }}/action/run.py
         PYTHONIOENCODING: utf-8
       run: |
+        zero=0000000000000000000000000000000000000000
         args=(check --format github)
-        if [ -f "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+        # An explicit config must exist; the default one is optional.
+        if [ "$CONFIG" != ".6529-writer.json" ] || [ -f "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+        need() { git cat-file -e "$1^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$1"; }
         if [ "$MODE" = "changed" ]; then
-          base="${BASE:-${PR_BASE:-$PUSH_BEFORE}}"
-          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]; then
-            git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$base"
-            args+=(--diff "$base")
+          if [ -n "$BASE" ]; then
+            need "$BASE"; args+=(--diff "$BASE")
+          elif [ -n "$PR_BASE" ]; then
+            need "$PR_BASE"; args+=(--diff "$PR_BASE")
+          elif [ "$EVENT" = "merge_group" ] && [ -n "$QUEUE_BASE" ]; then
+            need "$QUEUE_BASE"; args+=(--since "$QUEUE_BASE")
+          elif [ "$EVENT" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "$zero" ]; then
+            # A push compares with the commit the branch pointed to before it, force-pushes included.
+            need "$PUSH_BEFORE"; args+=(--since "$PUSH_BEFORE")
+          elif [ "$EVENT" = "push" ] && [ -n "$DEFAULT_BRANCH" ]; then
+            # A new branch compares with the default branch.
+            git fetch --no-tags origin "$DEFAULT_BRANCH" 2>/dev/null || true
+            if ! git rev-parse --verify -q "origin/$DEFAULT_BRANCH^{commit}" >/dev/null; then
+              echo "::error title=6529 Writer::could not fetch origin/$DEFAULT_BRANCH to compare this new branch with"
+              exit 2
+            fi
+            args+=(--diff "origin/$DEFAULT_BRANCH")
+          else
+            echo "::notice title=6529 Writer::no base commit for a $EVENT event; checking every file the config names"
           fi
         elif [ "$MODE" != "all" ]; then
           echo "::error title=6529 Writer::mode is \"changed\" or \"all\", not \"$MODE\""
           exit 2
         fi
-        python -m writer6529 "${args[@]}"
+        python -I "$LAUNCHER" "${args[@]}"

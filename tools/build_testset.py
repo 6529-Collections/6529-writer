@@ -23,6 +23,7 @@ Each line of the output is one passage:
   label   "fail" or "pass"; a review passage fails when graded under 8, a replacement passes
   grade   the judge's grade, where the judge gave one
   text    the passage, as Markdown
+  path    the file the passage comes from, so rules that depend on the file name (README.md) see it
   note    the judge's reason, or the commit subject
   origin  where the passage came from: repository, commit and path
 """
@@ -30,6 +31,7 @@ Each line of the output is one passage:
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import pathlib
@@ -44,6 +46,8 @@ GRADE = re.compile(r"\bgrade (\d+)\b|^(\d+)(?:;|:| \()|^(\d+)$")
 TABLE_ROW = re.compile(r"^\|\s*`([^`]+\.md)`\s*\|\s*(\d+)\b")
 FACT = re.compile(r"\[fact:[^\]]*\]")
 PAGE_MAX = 40_000
+# What the builder left out, and why; printed after each build.
+SKIPPED: "collections.Counter[str]" = collections.Counter()
 
 
 def git(repo: pathlib.Path, *args: str) -> str | None:
@@ -138,18 +142,22 @@ def reviews(folder: pathlib.Path) -> list[dict]:
                 out.append({
                     "id": "r-" + pid(where, text), "source": "review", "voice": voice_of(path),
                     "kind": kind_of(path, text), "label": "fail" if grade < 8 else "pass", "grade": grade,
-                    "text": text, "note": note, "origin": f"{MUSEUM} review {review.stem}, {path}",
+                    "text": text, "note": note, "origin": f"{MUSEUM} review {review.stem}, {path}", "path": path,
                 })
-            repl = " ".join(FACT.sub("", unquote(after)).split(" ")).strip() if after else ""
+            repl = unquote(after).strip() if after else ""
             repl = re.sub(r"[ \t]{2,}", " ", repl)
             if review.stem in TITLE_NOTATION:
                 repl = title_split(repl)
+            if FACT.search(repl):
+                # A replacement with a missing fact marked is a draft, not passing text.
+                SKIPPED["replacement with a [fact: ...] mark"] += 1
+                repl = ""
             if repl and text:
                 out.append({
                     "id": "p-" + pid(where, repl), "source": "replacement", "voice": voice_of(path),
                     "kind": kind_of(path, repl), "label": "pass", "grade": None,
                     "text": repl, "note": f"the judge's replacement for {note}" if note else "the judge's replacement",
-                    "origin": f"{MUSEUM} review {review.stem}, {path}",
+                    "origin": f"{MUSEUM} review {review.stem}, {path}", "path": path,
                 })
             i = max(j, i + 1)
     return out
@@ -171,7 +179,11 @@ def pages(folder: pathlib.Path, museum: pathlib.Path) -> list[dict]:
                 continue
             path, grade = m.group(1), int(m.group(2))
             body = git(museum, "show", f"{sha}:{path}")
-            if body is None or len(body) > PAGE_MAX or not body.strip():
+            if body is None or not body.strip():
+                SKIPPED["page missing at the reviewed head"] += 1
+                continue
+            if len(body) > PAGE_MAX:
+                SKIPPED[f"page over {PAGE_MAX:,} characters"] += 1
                 continue
             key = (path, hashlib.sha256(body.encode()).hexdigest())
             if key in seen:
@@ -181,7 +193,7 @@ def pages(folder: pathlib.Path, museum: pathlib.Path) -> list[dict]:
                 "id": "g-" + pid(review.stem, path, sha), "source": "page", "voice": "curatorial", "kind": "page",
                 "label": "fail" if grade < 8 else "pass", "grade": grade, "text": body,
                 "note": f"graded {grade} in review {review.stem}",
-                "origin": f"{MUSEUM}@{sha} {path}",
+                "origin": f"{MUSEUM}@{sha} {path}", "path": path,
             })
     return out
 
@@ -228,7 +240,7 @@ def history(spec: str) -> list[dict]:
                         "id": "h-" + pid(name, commit, path, p), "source": "git", "voice": voice, "kind": "passage",
                         "label": label, "grade": None, "text": p,
                         "note": f"{'removed' if label == 'fail' else 'added'} by \"{subject}\"",
-                        "origin": f"{name}@{commit[:10]} {path}",
+                        "origin": f"{name}@{commit[:10]} {path}", "path": path,
                     })
     return out
 
@@ -258,6 +270,8 @@ def main(argv: list[str]) -> int:
     for (source, label), n in sorted(counts.items()):
         print(f"{source:<12} {label:<5} {n}")
     print(f"{len(unique)} passages written to {a.out}")
+    for why, n in sorted(SKIPPED.items()):
+        print(f"left out: {n} {why}")
     return 0
 
 
