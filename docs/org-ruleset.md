@@ -49,7 +49,8 @@ decides 6529 Writer is ready.
 9. After a week in Evaluate, read the rule insights. When nothing it would stop was right to
    merge, set the enforcement to Active.
 
-The same ruleset through the API, with the IDs from steps 1 and 2 filled in:
+The same ruleset through the API. The repository ID is the one step 2 prints; put the commit from
+step 1 in place of `COMMIT_FROM_STEP_1`:
 
 ```bash
 gh api orgs/6529-Collections/rulesets --method POST --input - <<'EOF'
@@ -66,7 +67,7 @@ gh api orgs/6529-Collections/rulesets --method POST --input - <<'EOF'
     "parameters": {
       "workflows": [{
         "path": ".github/workflows/required-writing.yml",
-        "repository_id": 0,
+        "repository_id": 1477076503,
         "ref": "refs/tags/v0.1.0",
         "sha": "COMMIT_FROM_STEP_1"
       }]

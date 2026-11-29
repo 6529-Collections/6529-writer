@@ -26,7 +26,7 @@ one under its own heading.
 4. Open a pull request. When it merges, tag the merge commit and push the tag:
 
    ```bash
-   git tag -s v0.2.0 -m "6529 Writer 0.2.0"
+   git tag -a v0.2.0 -m "6529 Writer 0.2.0"
    git push origin v0.2.0
    ```
 

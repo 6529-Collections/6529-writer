@@ -52,16 +52,19 @@ first with `git config --get user.name` and `git config --get user.email`. Never
 another person. To add a missing sign-off to the commits on your branch, run
 `git rebase --signoff main` and force-push your branch.
 
-GitHub's [DCO app](https://github.com/apps/dco) checks every pull request and reports the `DCO`
-check. It fails a pull request with a commit that lacks a sign-off from its author.
+GitHub's [DCO app](https://github.com/apps/dco) checks every pull request in the 6529 Provenance
+repositories and reports the `DCO` check, which fails a pull request with a commit that lacks a
+sign-off from its author. It is not installed on this repository yet. Until it is, reviewers read
+the sign-off on each commit.
 
 ## How a change is merged
 
 - `main` takes changes only through pull requests. Nobody pushes to it directly, and its history
   is never rewritten.
 - Every merge needs the required checks to pass on a branch that is up to date with `main`:
-  `checks`, `python 3.10` and `package`, and the DCO app's `DCO`. They sit in the rule set
-  "main: required checks, no bypass", which has no bypass for anyone, administrators included.
+  `checks`, `python 3.10` and `package`. They sit in the rule set "main: required checks, no
+  bypass", which has no bypass for anyone, administrators included. The DCO app's `DCO` check
+  joins them when the app is installed here.
 - A pull request also needs every review conversation resolved and one approval from a member of
   the `6529provenance-maintainers` team, the team that maintains the 6529 Provenance repositories.
   A push after the approval needs a new one. These rules, and the rule that only maintainers update
