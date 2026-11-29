@@ -8,6 +8,16 @@ unknown key, an unknown voice or a pattern that does not compile stops the check
 
 ## Keys
 
+To get key, voice and rule suggestions in a JSON editor, save the schema from the release you
+installed. Run this at the repository root and repeat it when you upgrade.
+
+```sh
+6529-writer schema > writer-config.schema.json
+```
+
+Add `"$schema": "./writer-config.schema.json"` to `.6529-writer.json`. The editor reads the
+local copy. Run `6529-writer check` to check the files and compile the Python regular expressions.
+
 | Key | Value | Default |
 | --- | --- | --- |
 | `writer` | The 6529 Writer release the config was written for, such as `"0.1"`. Informational. | none |
