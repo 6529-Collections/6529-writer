@@ -48,7 +48,7 @@ def config_schema() -> dict:
             "proper_nouns": {**strings, "description": "Names that word rules keep when capitalized."},
             "strict": {**rule_list, "description": "Rules that fail the check in place of the default strict set."},
             "relax": {"type": "object", "propertyNames": rule, "additionalProperties": reason,
-                      "description": "Map each rule to the reason it only warns here."},
+                      "description": "Map rules to reasons for warning. opt-out and unreadable always fail."},
             "raise": {**rule_list, "description": "Additional rules that fail the check."},
             "json": {"type": "array", "items": {
                 "type": "object", "required": ["files", "fields"],
