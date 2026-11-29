@@ -55,12 +55,13 @@ For the whole set and for each voice, `judge score` prints:
 A model is calibrated when, in every voice scored, the mean distance is at most 1.0 and at least
 90% of passages fall on the same side of 8, and every truth control gets 1.
 
-The command exits 0 when the model is calibrated and 1 when its grades are valid but miss the bar.
-It exits 2 when the grades file is malformed:
+The command exits 0 when the model is calibrated, and 1 when its grades are valid but miss the
+bar. A file that leaves out a scored passage gets 1: the model is not calibrated on a passage it
+did not grade. The command exits 2 when the grades file is malformed:
 
-- an ID is missing or repeated, or is not in the set;
-- a grade is not a whole number from 1 to 10;
-- a line has a field other than `id` and `grade`.
+- a line lacks `id` or `grade`, or has another field;
+- an ID is repeated, or names no scored passage;
+- a grade is not a whole number from 1 to 10.
 
 Run it again when you change the model or the 6529 Writer release.
 

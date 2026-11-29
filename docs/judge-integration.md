@@ -69,7 +69,8 @@ exactly as `6529-writer judge prompt` assembles it.
 The review record holds what a person needs to rebuild the prompt:
 
 - the Writer tag and the head commit;
-- each text's path and voice;
+- each text's path and voice, and the text itself for `pr:title` and `pr:body`, which an edit can
+  change without a new commit;
 - the path and blob SHA of each source sent, and the SHA-256 of each media file sent.
 
 With those, `6529-writer judge prompt` rebuilds the text part of the prompt
@@ -138,8 +139,10 @@ bot's GitHub App needs the `statuses: write` permission for it, added to the man
 | Over the budget cap | error | "over the budget: not graded" |
 | The pass could not run | error | the reason, in one line |
 
-The status is for the head commit and for the complete set of texts at it. It is `success` only
-when every text the pass found has a grade of 8 or above in one answer for that commit. A push sets
+The status is for one snapshot: the head commit, with the title and description as they were
+when the pass started. The pass makes one call per voice, so a snapshot has one validated answer
+for each voice in it. The status is `success` only when every voice has its answer and every text
+the pass found in the snapshot has a grade of 8 or above. A push sets
 the status back to `pending` until the new grades are in. So does an edit of the title or
 description, which keeps the same head commit; the webhook must start handling the `edited`
 action for it.

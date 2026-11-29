@@ -89,7 +89,10 @@ class Checker:
     def check_file(self, path: pathlib.Path, rel: str, voice: str | None = None) -> list[dict]:
         size = path.stat().st_size
         if size > MAX_BYTES:
-            return [unreadable(rel, 1, 1, f"{size:,} bytes, over the limit of {MAX_BYTES:,}; the file was not checked")]
+            # The hit spans the whole file, so a change to any line of it reports it.
+            with open(path, "rb") as f:
+                last = sum(chunk.count(b"\n") for chunk in iter(lambda: f.read(1 << 20), b"")) + 1
+            return [unreadable(rel, 1, last, f"{size:,} bytes, over the limit of {MAX_BYTES:,}; the file was not checked")]
         text = path.read_text(encoding="utf-8", errors="replace")
         if rel.endswith(".json"):
             fields = self.cfg.json_fields(rel)
@@ -144,8 +147,9 @@ class Checker:
         try:
             tree = JsonScanner(text).parse()
         except JsonError as e:
-            # The hit spans the whole file, so a change to any line of it reports it.
-            return [unreadable(rel, e.line, last, f"not valid JSON, so its strings were not checked: {e}")]
+            # The hit spans the whole file, so a change to any line of it reports it: an edit
+            # before the line the parser stopped at can be the one that broke the file.
+            return [unreadable(rel, 1, last, f"not valid JSON, so its strings were not checked: {e}")]
         except RecursionError:
             return [unreadable(rel, 1, last, "nested too deeply to read, so its strings were not checked")]
         hits: list[dict] = []

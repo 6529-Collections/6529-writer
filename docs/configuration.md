@@ -58,8 +58,11 @@ Each string is checked with the word and phrase rules of its voice; a hit names 
 pointer, such as `/works/3/label`, and the line the value is on. A string in an array takes the
 voice of the field that holds the array, so `"titles": "interface"` covers `/titles/0` and
 `/titles/1`. A `/` or `~` in a key is written `~1` or `~0` in the pointer, as JSON Pointer writes
-it. `--voice` on the command line sets the voice of Markdown pages only; the fields keep theirs.
-A file that is not valid JSON gets one `unreadable` hit across the file, which is strict. JSON has no comments, so a string
+it. `--voice` on the command line overrides the configured voices: every Markdown page and every
+JSON field is read in that voice. A file that is not valid JSON gets one `unreadable` hit across
+the file, which is strict.
+
+JSON has no comments, so a string
 cannot opt out of a rule; give the field another voice, or relax the rule for the repository.
 
 ## False claims

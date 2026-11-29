@@ -22,6 +22,8 @@ MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)#]*\.md)(#[^)]*)?\)|\[([^\]]*)\]\((#[^)
 ANY_LINK = re.compile(r"(?<!!)\[[^\]]*\]\([^)]*\)")
 IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)|\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
+# A comment inside a paragraph: it may cross line breaks, never a blank line.
+INLINE_COMMENT = re.compile(r"<!--(?:(?!\n[ \t]*\n).)*?-->", re.S)
 # A code span opens and closes with backtick runs of the same length: `a`, ``a`b``.
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 FOOTNOTE_REF = re.compile(r"\[\^[^\]\s]+\](?!:)")
@@ -117,14 +119,25 @@ def front_matter(lines: list[str]) -> int:
 def mask_inline_comments(lines: list[str]) -> list[str]:
     """The lines with every HTML comment that starts after other text blanked out, across lines
     too, so the rules do not read it. A comment on lines of its own is left for `items`."""
-    text = "\n".join(lines)
-    out = list(text)
-    for m in COMMENT.finditer(text):
+    # Comments are found in a copy with fenced code and code spans blanked, so a `<!--` shown as
+    # code opens nothing. An inline comment lives inside one paragraph: it cannot cross a blank
+    # line, so an unclosed `<!--` hides no later paragraph.
+    fences = Fences()
+    search = []
+    for line in lines:
+        if fences.step(line):
+            search.append(" " * len(line))
+        else:
+            search.append(CODE_SPAN.sub(lambda c: " " * len(c.group(0)), line))
+    text = "\n".join(search)
+    out = list("\n".join(lines))
+    for m in INLINE_COMMENT.finditer(text):
         line_start = text.rfind("\n", 0, m.start()) + 1
-        if text[line_start:m.start()].strip():
-            for i in range(m.start(), m.end()):
-                if out[i] != "\n":
-                    out[i] = " "
+        if not text[line_start:m.start()].strip():
+            continue
+        for i in range(m.start(), m.end()):
+            if out[i] != "\n":
+                out[i] = " "
     return "".join(out).split("\n")
 
 

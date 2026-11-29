@@ -28,7 +28,8 @@ found, how to reproduce it, the release or commit you tested and what it lets an
   narrow `include` or freeze a folder for itself, and the check then passes under the relaxed
   config. The change shows in the diff, and a reviewer treats it as a change to what the
   repository requires, with the same care as code. A repository that wants the config to need an
-  owner's approval lists `.6529-writer.json` in its CODEOWNERS file.
+  owner's approval lists `.6529-writer.json` in its CODEOWNERS file and turns on required
+  code-owner review in its branch ruleset; CODEOWNERS alone only requests the review.
 - Python's standard library and `git`. The checker installs nothing else and runs no code from the
   repository it checks. The action starts Python with `-I`, from a launcher in the release, so a
   module in the checkout named like one the checker imports is never loaded.

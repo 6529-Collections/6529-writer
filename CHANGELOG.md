@@ -30,14 +30,15 @@ Fixes from Codex's review of release 0.2.0, which the owner asked for.
   with the default branch. Another event checks every file and says so.
 - `--selected` reads a named file only if the config selects it; the pre-commit hook uses it, and
   now runs on every staged text file.
-- Changed files with non-ASCII names keep their changed lines, and links that point outside the
-  checkout are skipped.
+- Changed files with non-ASCII names, line separators included, keep their changed lines, and
+  links that point outside the checkout are skipped, in a full check and in a changed-line check.
 - JSON hits name the line of the string itself, through escapes and values on the line after their
   key; strings in arrays take the field's voice; pointers escape `~` and `/`. The text, GitHub and
   summary outputs show the field.
 - Markdown read as rendered: indented code, code spans of two or more backticks, comments across
   lines and footnote continuations are not prose; `#tag` is not a heading; two thematic breaks are
-  not front matter.
+  not front matter. A `<!--` shown as code opens no comment, and an inline comment never runs past
+  its paragraph.
 - `false-claim` reads each clause, so "It is not a toy, and it is audited" hits, and only real
   negations count ("unit" no longer does).
 - Fewer false hits: `banned` phrases end on a word boundary; `semicolons` counts within a

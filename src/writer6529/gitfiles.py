@@ -103,7 +103,10 @@ def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set
     out = _git(root, "diff", "-U0", "--no-color", "--no-ext-diff", "--text", "--find-renames", start)
     lines: dict[str, set[int] | None] = {}
     current: str | None = None
-    for line in out.splitlines():
+    # Split on LF only: str.splitlines also splits on U+2028 and other separators a file name
+    # can hold.
+    for line in out.split("\n"):
+        line = line.removesuffix("\r")
         if line.startswith("+++ "):
             path = unquote(line[4:].rstrip("\t"))
             current = None if path == "/dev/null" else path[2:] if path.startswith("b/") else path

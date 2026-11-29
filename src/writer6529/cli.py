@@ -143,7 +143,8 @@ def run_check(a: argparse.Namespace) -> int:
                 continue
             targets.append((p, rel))
     else:
-        names = list(changed) if changed is not None else gitfiles.listed(root)
+        # A changed path can be a link out of the checkout; `listed` skips those, and so does this.
+        names = [rel for rel in changed if gitfiles.inside(root, root / rel)] if changed is not None else gitfiles.listed(root)
         targets = [(root / rel, rel) for rel in config.glob_files(root, cfg, names) if (root / rel).is_file()]
 
     hits: list[dict] = []

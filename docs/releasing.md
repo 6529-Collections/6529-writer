@@ -27,9 +27,10 @@ one under its own heading.
 
    The changelog keeps the old versions: it is history.
 2. Move the changelog's Unreleased entries under the new version's heading, with the date.
-3. If the test set or the rules changed, run `python tools/build_testset.py ...`,
-   `python tools/build_calibration.py` and `python tools/measure.py --write`, and commit what
-   they write.
+3. If a rule changed, run `python tools/measure.py --write` and commit the table. If the
+   test set's sources changed (new judge reviews, new rewrite commits), rebuild it first with
+   `tools/build_testset.py`, whose docstring gives the full command. If the test set or a
+   calibration file changed, run `python tools/build_calibration.py`. Commit what each writes.
 4. Open a pull request. Its required checks (`checks`, `python 3.10`, `package`) run the action
    from the candidate checkout. The `Writing (required)` workflow skips this repository: it calls
    the action at the new tag, which does not exist until the pull request merges.

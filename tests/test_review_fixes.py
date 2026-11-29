@@ -56,7 +56,21 @@ class Json(unittest.TestCase):
         text = '{\n  "a": "x"\n  "b": "y"\n}\n'
         found = self.hits(text, {"*": "technical"})
         self.assertEqual([h["rule"] for h in found], ["unreadable"])
-        self.assertEqual((found[0]["line"], found[0]["end"]), (3, 5))
+        # From line 1: the edit that broke the file can sit before the line the parser stops at.
+        self.assertEqual((found[0]["line"], found[0]["end"]), (1, 5))
+        self.assertIn("line 3", found[0]["text"])
+
+    def test_an_oversized_file_spans_all_its_lines(self):
+        from writer6529 import check
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "big.md"
+            path.write_bytes(b"line\n" * 50)
+            limit, check.MAX_BYTES = check.MAX_BYTES, 100
+            try:
+                found = CK.check_file(path, "big.md")
+            finally:
+                check.MAX_BYTES = limit
+        self.assertEqual([(h["rule"], h["line"], h["end"]) for h in found], [("unreadable", 1, 51)])
 
     def test_arrays_of_strings_and_pointer_escapes(self):
         found = self.hits('{"titles": ["fine", "robust"], "a/b~c": "robust"}', {"*": "technical"})
@@ -71,6 +85,13 @@ class Markdown(unittest.TestCase):
 
     def test_a_comment_across_lines_is_not_prose(self):
         self.assertNotIn("banned", rules("The registry stores a hash. <!-- a robust\nnote --> It reverts.\n"))
+
+    def test_a_comment_opener_in_code_hides_nothing(self):
+        self.assertIn("banned", rules("Start a comment with `<!--`.\n\nA robust page. -->\n"))
+        self.assertIn("banned", rules("```\nx <!--\n```\n\nA robust page. -->\n"))
+
+    def test_an_unclosed_inline_comment_stops_at_its_paragraph(self):
+        self.assertIn("banned", rules("Text <!-- never closed.\n\nA robust page. <!-- a note --> More.\n"))
 
     def test_a_hashtag_is_not_a_heading(self):
         self.assertIn("banned", rules("#tag robust launch.\n"))
@@ -225,6 +246,29 @@ class Command(unittest.TestCase):
         out = self.launch("check", "--diff", "main")
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
         self.assertIn("café.md:3: banned", out.stdout)
+
+    def test_a_line_separator_in_a_file_name(self):
+        git(self.repo, "checkout", "-q", "-b", "sep")
+        name = "a b.md"
+        try:
+            (self.repo / name).write_text("# A\n\nA robust page.\n", encoding="utf-8")
+        except OSError:
+            self.skipTest("the file system refuses U+2028 in a name")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "a: add")
+        out = self.launch("check", "--diff", "main")
+        self.assertIn(f"{name}:3: banned", out.stdout)
+
+    def test_a_changed_link_out_of_the_checkout_is_skipped(self):
+        with tempfile.TemporaryDirectory() as outside:
+            (pathlib.Path(outside) / "secret.md").write_text("# S\n\nA robust secret.\n", encoding="utf-8")
+            try:
+                (self.repo / "link.md").symlink_to(pathlib.Path(outside) / "secret.md")
+            except OSError:
+                self.skipTest("this system cannot make a symbolic link")
+            out = self.launch("check", "--diff", "HEAD")
+        self.assertNotIn("secret", out.stdout)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
     def test_since_compares_with_the_commit_itself(self):
         before = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout.strip()
