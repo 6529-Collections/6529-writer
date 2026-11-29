@@ -27,6 +27,21 @@ unknown key, an unknown voice or a pattern that does not compile stops the check
 
 ## Path patterns
 
+Run `6529-writer scope` to see the files a full check selects. Each row gives the path from the
+repository root and the voice for a page or the field mappings for JSON. A JSON row with no
+fields means the file is included but none of its strings have a voice.
+
+Give paths to see why a full check skips a file. A voice mapping assigns a voice to a selected
+page. Add the path to `include` to select it. A frozen page shows the reason from the config.
+
+```sh
+6529-writer scope README.md contracts/Registry.sol
+6529-writer scope --config proposed.json --format json
+```
+
+Paths on the command line start in the current directory. The report describes the configuration
+without reading the candidate files. A skipped file exits successfully. A missing path exits 2.
+
 `*` matches within one folder and `**` across folders: `docs/*.md` is the pages directly in
 `docs/`, `records/**/public/**` is every file under any `public/` folder in `records/`. A pattern
 that ends in `/` names a folder at any depth: `node_modules/`.

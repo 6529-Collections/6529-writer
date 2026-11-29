@@ -98,6 +98,7 @@ To move to a later release, change the tag in the workflow and the install line,
 6529-writer check [FILE...]            every page the config names, or these files
 6529-writer check --diff origin/main   only the lines changed since the merge base
 6529-writer check --ask                each rule's question under its hits
+6529-writer scope [FILE...]            files a full check selects, with the voice or JSON fields
 6529-writer guide --voice VOICE        the core guide, one voice and its patterns
 6529-writer rules [--voice VOICE]      each rule, its status and its voices
 6529-writer commit-msg FILE            a commit message's first line and body

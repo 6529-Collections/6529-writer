@@ -133,6 +133,52 @@ class Consumer(unittest.TestCase):
         self.assertIn("vague-action", out.stdout)
         self.assertNotIn("slogan-opener", out.stdout)
 
+    def test_scope_lists_the_full_checks_targets_and_effective_voices(self):
+        config_path = self.repo / ".6529-writer.json"
+        cfg = json.loads(config_path.read_text(encoding="utf-8"))
+        cfg["include"] = ["**/*.md", "empty.json"]
+        cfg["voices"] = {"docs/**": "editorial", "**/*.md": "developer"}
+        cfg["json"].append({"files": "records/**", "fields": {"*": "interface"}})
+        config_path.write_text(json.dumps(cfg), encoding="utf-8")
+        (self.repo / "empty.json").write_text("{}", encoding="utf-8")
+        (self.repo / "records/new.json").write_text("{}", encoding="utf-8")
+        out = run(self.repo / "docs", "scope", "--format", "json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), [
+            {"path": "docs/registry.md", "kind": "page", "voice": "editorial"},
+            {"path": "empty.json", "kind": "json", "fields": {}},
+            {"path": "records/new.json", "kind": "json", "fields": {"label": "curatorial", "button": "interface"}},
+        ])
+        self.assertIn("of 3 files", run(self.repo, "check", "--summary").stdout)
+        self.assertIn("no string fields configured", run(self.repo, "scope", "empty.json").stdout)
+
+    def test_scope_explains_named_files_without_reading_their_text(self):
+        (self.repo / ".gitignore").write_text("ignored.md\n", encoding="utf-8")
+        (self.repo / "ignored.md").touch()
+        (self.repo / "records/broken.json").write_text("{", encoding="utf-8")
+        out = run(self.repo / "docs", "scope", "registry.md", "../CHANGELOG.md", "../.gitignore",
+                  "../ignored.md", "../records/broken.json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(out.stdout.splitlines(), [
+            "docs/registry.md\tpage\ttechnical",
+            "CHANGELOG.md\tskipped\tfrozen: History names releases on purpose.",
+            ".gitignore\tskipped\tno include or JSON file pattern matches",
+            "ignored.md\tskipped\toutside the repository file list",
+            'records/broken.json\tjson\t{"label": "curatorial", "button": "interface"}',
+        ])
+
+    def test_scope_custom_config_and_bad_paths(self):
+        (self.repo / "docs/alt.json").write_text('{"include":[]}', encoding="utf-8")
+        out = run(self.repo / "docs", "scope", "--config", "alt.json", "--format", "json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), [])
+        self.assertEqual(run(self.repo / "docs", "scope", "--config", "alt.json").stdout.strip(), "No files selected.")
+        for args in [("missing.md",), ("docs",), ("..",), ("--config", "missing.json")]:
+            with self.subTest(args=args):
+                out = run(self.repo, "scope", *args)
+                self.assertEqual(out.returncode, 2)
+                self.assertEqual(out.stdout, "")
+
 
 class Judge(unittest.TestCase):
     def test_prompt_holds_the_rubric_the_examples_and_the_text(self):
