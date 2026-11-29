@@ -10,7 +10,7 @@ pull request changes. The [language judge](judge/README.md) grades what no expre
 a sentence is true, whether a claim overstates, whether a label reads like a museum's. A text
 passes the judge at 8, and an untrue statement caps it at 1.
 
-Release 0.1.0 is the first. No 6529 repository uses it yet; each keeps its own copy of the guide
+Release 0.2.0 is the second. No 6529 repository uses it yet; each keeps its own copy of the guide
 and checker until it adopts this one.
 
 ## The voices
@@ -61,7 +61,7 @@ You need Python 3.10 or later, with nothing else to install.
      contents: read
    jobs:
      writing:
-       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.1.0
+       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.2.0
    ```
 
    It checks the lines the pull request changes. Strict hits fail the job and show as errors on
@@ -78,7 +78,7 @@ You need Python 3.10 or later, with nothing else to install.
 4. Install the command where people write:
 
    ```bash
-   pip install "git+https://github.com/6529-Collections/6529-writer@v0.1.0"
+   pip install "git+https://github.com/6529-Collections/6529-writer@v0.2.0"
    6529-writer check --diff origin/main
    ```
 

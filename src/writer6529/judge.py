@@ -40,7 +40,10 @@ def examples(voice: str, root: pathlib.Path | None = None) -> list[dict]:
 
 
 def _example(p: dict) -> str:
-    out = [f"Kind: {p['kind']}. Grade: {p['grade']}. Why: {p['why']}", "", "<text>", p["text"], "</text>"]
+    out = [f"Kind: {p['kind']}. Grade: {p['grade']}. Why: {p['why']}", ""]
+    if p.get("context"):
+        out += [f"Context, from the record: {p['context']}", ""]
+    out += ["<text>", p["text"], "</text>"]
     if p.get("replacement"):
         out += ["", "Replacement that passes:", "", "<text>", p["replacement"], "</text>"]
     return "\n".join(out)
@@ -84,12 +87,14 @@ def calibration_prompt(voice: str | None, root: pathlib.Path | None = None) -> s
         "line per passage and nothing else: {\"id\": \"...\", \"grade\": N}.\n",
     ]
     for p in found:
-        parts.append(f"## {p['id']}\n\nVoice: {p['voice']}. Kind: {p['kind']}.\n\n<text>\n{p['text']}\n</text>\n")
+        context = f"Context, from the record: {p['context']}\n\n" if p.get("context") else ""
+        parts.append(f"## {p['id']}\n\nVoice: {p['voice']}. Kind: {p['kind']}.\n\n{context}<text>\n{p['text']}\n</text>\n")
     return "\n".join(parts)
 
 
-def score(path: pathlib.Path, root: pathlib.Path | None = None) -> int:
-    agreed = {p["id"]: p for p in calibration(root)}
+def score(path: pathlib.Path, root: pathlib.Path | None = None, voice: str | None = None) -> int:
+    """Compare a model's grades with the agreed ones: for one voice, or for the whole set."""
+    agreed = {p["id"]: p for p in calibration(root) if voice is None or p["voice"] == voice}
     given: dict[str, float] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip().strip(",")
@@ -109,6 +114,11 @@ def score(path: pathlib.Path, root: pathlib.Path | None = None) -> int:
     print(f"{len(both)} passages graded, {len(missing)} missing")
     print(f"mean distance from the agreed grade: {mean:.2f} (at most {MAX_MEAN_ERROR})")
     print(f"same side of the pass mark: {agreement:.0%} (at least {MIN_PASS_AGREEMENT:.0%})")
+    for voice in sorted({agreed[i]["voice"] for i in both}):
+        ids = [i for i in both if agreed[i]["voice"] == voice]
+        v_mean = sum(abs(given[i] - agreed[i]["grade"]) for i in ids) / len(ids)
+        v_side = sum((given[i] >= 8) == (agreed[i]["grade"] >= 8) for i in ids) / len(ids)
+        print(f"  {voice:<11} {len(ids):>3} passages, mean distance {v_mean:.2f}, same side {v_side:.0%}")
     worst = sorted(both, key=lambda i: -abs(given[i] - agreed[i]["grade"]))[:10]
     for i in worst:
         if given[i] != agreed[i]["grade"]:

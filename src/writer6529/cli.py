@@ -65,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     jp.add_argument("texts", nargs="+", type=pathlib.Path)
     js = jsub.add_parser("score", help="compare a model's grades with the calibration set")
     js.add_argument("grades", type=pathlib.Path, help="JSON lines: {\"id\": ..., \"grade\": N}")
+    js.add_argument("--voice", choices=patterns.VOICES, help="score this voice's passages only")
     jc = jsub.add_parser("calibration", help="print the calibration passages as a prompt to grade")
     jc.add_argument("--voice", choices=patterns.VOICES)
 
@@ -84,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(judge.prompt(a.voice, a.texts, a.source))
                 return 0
             if a.judge_command == "score":
-                return judge.score(a.grades)
+                return judge.score(a.grades, voice=a.voice)
             if a.judge_command == "calibration":
                 sys.stdout.write(judge.calibration_prompt(a.voice))
                 return 0

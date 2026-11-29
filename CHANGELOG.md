@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.2.0 (2026-11-29)
+
+### Judge
+
+- The calibration set covers all six voices: 91 new passages from public 6529 repositories
+  (commit messages, comments, errors, NatSpec, documentation, site strings, release notes and
+  governance records), 17 to 19 in each voice other than curatorial, graded from 1 to 10. 6529
+  Writer graded them on rubric 1.0 for the owner, who delegated the grading; no person has
+  reviewed those grades yet, and each passage says so in its new `graded_by` field.
+- A calibration passage can carry `context`, a fact from the record its grade rests on, and the
+  calibration prompt shows it to the model; one solidity passage is graded 1 for naming mappings
+  the contract does not have.
+- `6529-writer judge score --voice VOICE` scores one voice, and every score prints its result for
+  each voice.
+- Rubric 1.0 is unchanged.
+
 ## 0.1.0 (2026-11-29)
 
 The first release: one writing guide, checker and language judge for every 6529 repository, in

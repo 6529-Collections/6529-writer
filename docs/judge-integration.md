@@ -29,7 +29,7 @@ reviewKinds:
   followup: [followup, language]
 
 language:
-  writer: v0.1.0
+  writer: v0.2.0
   config: .6529-writer.json
   sources:
     - records/**/*.json
@@ -85,7 +85,7 @@ result with the model ID and the release.
 The comment is the judge's Markdown, with the bot's marker:
 
 ```text
-<!-- 6529-review-bot:{"kind":"language","head":"<sha>","writer":"v0.1.0","grade":6} -->
+<!-- 6529-review-bot:{"kind":"language","head":"<sha>","writer":"v0.2.0","grade":6} -->
 ## Language review: 6/10, fails (pass mark 8)
 ...
 ```
