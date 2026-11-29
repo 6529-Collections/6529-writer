@@ -1,0 +1,30 @@
+name: Rule change
+description: Propose a new rule, a change to a rule's status or voices, or a change to the rubric.
+labels: [rule-change]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        A rule change moves what every adopting repository can merge at its next upgrade. The
+        maintainers agree on it here before any pull request. A new rule ships flagged.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule or pattern
+      description: An existing ID, or the ID you propose.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: The change
+      description: What the rule should find, in which voices, and at which status.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Real passages it should hit and passages it should leave alone, with links. For a promotion to strict, the rule's line in docs/precision.md.
+    validations:
+      required: true

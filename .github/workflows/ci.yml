@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Actions are pinned to full commit SHAs; the comment names the release. Dependabot's
+# github-actions updates move both.
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Precision table and thresholds
+        run: python tools/measure.py --check
+
+      # This repository follows its own guide: every page, every rule, from the source in this
+      # checkout through the composite action.
+      - name: Writing, every page
+        uses: ./
+        with:
+          mode: all
+
+  python-floor:
+    name: python 3.10
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+
+      - name: Tests
+        run: python -m unittest discover -s tests
+
+  package:
+    name: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # The installed package must carry the guide and the judge, so `6529-writer guide` works
+      # outside this checkout.
+      - name: Install into a fresh environment and run it from elsewhere
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet .
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/venv/bin/6529-writer" --version
+          "$RUNNER_TEMP/venv/bin/6529-writer" guide --voice curatorial | grep -q "# Curatorial"
+          "$RUNNER_TEMP/venv/bin/6529-writer" rules | grep -q "^emdash"
+          "$RUNNER_TEMP/venv/bin/6529-writer" judge calibration --voice curatorial | grep -q "cal-pass-1"

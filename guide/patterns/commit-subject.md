@@ -1,0 +1,17 @@
+# A commit's first line
+
+> Rule `commit-subject` · flagged · developer
+
+A commit's first line names the area, then what changed, in under 72 characters: "verify: say whether the digest covers the whole file or one member". "Update files" and "Fix stuff" tell a reader of the log nothing they can check.
+
+Ask: Which area changed, and what does it do now that it did not before?
+
+| | Example |
+| --- | --- |
+| Flag | "Update files" |
+| Better | "verify: report which JSON member matched" |
+| Keep | "Merge commits, reverts and fixup commits, which Git writes." |
+
+The Better row follows the commit style of 6529 Provenance.
+
+The checker matches: Run by `6529-writer commit-msg`: a first line over 72 characters, without "area: ", that says only "update", "fix", "refactor" or the like, that holds an emoji or emoji code, or that ends with a period.

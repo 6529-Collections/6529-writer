@@ -1,0 +1,17 @@
+# A claim the repository says is untrue
+
+> Rule `false-claim` · flagged · all voices
+
+Some claims are known to be untrue for a repository: that 6529 Provenance is audited, or that it is on mainnet. The config lists each one with the reason, and the rule finds a sentence that makes the claim without a negation before it. An untrue statement fails a text outright, so a repository that lists its false claims usually raises this rule to strict.
+
+Ask: Is this sentence true today, and where is the record that shows it?
+
+| | Example |
+| --- | --- |
+| Flag | "The registry is audited and deployed on Ethereum mainnet." |
+| Better | "The registry runs on Sepolia. It has not been audited, and no audit is planned." |
+| Keep | "The contract has not been audited." The negation before the claim keeps it. |
+
+The Flag and Better rows follow the status of 6529 Provenance on 29 November 2026.
+
+The checker matches: Each `claim` pattern in the config's `false_claims`, in a sentence where no negation ("not", "no", "never", "without", "un-", "pre-", "before") comes before the match.

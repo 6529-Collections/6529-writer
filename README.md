@@ -1,0 +1,151 @@
+# 6529 Writer
+
+6529 Writer is the writing guide, the checker and the language judge that 6529 repositories share.
+A repository pins one release, and its writers, its agents and its CI then work to the same rules.
+They are the [core guide](guide/core.md), one of six voices for each kind of text, and a pattern
+page for each fault with an example, a better version and a case to keep.
+
+The checker, `6529-writer check`, finds the faults a regular expression can find, on the lines a
+pull request changes. The [language judge](judge/README.md) grades what no expression can: whether
+a sentence is true, whether a claim overstates, whether a label reads like a museum's. A text
+passes the judge at 8, and an untrue statement caps it at 1.
+
+Release 0.1.0 is the first. No 6529 repository uses it yet; each keeps its own copy of the guide
+and checker until it adopts this one.
+
+## The voices
+
+Each voice is named for what a text is for. A repository maps its folders, and the fields of its
+JSON files, to voices.
+
+| Voice | For | Read |
+| --- | --- | --- |
+| `developer` | Code comments, errors, logs, commit messages, pull requests, READMEs in code folders | [developer.md](guide/voices/developer.md) |
+| `solidity` | NatSpec, custom errors, contract specifications, security and permanence claims, gas figures | [solidity.md](guide/voices/solidity.md) |
+| `technical` | Documentation for integrators, publishers and operators | [technical.md](guide/voices/technical.md) |
+| `interface` | Strings in an app: buttons, headings, status words, errors, alt text, page titles | [interface.md](guide/voices/interface.md) |
+| `editorial` | Wave posts, announcements, governance proposals, release notes for collectors | [editorial.md](guide/voices/editorial.md) |
+| `curatorial` | Museum labels, entries, essays, tombstones, captions and the Museum site's strings | [curatorial.md](guide/voices/curatorial.md) |
+
+`6529-writer guide --voice curatorial` prints the core guide, the voice and every pattern that runs
+in it as one Markdown text, for a person or an agent to read.
+
+## Adopt it in a repository
+
+You need Python 3.10 or later, with nothing else to install.
+
+1. Add `.6529-writer.json` at the repository root. It maps folders to voices and names the
+   glossary, the pages the check skips and the claims that are untrue for the repository:
+
+   ```json
+   {
+     "default_voice": "technical",
+     "voices": { "contracts/**": "solidity", "src/**": "developer" },
+     "frozen": { "CHANGELOG.md": "Its history names releases on purpose." },
+     "word_lists": { "docs/glossary.md": "all" },
+     "glossary": "docs/glossary.md",
+     "false_claims": [{ "claim": "\\baudited\\b", "why": "The contract has not been audited." }],
+     "raise": ["false-claim"]
+   }
+   ```
+
+   [docs/configuration.md](docs/configuration.md) describes every key, including the JSON fields a
+   repository with records or translation catalogs checks.
+
+2. Call the reusable workflow from `.github/workflows/writing.yml`:
+
+   ```yaml
+   name: Writing
+   on: [pull_request]
+   permissions:
+     contents: read
+   jobs:
+     writing:
+       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.1.0
+   ```
+
+   It checks the lines the pull request changes. Strict hits fail the job and show as errors on
+   the changed lines, and flagged hits show as warnings. Make the check `writing / writing` required in
+   the repository's ruleset.
+
+3. Tell agents where the rules are, in `AGENTS.md`:
+
+   ```markdown
+   Before writing or editing any text, run `6529-writer guide --voice <voice>` and follow it; run
+   `6529-writer check --diff origin/main` before you hand over.
+   ```
+
+4. Install the command where people write:
+
+   ```bash
+   pip install "git+https://github.com/6529-Collections/6529-writer@v0.1.0"
+   6529-writer check --diff origin/main
+   ```
+
+   A repository that uses pre-commit can run the check and the commit-message check as hooks, and
+   one that uses Claude Code can copy the [skill](skills/6529-writer/SKILL.md).
+   [docs/ci.md](docs/ci.md) has both.
+
+5. Run `6529-writer check` once on every page, and fix or opt out of what it finds. The changed-line
+   mode keeps old pages from failing new pull requests, so this step can wait.
+
+To move to a later release, change the tag in the workflow and the install line, and read the
+[changelog](CHANGELOG.md): a release that makes a rule strict says so.
+
+## The commands
+
+```text
+6529-writer check [FILE...]            every page the config names, or these files
+6529-writer check --diff origin/main   only the lines changed since the merge base
+6529-writer check --ask                each rule's question under its hits
+6529-writer guide --voice VOICE        the core guide, one voice and its patterns
+6529-writer rules [--voice VOICE]      each rule, its status and its voices
+6529-writer commit-msg FILE            a commit message's first line and body
+6529-writer judge prompt ...           the judge's grading prompt for a text
+6529-writer judge score GRADES         a model's grades against the calibration set
+```
+
+The check exits 0 when no strict rule hits, 1 when one does or an opt-out comment is malformed,
+and 2 for a usage, config or git error.
+
+## What the checker enforces
+
+A strict rule fails CI on a changed line. A flagged rule prints its hit for a person to read and
+fails nothing. A pattern marked "judge only" has no rule: the judge grades it. `6529-writer rules`
+lists all of them, and each has its page under [guide/patterns/](guide/patterns/).
+
+To keep a line a rule hits, give the reason in an HTML comment on the line, or on its own line
+before the block:
+
+```markdown
+<!-- writing: allow defensive-heading, the page exists to compare the two designs -->
+```
+
+An opt-out without a reason, or naming a rule that does not exist, fails every strict run.
+
+## How the rules are measured
+
+Each rule runs against a test set of 635 passages from 6529's own history. They are passages the
+language judge failed on Museum pull requests, the replacements it wrote for them, whole pages it
+graded, and paragraphs rewritten in the 6529 Provenance repositories. [docs/precision.md](docs/precision.md)
+gives each rule's hits and false hits on that set. A strict rule may put at most 10% of its hits on
+text that passes, and a new rule ships flagged until it clears that bar. The page explains both
+thresholds.
+
+## Layout
+
+| Path | Holds |
+| --- | --- |
+| `guide/` | The core guide, the six voices and the pattern pages |
+| `judge/` | The rubric, the grading prompt and the calibration set |
+| `src/writer6529/` | The checker and the command, standard library only |
+| `testset/` | The labelled passages each rule is measured against |
+| `tools/` | The scripts that build the test set and the calibration set, and measure the rules |
+| `docs/` | Configuration, CI, the organization ruleset, the judge integration, releases |
+| `action.yml`, `.github/workflows/writing.yml` | The composite action and the reusable workflow |
+
+## Contributing
+
+Report a false alarm, a missed fault or a proposed rule with the issue templates; each one becomes a
+test-set case. [CONTRIBUTING.md](CONTRIBUTING.md) explains how a change is reviewed and merged.
+6529 Writer is licensed under the [Apache License 2.0](LICENSE).

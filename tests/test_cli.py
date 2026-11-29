@@ -1,0 +1,173 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The command from a consumer's checkout: a throwaway git repository with its own config, run the
+way CI runs it. It shows the guide for a voice, a finding with its question, a line kept with an
+opt-out, and a pull-request diff that reports the changed lines only."""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONIOENCODING": "utf-8",
+       "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
+       "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+ENV.pop("GITHUB_STEP_SUMMARY", None)
+
+OLD_PAGE = """# Registry
+
+The registry stores each version's hash. It is a robust design.
+
+## Deploying
+
+You deploy a registry once per institution.
+"""
+
+
+def run(cwd: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "-m", "writer6529", *args], cwd=cwd, env=ENV,
+                          capture_output=True, text=True, encoding="utf-8")
+
+
+def git(cwd: pathlib.Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=cwd, env=ENV, check=True, capture_output=True)
+
+
+class Consumer(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = pathlib.Path(self.tmp.name)
+        git(self.repo, "init", "-q", "-b", "main")
+        (self.repo / "docs").mkdir()
+        (self.repo / "records").mkdir()
+        (self.repo / ".6529-writer.json").write_text(json.dumps({
+            "voices": {"records/**": "curatorial"},
+            "json": [{"files": ["records/*.json"], "fields": {"label": "curatorial", "button": "interface"}}],
+            "frozen": {"CHANGELOG.md": "History names releases on purpose."},
+        }), encoding="utf-8")
+        (self.repo / "docs" / "registry.md").write_text(OLD_PAGE, encoding="utf-8")
+        (self.repo / "CHANGELOG.md").write_text("# Changelog\n\nA robust release — finally!\n", encoding="utf-8")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "docs: first page")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_guide_for_a_voice(self):
+        out = run(self.repo, "guide", "--voice", "curatorial")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("# The core guide", out.stdout)
+        self.assertIn("# Curatorial", out.stdout)
+        self.assertIn("Speaking for the viewer", out.stdout)
+        self.assertNotIn("Gas figure", out.stdout)
+
+    def test_full_check_reports_old_faults_and_skips_frozen_pages(self):
+        out = run(self.repo, "check")
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("docs/registry.md:3: banned (strict): robust", out.stdout)
+        self.assertNotIn("CHANGELOG.md", out.stdout)
+
+    def test_a_finding_carries_its_question(self):
+        out = run(self.repo, "check", "--ask", "docs/registry.md")
+        self.assertIn("banned: What is the plain word, or the number, that this word stands in for?", out.stdout)
+
+    def test_opt_out_keeps_a_line(self):
+        page = OLD_PAGE.replace("It is a robust design.",
+                                "It is a robust design. <!-- writing: allow banned, quoting the 2024 brief's title -->")
+        (self.repo / "docs" / "registry.md").write_text(page, encoding="utf-8")
+        out = run(self.repo, "check", "docs/registry.md")
+        self.assertEqual(out.returncode, 0, out.stdout)
+
+    def test_diff_reports_changed_lines_only(self):
+        git(self.repo, "checkout", "-q", "-b", "change")
+        page = OLD_PAGE.replace("You deploy a registry once per institution.",
+                                "You deploy a registry once per institution — from its Safe.")
+        (self.repo / "docs" / "registry.md").write_text(page, encoding="utf-8")
+        git(self.repo, "commit", "-qam", "docs: say who deploys")
+        out = run(self.repo, "check", "--diff", "main")
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("docs/registry.md:7: emdash (strict)", out.stdout)
+        # The robust on line 3 predates the change, so the diff leaves it alone.
+        self.assertNotIn("robust", out.stdout)
+
+    def test_diff_with_nothing_wrong_passes(self):
+        git(self.repo, "checkout", "-q", "-b", "fine")
+        with open(self.repo / "docs" / "registry.md", "a", encoding="utf-8") as f:
+            f.write("\nThe owner signs each release from the Safe.\n")
+        out = run(self.repo, "check", "--diff", "main")
+        self.assertEqual(out.returncode, 0, out.stdout)
+
+    def test_json_fields_and_github_format(self):
+        (self.repo / "records" / "work.json").write_text(json.dumps(
+            {"label": "The work explores memory and invites us to reflect.", "button": "Learn more"}, indent=2),
+            encoding="utf-8")
+        out = run(self.repo, "check", "--format", "github", "records/work.json")
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertIn("::warning file=records/work.json,line=2", out.stdout)
+        self.assertIn("title=6529 Writer: vague-verb", out.stdout)
+        self.assertIn("title=6529 Writer: vague-action", out.stdout)
+
+    def test_usage_errors_exit_2(self):
+        self.assertEqual(run(self.repo, "check", "--strict", "nosuchrule").returncode, 2)
+        self.assertEqual(run(self.repo, "check", "missing.md").returncode, 2)
+        (self.repo / ".6529-writer.json").write_text('{"voices": {"docs/**": "poetic"}}', encoding="utf-8")
+        out = run(self.repo, "check")
+        self.assertEqual(out.returncode, 2)
+        self.assertIn("unknown voice", out.stderr)
+
+    def test_commit_message(self):
+        msg = self.repo / "MSG"
+        msg.write_text("Update files\n", encoding="utf-8")
+        out = run(self.repo, "commit-msg", str(msg))
+        self.assertIn("commit-subject", out.stdout)
+        msg.write_text("verify: report which JSON member matched\n\nThe check now names the member.\n", encoding="utf-8")
+        self.assertEqual(run(self.repo, "commit-msg", str(msg)).stdout.strip(), "")
+
+    def test_rules_list(self):
+        out = run(self.repo, "rules", "--voice", "interface")
+        self.assertIn("vague-action", out.stdout)
+        self.assertNotIn("slogan-opener", out.stdout)
+
+
+class Judge(unittest.TestCase):
+    def test_prompt_holds_the_rubric_the_examples_and_the_text(self):
+        with tempfile.TemporaryDirectory() as d:
+            text = pathlib.Path(d) / "label.md"
+            text.write_text("The work explores memory.\n", encoding="utf-8")
+            out = run(ROOT, "judge", "prompt", "--voice", "curatorial", str(text))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("# The rubric", out.stdout)
+        self.assertIn("## Example 1", out.stdout)
+        self.assertIn("   1  The work explores memory.", out.stdout)
+
+    def test_score_against_the_calibration_set(self):
+        rows = [json.loads(line) for line in (ROOT / "judge" / "calibration" / "passages.jsonl").read_text(encoding="utf-8").splitlines()]
+        with tempfile.TemporaryDirectory() as d:
+            exact = pathlib.Path(d) / "exact.jsonl"
+            exact.write_text("".join(json.dumps({"id": r["id"], "grade": r["grade"]}) + "\n" for r in rows), encoding="utf-8")
+            self.assertEqual(run(ROOT, "judge", "score", str(exact)).returncode, 0)
+            lenient = pathlib.Path(d) / "lenient.jsonl"
+            lenient.write_text("".join(json.dumps({"id": r["id"], "grade": 9}) + "\n" for r in rows), encoding="utf-8")
+            out = run(ROOT, "judge", "score", str(lenient))
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("not calibrated", out.stdout)
+
+
+class Repository(unittest.TestCase):
+    def test_precision_table_is_current_and_thresholds_hold(self):
+        out = subprocess.run([sys.executable, str(ROOT / "tools" / "measure.py"), "--check"], cwd=ROOT, env=ENV,
+                             capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+
+    def test_this_repository_passes_its_own_check(self):
+        out = run(ROOT, "check")
+        self.assertEqual(out.returncode, 0, out.stdout[-3000:])
+
+
+if __name__ == "__main__":
+    unittest.main()

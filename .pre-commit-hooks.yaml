@@ -1,0 +1,14 @@
+- id: 6529-writer
+  name: 6529 Writer
+  description: Check the Markdown and configured JSON a commit touches against the 6529 writing guide.
+  entry: 6529-writer check
+  language: python
+  types_or: [markdown, json]
+  require_serial: true
+
+- id: 6529-writer-commit-msg
+  name: 6529 Writer (commit message)
+  description: Check a commit message's first line and body.
+  entry: 6529-writer commit-msg
+  language: python
+  stages: [commit-msg]

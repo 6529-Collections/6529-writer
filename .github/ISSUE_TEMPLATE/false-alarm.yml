@@ -1,0 +1,32 @@
+name: False alarm
+description: A rule hits a passage that a careful editor would keep.
+labels: [false-alarm]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: The rule ID the check printed, for example `flagged` or `self-reference`.
+    validations:
+      required: true
+  - type: textarea
+    id: passage
+    attributes:
+      label: The passage
+      description: The text as published, with enough around it to read it, and a link to where it lives.
+    validations:
+      required: true
+  - type: input
+    id: voice
+    attributes:
+      label: Voice and release
+      description: The voice the config gives the file, and the 6529 Writer release, for example `curatorial, v0.1.0`.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why the passage should stand
+      description: What a reader would lose if it changed. The maintainers add the passage to the test set as a case.
+    validations:
+      required: true

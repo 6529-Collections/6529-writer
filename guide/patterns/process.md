@@ -1,0 +1,17 @@
+# Talk about how the work was done
+
+> Rule `process` · strict · all voices
+
+Review rounds, scores, who decided, how many tests pass and which agent built what are the history of the work, not facts about the thing. They go in the changelog or the pull request. On a page they push the subject aside and ask the reader to trust a process they cannot see.
+
+Ask: What does the reader learn about the subject from this sentence?
+
+| | Example |
+| --- | --- |
+| Flag | "After two review rounds, the profile settled on nine families." |
+| Better | "The profile defines nine record-type families. Each family's schema adds its kinds and the shape of `body`." |
+| Keep | "The owner deletes a version", where the owner is a role in the contract. |
+
+The Flag and Better rows are from the provenance writing guide.
+
+The checker matches: Process words and phrases: "review rounds", "adversarial review", "the owner decided", "built by agents", "we verified", "312 tests pass", "scored 9 of 10", "worktree", "subagent". The single words "lane", "judge", "coordinator" and "milestone" count in the developer, solidity and technical voices only: on a Museum page a coordinator is usually a person.

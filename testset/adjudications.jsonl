@@ -1,0 +1,3 @@
+{"id": "g-51fd323a1dbf", "rule": "emdash", "verdict": "fault", "why": "Two em dashes in prose (\"and—when people were depicted—confirmation\"); the judge graded the page 8 as a whole, and house style still rules out the dash."}
+{"id": "g-e05fcf831bdd", "rule": "emdash", "verdict": "fault", "why": "\"organize movement—traffic\": an em dash in prose on a page the judge graded 9; house style rules it out."}
+{"id": "g-db580dd6149e", "rule": "ids", "verdict": "fault", "why": "\"§7.4 of the public museum experience standard\": house style writes \"section 7.4\"; the section sign is what the rule names."}

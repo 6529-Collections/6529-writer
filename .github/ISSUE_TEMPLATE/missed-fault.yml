@@ -1,0 +1,25 @@
+name: Missed fault
+description: A passage fails its reader, and no rule or pattern names the fault.
+labels: [missed-fault]
+body:
+  - type: textarea
+    id: passage
+    attributes:
+      label: The passage
+      description: The text as published, and a link to where it lives.
+    validations:
+      required: true
+  - type: textarea
+    id: edit
+    attributes:
+      label: The accepted edit
+      description: The text that replaced it, or that you propose. Keep every fact; add none.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What the reader loses
+      description: Why the edit helps, and a nearby passage that should still pass, if you have one.
+    validations:
+      required: true

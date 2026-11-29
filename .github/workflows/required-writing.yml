@@ -1,0 +1,28 @@
+# The workflow an organization ruleset requires on every repository it targets; docs/org-ruleset.md
+# has the steps. The ruleset pins this file to a release tag's commit, so the rules each repository
+# meets change only when the organization moves the pin.
+name: Writing (required)
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  writing:
+    name: writing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 6529 Writer
+        uses: 6529-Collections/6529-writer@v0.1.0
+        with:
+          mode: changed

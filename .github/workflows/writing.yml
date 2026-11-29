@@ -1,0 +1,42 @@
+# The reusable workflow other 6529 repositories call:
+#
+#   jobs:
+#     writing:
+#       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.1.0
+#
+# It runs the composite action at the same release. Each release moves the action reference below
+# to its own tag; tests/test_release.py checks that it matches the package version.
+name: Writing
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: The repository's config file.
+        type: string
+        default: .6529-writer.json
+      mode:
+        description: '"changed" (the lines a change touches) or "all" (every file the config names).'
+        type: string
+        default: changed
+
+permissions:
+  contents: read
+
+jobs:
+  writing:
+    name: writing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 6529 Writer
+        uses: 6529-Collections/6529-writer@v0.1.0
+        with:
+          config: ${{ inputs.config }}
+          mode: ${{ inputs.mode }}

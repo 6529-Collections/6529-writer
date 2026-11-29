@@ -1,0 +1,55 @@
+name: 6529 Writer
+description: Check the writing a change touches against the 6529 writing guide.
+author: 6529 Collections
+branding:
+  icon: edit-3
+  color: gray-dark
+
+inputs:
+  config:
+    description: The repository's config file.
+    default: .6529-writer.json
+  mode:
+    description: >
+      "changed" checks the lines a pull request or push changes, so a new rule never fails an old
+      page; "all" checks every file the config names.
+    default: changed
+  base:
+    description: The commit to compare with in "changed" mode. Defaults to the pull request's base, or the commit before a push.
+    default: ""
+  python-version:
+    description: The Python that runs the check (3.10 or later).
+    default: "3.12"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Check the writing
+      shell: bash
+      env:
+        CONFIG: ${{ inputs.config }}
+        MODE: ${{ inputs.mode }}
+        BASE: ${{ inputs.base }}
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+        PUSH_BEFORE: ${{ github.event.before }}
+        PYTHONPATH: ${{ github.action_path }}/src
+        PYTHONIOENCODING: utf-8
+      run: |
+        args=(check --format github)
+        if [ -f "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+        if [ "$MODE" = "changed" ]; then
+          base="${BASE:-${PR_BASE:-$PUSH_BEFORE}}"
+          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]; then
+            git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$base"
+            args+=(--diff "$base")
+          fi
+        elif [ "$MODE" != "all" ]; then
+          echo "::error title=6529 Writer::mode is \"changed\" or \"all\", not \"$MODE\""
+          exit 2
+        fi
+        python -m writer6529 "${args[@]}"

@@ -1,0 +1,17 @@
+# Errors that say nothing
+
+> Rule `vague-error` · flagged · interface and developer
+
+"Oops", "Something went wrong" and "An error occurred" leave the reader with no next step. GOV.UK's design system puts it plainly: explain what went wrong and how to fix it. Say what failed, what state was kept, and what the reader can do now.
+
+Ask: What failed, and what can the reader do next?
+
+| | Example |
+| --- | --- |
+| Flag | "Oops! Something went wrong." |
+| Better | "The Safe did not receive the proposal. Nothing was signed. Try again, or check the Safe's queue." |
+| Keep | "A string that is followed in the same view by the specific cause and the next step." |
+
+GOV.UK Design System, [Error message](https://design-system.service.gov.uk/components/error-message/), read on 29 November 2026. The examples are illustrative.
+
+The checker matches: "oops", "something went wrong", "an error occurred", "unknown error", "unexpected error", "please try again later", "invalid input".
