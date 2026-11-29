@@ -31,8 +31,10 @@ contributor, and the rules below as well.
   words of [the glossary](docs/glossary.md).
 - Run `PYTHONPATH=src python -m writer6529 check` and fix every hit before you hand over. This
   repository's own check has no hits; keep it so.
-- The judge's rubric and calibration set change only in a release. Never regrade a calibration
-  passage: its grade is the one the judge gave.
+- The judge's rubric and calibration set change only in a release. Never edit a grade in
+  `judge/calibration/passages.jsonl`: a grade changes only through a ruling in
+  `judge/calibration/rulings.jsonl` that names who ruled and the evidence, and the passage keeps
+  its earlier grade in its history. A second opinion goes in `judge/calibration/opinions.jsonl`.
 
 ## Before you hand over
 

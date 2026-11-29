@@ -12,8 +12,7 @@ thrilled to announce" and "After months of hard work" spend the reader's first l
 - Bad: "Due to overwhelming enthusiasm, we're excited to share that registration has concluded."
 - Good: "We closed registration when the room filled. There is no waitlist for this session."
 
-The Bad and Good rows above are adapted from the research catalog the owner supplied; the facts in
-them are illustrative.
+The Bad and Good rows above are illustrations: the events in them did not happen.
 
 ## A proposal states the decision, the cost and the vote
 

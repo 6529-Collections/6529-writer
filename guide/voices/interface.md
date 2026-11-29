@@ -45,7 +45,7 @@ nothing.
 
 A notice informs and needs no alarm. A caution names the risk and the check to make. A stop is
 reserved for a real failure or loss. A disabled button is a notice ("Available after you review
-the transfer"), never a red alert. If everything shouts, nothing does.
+the transfer"), never a red alert.
 
 ## Formatting
 
@@ -59,9 +59,18 @@ the transfer"), never a red alert. If everything shouts, nothing does.
 
 ## Alt text, titles and descriptions
 
-Alt text says what a sighted visitor sees, in one or two sentences of up to about 250 characters,
-starting with the kind of image. W3C's guidance on informative images: the text alternative
-conveys the meaning or content the image displays. A browser title is the item's name and the
+Alt text depends on what the image is for. W3C's guidance on informative images: the text
+alternative conveys the meaning or content the image displays.
+
+- An artwork or a photograph: what a sighted visitor sees, in one or two sentences of up to about
+  250 characters, starting with the kind of image ("Photograph of", "Generative drawing of").
+- An image that is the only content of a link or a button: the action it takes, the same words
+  as the control would use ("Open the transfer").
+- An image beside visible text in the same link or button: empty alt text (`alt=""`), so a screen
+  reader does not read the label twice.
+- An image that only decorates: empty alt text (`alt=""`), so a screen reader skips it.
+
+A browser title is the item's name and the
 site's. A meta description is one or two sentences, 110 to 160 characters, written for that page.
 
 ## Before you add a string

@@ -14,4 +14,4 @@ Ask: What word does the reader need where the emoji is?
 
 Examples are illustrative.
 
-The checker matches: Code points in the main emoji blocks, plus the check mark, cross mark, star and up arrow.
+The checker matches: Code points in the main emoji blocks, the check mark, cross mark, star and up arrow, flags (pairs of regional indicators) and keycaps.

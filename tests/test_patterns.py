@@ -45,7 +45,7 @@ class PatternPages(unittest.TestCase):
 
     def test_every_rule_has_a_page_and_every_checked_page_a_rule(self):
         checked = {p.id for p in self.found.values() if p.checked}
-        self.assertEqual(checked, rules.ALL_RULE_IDS - {"opt-out"})
+        self.assertEqual(checked, rules.ALL_RULE_IDS)
 
     def test_titles_are_unique_and_asks_are_questions(self):
         titles = [p.title for p in self.found.values()]

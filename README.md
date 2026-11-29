@@ -2,16 +2,18 @@
 
 6529 Writer is the writing guide, the checker and the language judge that 6529 repositories share.
 A repository pins one release, and its writers, its agents and its CI then work to the same rules.
-They are the [core guide](guide/core.md), one of six voices for each kind of text, and a pattern
-page for each fault with an example, a better version and a case to keep.
+They are the [core guide](guide/core.md) and six voices, one for each kind of text. A pattern page
+for each fault says what it costs the reader and the question to ask, with examples where a
+sentence can show it.
 
 The checker, `6529-writer check`, finds the faults a regular expression can find, on the lines a
 pull request changes. The [language judge](judge/README.md) grades what no expression can: whether
 a sentence is true, whether a claim overstates, whether a label reads like a museum's. A text
 passes the judge at 8, and an untrue statement caps it at 1.
 
-Release 0.2.0 is the second. No 6529 repository uses it yet; each keeps its own copy of the guide
-and checker until it adopts this one.
+Release 0.3.0 is the third. No 6529 repository uses it yet; each keeps its own copy of the guide
+and checker until it adopts this one. The judge runs when a person sends its prompt to a model: no
+CI runs it yet, and the review-bot integration is a [proposal](docs/judge-integration.md).
 
 ## The voices
 
@@ -61,12 +63,13 @@ You need Python 3.10 or later, with nothing else to install.
      contents: read
    jobs:
      writing:
-       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.2.0
+       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.3.0
    ```
 
    It checks the lines the pull request changes. Strict hits fail the job and show as errors on
-   the changed lines, and flagged hits show as warnings. Make the check `writing / writing` required in
-   the repository's ruleset.
+   the changed lines, and flagged hits show as warnings. Run it on one pull request, then make the
+   check required in the repository's ruleset under the name the pull request shows for it
+   (`writing / writing` for this caller). With a merge queue, add `merge_group` to `on:`.
 
 3. Tell agents where the rules are, in `AGENTS.md`:
 
@@ -78,36 +81,39 @@ You need Python 3.10 or later, with nothing else to install.
 4. Install the command where people write:
 
    ```bash
-   pip install "git+https://github.com/6529-Collections/6529-writer@v0.2.0"
+   pip install "git+https://github.com/6529-Collections/6529-writer@v0.3.0"
    6529-writer check --diff origin/main
    ```
 
-   A repository that uses pre-commit can run the check and the commit-message check as hooks, and
-   one that uses Claude Code can copy the [skill](skills/6529-writer/SKILL.md).
+   Installing from GitHub needs Git and pip. Use the repository's default branch in place of
+   `main`. A repository that uses pre-commit can run the check and the commit-message check as
+   hooks, and one that uses Claude Code can copy the [skill](skills/6529-writer/SKILL.md).
    [docs/ci.md](docs/ci.md) has both.
 
 5. Run `6529-writer check` once on every page, and fix or opt out of what it finds. The changed-line
    mode keeps old pages from failing new pull requests, so this step can wait.
 
-To move to a later release, change the tag in the workflow and the install line, and read the
-[changelog](CHANGELOG.md): a release that makes a rule strict says so.
+To move to a later release, change the tag in the workflow, the install line and the pre-commit
+`rev`, and read the [changelog](CHANGELOG.md): a release that makes a rule strict says so.
 
 ## The commands
 
 ```text
 6529-writer check [FILE...]            every page the config names, or these files
 6529-writer check --diff origin/main   only the lines changed since the merge base
+6529-writer check --since COMMIT       only the lines changed since COMMIT itself
+6529-writer check --selected FILE...   these files, if the config selects them (the pre-commit hook)
 6529-writer check --ask                each rule's question under its hits
 6529-writer scope [FILE...]            files a full check selects, with the voice or JSON fields
 6529-writer guide --voice VOICE        the core guide, one voice and its patterns
-6529-writer rules [--voice VOICE]      each rule, its status and its voices
+6529-writer rules [--voice VOICE]      each rule, its status, what it reads and its voices
 6529-writer commit-msg FILE            a commit message's first line and body
 6529-writer judge prompt ...           the judge's grading prompt for a text
 6529-writer judge score GRADES         a model's grades against the calibration set
 ```
 
-The check exits 0 when no strict rule hits, 1 when one does or an opt-out comment is malformed,
-and 2 for a usage, config or git error.
+The check exits 0 when no strict rule hits, 1 when one does, an opt-out comment is malformed or a
+file cannot be read, and 2 for a usage, config or git error.
 
 ## What the checker enforces
 
@@ -115,23 +121,29 @@ A strict rule fails CI on a changed line. A flagged rule prints its hit for a pe
 fails nothing. A pattern marked "judge only" has no rule: the judge grades it. `6529-writer rules`
 lists all of them, and each has its page under [guide/patterns/](guide/patterns/).
 
-To keep a line a rule hits, give the reason in an HTML comment on the line, or on its own line
-before the block:
+To keep text a rule hits, give the rule and the reason in an HTML comment. A comment inside a
+paragraph, list item or table covers that whole block; a comment on lines of its own covers the
+next block:
 
 ```markdown
-<!-- writing: allow defensive-heading, the page exists to compare the two designs -->
+<!-- writing: allow defensive-heading: the page exists to compare the two designs -->
 ```
 
-An opt-out without a reason, or naming a rule that does not exist, fails every strict run.
+Name several rules with commas before the colon. The older form, with a comma before the reason,
+still works. An opt-out without a reason, naming a rule that does not exist, or left without its
+closing `-->` fails every run.
 
 ## How the rules are measured
 
-Each rule runs against a test set of 635 passages from 6529's own history. They are passages the
-language judge failed on Museum pull requests, the replacements it wrote for them, whole pages it
-graded, and paragraphs rewritten in the 6529 Provenance repositories. [docs/precision.md](docs/precision.md)
-gives each rule's hits and false hits on that set. A strict rule may put at most 10% of its hits on
-text that passes, and a new rule ships flagged until it clears that bar. The page explains both
-thresholds.
+The checker's rules are measured on a test set of 612 passages from 6529's own history. They are
+passages the language judge failed on Museum pull requests, the replacements it wrote for them,
+whole pages it graded, and paragraphs rewritten in the 6529 Provenance repositories.
+[docs/precision.md](docs/precision.md) gives each rule's hits on that set and how many landed on
+text labelled as passing. Five rules need a repository's config, a commit message or a whole file,
+which the set does not hold, and the table marks them "not measured". The numbers measure agreement
+with each passage's label, not whether each hit is right, and say nothing of the faults a rule
+misses. A strict rule may put at most 10% of its hits on text that passes, and a new rule ships
+flagged until it clears that bar. The page explains both thresholds.
 
 ## Layout
 

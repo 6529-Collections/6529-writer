@@ -10,8 +10,8 @@ Ask: What does the work actually do to its subject?
 | --- | --- |
 | Flag | "The work explores the fragile intersection of memory and identity." |
 | Better | "For one frame in every twelve, the face is gone." |
-| Keep | A verb with its object and how: "Reas examined the Processing source of each work before minting." |
+| Keep | "A conservator examined the token's media against the contract on 3 May 2026." |
 
 The Flag and Better rows come from the research catalog the owner supplied; they assume a documented twelve-frame loop and are illustrative.
 
-The checker matches: "explores", "engages with", "interrogates", "reflects on", "speaks to", "grapples with", "delves into", "navigates", "examines", "investigates", "questions the", "probes", in any tense.
+The checker matches: "explores", "engages with", "interrogates", "reflects on", "speaks to", "grapples with", "delves into", "navigates", "questions the", "probes", in any tense. "Examines" and "investigates" are left out: a conservation or provenance text uses them with their object and method.

@@ -14,4 +14,4 @@ Ask: What fact would make the reader react without the mark?
 
 Examples are illustrative.
 
-The checker matches: An exclamation mark after a letter or digit and before a space or the end of the line, outside quotes, code and (in the curatorial and editorial voices) italic titles.
+The checker matches: One or more exclamation marks after a letter or digit and before a space or the end of the line, outside quotes, code and (in the curatorial and editorial voices) italic titles.

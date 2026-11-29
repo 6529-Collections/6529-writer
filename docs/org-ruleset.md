@@ -1,8 +1,15 @@
 # Requiring the check across the organization
 
 An organization ruleset can require one workflow on every pull request in the repositories it
-targets, so a repository cannot merge text that fails a strict rule even before it adds its own
-workflow. Nothing here is applied yet: an organization owner takes these steps when the owner
+targets. A repository then cannot merge text that fails a strict rule under its own config, even
+before it adds its own workflow.
+
+The workflow reads the config, `.6529-writer.json`, from the pull request's own checkout. A pull
+request can therefore change the config it is checked under: relax a rule, narrow `include` or
+freeze a folder. The change shows in the diff. A repository that wants a config change to need an
+owner's approval lists `.6529-writer.json` in its CODEOWNERS file and requires code-owner review
+in its branch ruleset. Check that each targeted repository's protection does so before you rely on
+the organization ruleset. Nothing here is applied yet: an organization owner takes these steps when the owner
 decides 6529 Writer is ready.
 
 ## Before you start
@@ -17,7 +24,7 @@ decides 6529 Writer is ready.
 1. Choose the release, and find the commit its tag points to:
 
    ```bash
-   gh api repos/6529-Collections/6529-writer/commits/v0.2.0 --jq .sha
+   gh api repos/6529-Collections/6529-writer/commits/v0.3.0 --jq .sha
    ```
 
    Release tags here are annotated, so the tag's own object has a SHA of its own; the `commits`
@@ -70,7 +77,7 @@ gh api orgs/6529-Collections/rulesets --method POST --input - <<'EOF'
       "workflows": [{
         "path": ".github/workflows/required-writing.yml",
         "repository_id": 1477076503,
-        "ref": "refs/tags/v0.2.0",
+        "ref": "refs/tags/v0.3.0",
         "sha": "COMMIT_FROM_STEP_1"
       }]
     }

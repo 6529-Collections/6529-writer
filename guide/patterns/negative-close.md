@@ -9,7 +9,7 @@ Ask: What does the reader get because of these absences?
 | | Example |
 | --- | --- |
 | Flag | "It has no payable function, makes no external call and cannot be upgraded." |
-| Better | "It holds no money, makes no call and cannot be upgraded, so the rules a reader checks are the rules it runs." |
+| Better | "It holds no money and makes no call, so the rules a reader checks today are the rules it runs." |
 | Keep | Instructions such as "Do not open a public issue." |
 
 The Flag and Better rows are from the checker's tests in 6529 Provenance.
