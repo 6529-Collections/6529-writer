@@ -85,6 +85,49 @@ independent, so a small count is weak evidence either way.
 | `vague-verb` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | 0.00 (1) | - |
 | `viewer` | flagged | 3 | 3 | 0 | 0 | 1.00 (3) | 1.00 (3) | - |
 
+## The faults the judge named
+
+Each review gives the judge's reason for a failing passage, such as "contrast formula; noun
+pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the
+rules meant to catch each fault. Caught counts the failing passages where one of those rules
+hits; recall is caught over named. The judge names the faults that cost the most grade, not
+every fault, so a rule's other hits are not counted against it here. Page rules read whole
+pages only, and a review quotes an excerpt, so faults only page rules catch show a low recall
+on excerpts. A fault with no rule is a gap: the judge grades it, and no expression finds it yet.
+
+| Fault the judge named | Named | Caught | Recall | Rules | Pattern |
+| --- | --- | --- | --- | --- | --- |
+| record vocabulary | 58 | 34 | 0.59 | `record-vocabulary`, `ids` | [record-vocabulary](../guide/patterns/record-vocabulary.md) |
+| process on the page | 29 | 0 | 0.00 | `process` | [process](../guide/patterns/process.md) |
+| contrast formula | 24 | 8 | 0.33 | `contrast` | [contrast](../guide/patterns/contrast.md) |
+| defensive sentence | 17 | 2 | 0.12 | `non-claim`, `disclaimer-pile` | [non-claim](../guide/patterns/non-claim.md) |
+| list of three | 16 | 0 | 0.00 | `triplet` | [triplet](../guide/patterns/triplet.md) |
+| defensive close | 15 | 0 | 0.00 | `negative-close` | [negative-close](../guide/patterns/negative-close.md) |
+| an opening that is not the subject | 14 | 0 | 0.00 | `opening`, `opening-fragment`, `opening-caveat`, `section-opening` | [opening](../guide/patterns/opening.md) |
+| the text describes itself | 14 | 3 | 0.21 | `self-reference`, `opening` | [self-reference](../guide/patterns/self-reference.md) |
+| addresses the viewer | 8 | 1 | 0.12 | `viewer` | [viewer](../guide/patterns/viewer.md) |
+| claim with no source | 7 | 1 | 0.14 | `vague-attribution` | [vague-attribution](../guide/patterns/vague-attribution.md) |
+| unearned praise | 6 | 1 | 0.17 | `praise` | [praise](../guide/patterns/praise.md) |
+| pointer ending | 5 | 0 | 0.00 | `pointer-ending` | [pointer-ending](../guide/patterns/pointer-ending.md) |
+| bureaucratic or vague verb | 4 | 0 | 0.00 | `vague-verb` | [vague-verb](../guide/patterns/vague-verb.md) |
+| placeholder shown as content | 3 | 2 | 0.67 | `residue` | [residue](../guide/patterns/residue.md) |
+| over the length limit | 2 | 0 | 0.00 | `long` | [long](../guide/patterns/long.md) |
+| noun pile | 19 | - | - | none: a gap | none |
+| untrue or inexact | 19 | - | - | none: a gap | [untrue](../guide/patterns/untrue.md) |
+| slogan or mission ending | 15 | - | - | none: a gap | [slogan-ending](../guide/patterns/slogan-ending.md) |
+| a heading that is not a name | 14 | - | - | none: a gap | none |
+| abstraction in place of looking | 11 | - | - | none: a gap | [looking](../guide/patterns/looking.md) |
+| reveal colon | 11 | - | - | none: a gap | none |
+| repetition | 8 | - | - | none: a gap | none |
+| throat-clearing or filler | 7 | - | - | none: a gap | none |
+| coinage | 3 | - | - | none: a gap | none |
+| credit line that is not a credit line | 3 | - | - | none: a gap | [tombstone](../guide/patterns/tombstone.md) |
+| fragments | 3 | - | - | none: a gap | none |
+| metaphor in place of the claim | 3 | - | - | none: a gap | none |
+| ellipsis | 2 | - | - | none: a gap | none |
+| passive or euphemism that hides the actor | 2 | - | - | none: a gap | none |
+| title case | 2 | - | - | none: a gap | none |
+
 ## Thresholds
 
 A strict rule fails CI on a changed line, and an author can keep the line only with an opt-out comment
