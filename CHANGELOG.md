@@ -89,6 +89,10 @@ Fixes from Codex's review of release 0.2.0, which the owner asked for.
   sentence describes; alt text by the image's purpose; literal limits ("at most 72", "at most 40").
 - The release test checks every page a consumer copies a pin from.
 
+### Repository
+
+- The DCO app reports a `DCO` check on every pull request, and the check is required on `main`.
+
 ## 0.2.0 (2026-11-29)
 
 ### Judge
