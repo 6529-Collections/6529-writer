@@ -26,14 +26,16 @@ one under its own heading.
 4. Open a pull request. When it merges, tag the merge commit and push the tag:
 
    ```bash
-   git tag -s v0.2.0 -m "6529 Writer 0.2.0"
+   git tag -a v0.2.0 -m "6529 Writer 0.2.0"
    git push origin v0.2.0
    ```
 
 5. Create the GitHub release from the tag, with the changelog entry as its notes.
 
 Release tags cannot be moved or deleted, and only maintainers can create them; the repository's tag
-rulesets enforce both. A wrong release is fixed by the next one.
+rulesets enforce both. A wrong release is fixed by the next one. The tags are annotated, not signed:
+a release's provenance rests on those rulesets and on GitHub's record of who pushed the tag, and
+nothing downstream can verify a signature on it.
 
 ## Promoting a rule
 

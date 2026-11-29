@@ -17,11 +17,12 @@ decides 6529 Writer is ready.
 1. Choose the release, and find the commit its tag points to:
 
    ```bash
-   gh api repos/6529-Collections/6529-writer/git/ref/tags/v0.1.0 --jq .object.sha
+   gh api repos/6529-Collections/6529-writer/commits/v0.1.0 --jq .sha
    ```
 
-   Pin the commit. A tag on this repository cannot move (its ruleset forbids it), and
-   a commit pin also survives a renamed tag.
+   Release tags here are annotated, so the tag's own object has a SHA of its own; the `commits`
+   endpoint resolves the tag to the commit it points to. Pin the commit. A tag on this repository
+   cannot move (its ruleset forbids it), and a commit pin also survives a renamed tag.
 
 2. Find the repository ID:
 
@@ -49,7 +50,9 @@ decides 6529 Writer is ready.
 9. After a week in Evaluate, read the rule insights. When nothing it would stop was right to
    merge, set the enforcement to Active.
 
-The same ruleset through the API, with the IDs from steps 1 and 2 filled in:
+The same ruleset through the API. The repository ID is the one step 2 prints; put the commit from
+step 1 in place of `COMMIT_FROM_STEP_1`. The two repositories it targets are an example: list the
+ones that have their config.
 
 ```bash
 gh api orgs/6529-Collections/rulesets --method POST --input - <<'EOF'
@@ -66,7 +69,7 @@ gh api orgs/6529-Collections/rulesets --method POST --input - <<'EOF'
     "parameters": {
       "workflows": [{
         "path": ".github/workflows/required-writing.yml",
-        "repository_id": 0,
+        "repository_id": 1477076503,
         "ref": "refs/tags/v0.1.0",
         "sha": "COMMIT_FROM_STEP_1"
       }]
