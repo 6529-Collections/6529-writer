@@ -12,8 +12,6 @@ from . import config, gitfiles
 
 def run_scope(files: list[str], config_path: pathlib.Path | None, output_format: str) -> int:
     root = gitfiles.repo_root(pathlib.Path.cwd()).resolve()
-    if config_path is not None and not config_path.is_file():
-        raise config.ConfigError(f"no config file at {config_path}")
     cfg = config.load(root, config_path)
     listed = gitfiles.listed(root)
     rows = []
