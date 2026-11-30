@@ -1,6 +1,6 @@
 # The language rubric
 
-Rubric 1.0, unchanged since 6529 Writer 0.1.0, ships with 6529 Writer 0.4.0. It is the one scale,
+Rubric 1.0, unchanged since 6529 Writer 0.1.0, ships with 6529 Writer 0.5.0. It is the one scale,
 from 1 to 10, on which the language judge grades a public text in a 6529 repository. A text passes
 at 8. Today a person runs the judge with `6529-writer judge prompt`; a review bot that would run it
 on every pull request is a proposal, in [docs/judge-integration.md](../docs/judge-integration.md).
