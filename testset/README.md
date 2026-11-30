@@ -42,8 +42,8 @@ writing, and each labels the old text fail and the new text pass:
   for READMEs in code folders and the technical voice for the Stream README.
 - `strings`: interface strings rewritten in the frontend's message files, `i18n/messages/*.json`:
   the same key with an old and a new value. Only English strings of three words or more that were
-  reworded, not replaced, are kept; a string under a `museum` key is the Museum site's own copy, in
-  the curatorial voice.
+  reworded, not replaced, are kept. A string under a `museum` key is the Museum site's own copy, in
+  the curatorial voice; the precision page's "Museum site strings" column reads those alone.
 - `comments`: NatSpec and code comments rewritten in 6529 Stream's "complete and accurate NatSpec"
   commit, in the solidity voice, read as strings: word rules only.
 

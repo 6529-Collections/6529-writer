@@ -351,7 +351,7 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
     if rule == "ids" and word.startswith("§") and NAMED_DOCUMENT.search(text[max(0, m.start() - 30):m.start()]):
         # A section of a named document a reader can open: "ADR 0001 §8", "RFC 2119 §3".
         return False
-    if rule == "ids" and word.lower().startswith("rc.") and re.search(r"[0-9]+\.[0-9]+\.[0-9]+-$", text[:m.start()]):
+    if rule == "ids" and word.lower().startswith("rc.") and re.search(r"[0-9]+\.[0-9]+\.[0-9]+-$", text[max(0, m.start() - 24):m.start()]):
         # A release candidate inside a version a user installs: "0.1.0-rc.2".
         return False
     if rule == "viewer" and word.lower().startswith("you"):

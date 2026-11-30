@@ -279,6 +279,11 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
             "text can keep a fault the guide names. Read a low number here as a question for a person, not as a",
             "verdict on the rule.",
             "",
+            "The columns: every calibration passage; the `rewrites` source in the developer voice; the `strings`",
+            "source in the interface voice; the `comments` source, all NatSpec, in the solidity voice; the",
+            "`rewrites` source in the technical voice; and the `strings` under a `museum` key, the Museum",
+            "site's own copy, in the curatorial voice.",
+            "",
             "| Rule | Calibration | Developer rewrites | Interface strings | Solidity comments | Technical rewrites | Museum site strings |",
             "| --- | --- | --- | --- | --- | --- | --- |",
         ]
