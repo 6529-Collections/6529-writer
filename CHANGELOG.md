@@ -4,15 +4,23 @@
 
 ### Checker
 
+- `heading-shape`, a new flagged rule for curatorial and editorial text: a heading that states a claim,
+  joins two names with a slash, carries a date, or keeps an editor's aside in brackets. 9 of its 10
+  hits land on failing text; with `record-vocabulary`, which reads headings too, it catches 8 of the
+  14 headings the judge failed, up from none.
+- `passive`, a new flagged rule for the editorial voice: a passive with no "by", which does not say
+  who acted. It lands 15 of its 20 hits on the style guides' failing examples; on the strong test
+  set it scores under half in the technical voice, so it runs in the editorial voice only.
+- `vague-error` also matches the generic messages the GOV.UK Design System and Google's
+  error-message guidance tell writers to replace: "This field is required", "Invalid postal code."
+  alone, a bare "Permission denied", an error code; a message whose next sentence gives the cause
+  or the next step passes. On the public style guides it hits 17 failing examples and no passing
+  one, with no hit on 6529's own text.
 - `ids` skips a section sign after a named document a reader can open ("ADR 0001 §8", "RFC 2119
   §3") and `rc.` inside a version number ("0.1.0-rc.2"); 6529 Stream's module READMEs cite their
   ADRs that way.
 - `process` skips "coordinator" in the solidity voice and after "VRF" or "Chainlink", where it is a
   contract.
-- `heading-shape`, a new flagged rule for curatorial and editorial text: a heading that states a claim,
-  joins two names with a slash, carries a date, or keeps an editor's aside in brackets. 8 of its 9
-  hits land on failing text; with `record-vocabulary`, which reads headings too, it catches 8 of the
-  14 headings the judge failed, up from none.
 
 ### Measurement
 
@@ -22,6 +30,10 @@
   followed their own conventions, so their rows count apart, under "Other evidence", and never
   toward a threshold. `tools/build_testset.py` gains `--rewrites`, `--strings` and `--comments`, and
   testset/README.md gives the full rebuild command.
+- `testset/guides.jsonl`: 308 examples that GOV.UK, Google, 18F and Digital.gov publish as writing
+  to avoid and to use, under open licenses. They are the first independent labels for the
+  technical, interface, editorial and developer voices, and the precision page reports how many of
+  each voice's failing examples the rules catch, apart from the thresholds.
 - The precision page also reads the 78 agreed calibration passages, under "Other evidence" with the
   rewrites. 6529 Writer graded them, so they are a first look at the developer, interface and
   editorial voices, not evidence for a rule's status.

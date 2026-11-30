@@ -349,6 +349,66 @@ class OtherVoices(unittest.TestCase):
         self.assertIn("process", rules("The coordinator decided to merge the branch.\n", "developer"))
 
 
+class StyleGuides(unittest.TestCase):
+    """Rules widened on the public style guides' examples, and the file those examples live in."""
+
+    def test_errors_that_name_no_value_and_no_next_step(self):
+        for text in ("This field is required", "Invalid postal code.", "Permission denied.", "error 0x0000000643",
+                     "We are experiencing technical difficulties",
+                     "Something went wrong. Please try again in a few minutes."):
+            with self.subTest(text=text):
+                found = CK.check_string(text, "x", 1, "interface", "f")
+                self.assertIn("vague-error", {h["rule"] for h in found})
+        for text in ("Enter a postal code in the format SW1A 1AA",
+                     # The next line says what to do, so the bare form does not apply.
+                     "Invalid postal code.\nEnter a five-digit code.",
+                     "A bad request from the client is logged with its headers.",
+                     "The service rejects an invalid token.",
+                     # The guide's own pair: the passing half names who has access.
+                     "Permission denied. Only users in <group name> have access. [Details about adding users to the group.]"):
+            with self.subTest(text=text):
+                found = CK.check_string(text, "x", 1, "developer", "f")
+                self.assertNotIn("vague-error", {h["rule"] for h in found})
+
+    def test_a_passive_that_hides_who_acted(self):
+        self.assertIn("passive", rules("New regulations were proposed.\n", "editorial"))
+        self.assertNotIn("passive", rules("The lake was polluted by the company.\n", "editorial"))
+        # A "by" in a later clause does not cover an earlier passive.
+        self.assertIn("passive", rules("The form was submitted, and the lake was polluted by the company.\n", "editorial"))
+        self.assertNotIn("passive", rules("New regulations were proposed.\n", "technical"))
+        for text in ("This is indeed the case.", "The field is red.", "The proposal was a hundred words long.",
+                     "The result is mixed.", "The page is detailed."):
+            with self.subTest(text=text):
+                self.assertNotIn("passive", rules(text + "\n", "editorial"))
+
+    def test_rules_rarely_hit_what_the_guides_call_right(self):
+        # A ceiling on false alarms: in no voice may rules hit more than a fifth of the examples
+        # the guides call right. Editorial stands at 10 of 61 today.
+        rows = [json.loads(line) for line in (ROOT / "testset" / "guides.jsonl").read_text(encoding="utf-8").splitlines()]
+        hit, total = {}, {}
+        for r in rows:
+            if r["label"] != "pass":
+                continue
+            found = CK.check_string(r["text"], "x", 1, r["voice"], "f")
+            total[r["voice"]] = total.get(r["voice"], 0) + 1
+            hit[r["voice"]] = hit.get(r["voice"], 0) + bool(found)
+        for voice, n in total.items():
+            with self.subTest(voice=voice):
+                self.assertLessEqual(hit[voice] / n, 0.2, f"{hit[voice]} of {n}")
+
+    def test_every_example_names_its_page_and_license(self):
+        rows = [json.loads(line) for line in (ROOT / "testset" / "guides.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(rows), len({r["id"] for r in rows}))
+        for r in rows:
+            with self.subTest(id=r["id"]):
+                self.assertEqual(r["source"], "guides")
+                self.assertIn(r["voice"], ("developer", "technical", "interface", "editorial"))
+                self.assertIn(r["label"], ("fail", "pass"))
+                self.assertRegex(r["origin"], r"https://")
+                self.assertRegex(r["license"], r"(?i)Open Government Licence|Creative Commons Attribution 4\.0|"
+                                               r"Public domain|CC0|free of copyright")
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 

@@ -12,6 +12,7 @@ CI fails when that table is stale or a rule fails its threshold.
 | `passages.jsonl` | Passages built by `tools/build_testset.py` from the judge's reviews and from git history |
 | `cases.jsonl` | Whole-page cases added by hand, each from a public repository's history |
 | `adjudications.jsonl` | Rulings on hits on passing text that found the fault the rule names, each with who ruled, when, the line and the reason |
+| `guides.jsonl` | Examples that public style guides give as writing to avoid and writing to use, each with its source, page and license |
 | `faults.jsonl` | The faults the judge names in its reasons ("contrast formula", "noun pile"), each with the words that name it and the rules meant to catch it |
 
 ## Where the passages come from
@@ -56,6 +57,27 @@ The Museum dedicates its own writing to the public domain under CC0 1.0 (its RIG
 Provenance repositories and the frontend and backend are licensed under the Apache License 2.0; 6529
 Stream was under the MIT License at the commits used. Only passages from public repositories are in
 the set.
+
+## Public style guides
+
+`guides.jsonl` holds 308 examples that public style guides print as writing to avoid (fail) and
+writing to use (pass). Each is copied word for word, with its page's address and license. Line
+breaks are joined, links and emphasis are plain text, and code is in backticks. Their labels are
+independent of 6529, so they measure what the rules miss as well as what they hit, in the
+technical, interface, editorial and developer voices. They follow each organisation's house style,
+which differs from the 6529 Writer guide in places, so they count apart, under "Other evidence", and never
+toward a threshold.
+
+| Source | Examples | License |
+| --- | --- | --- |
+| [GOV.UK style guide and writing guidance](https://guidance.publishing.service.gov.uk/) | 66 | Open Government Licence v3.0 |
+| [GOV.UK Design System](https://design-system.service.gov.uk/) | 39 | Open Government Licence v3.0 |
+| [Google developer documentation style guide](https://developers.google.com/style), Technical Writing One and the error-messages course | 137 | Creative Commons Attribution 4.0 |
+| [18F Content Guide](https://github.com/18F/guides) | 16 | Public domain, with a CC0 1.0 dedication |
+| [Digital.gov plain language guidance](https://digital.gov/guides/plain-language/) and the PlainLanguage.gov archive | 50 | US federal work, free of copyright; the archive also CC0 1.0 |
+
+Contains public sector information licensed under the Open Government Licence v3.0. The Google
+examples are © Google, licensed under CC BY 4.0, and changed here only as described above.
 
 ## Rebuilding the set
 
