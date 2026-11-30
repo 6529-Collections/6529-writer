@@ -61,7 +61,19 @@ class Config:
         return self.default_voice
 
     def is_frozen(self, rel: str) -> bool:
-        return any(match(rel, pattern) for pattern in self.frozen)
+        return self.frozen_reason(rel) is not None
+
+    def frozen_reason(self, rel: str) -> str | None:
+        return next((reason for pattern, reason in self.frozen.items() if match(rel, pattern)), None)
+
+    def skip_reason(self, rel: str) -> str | None:
+        """Why a full check skips a listed file, or None when the config selects it."""
+        reason = self.frozen_reason(rel)
+        if reason is not None:
+            return f"frozen: {reason}"
+        if self.is_included(rel) or (rel.endswith(".json") and self.json_fields(rel) is not None):
+            return None
+        return "no include or JSON file pattern matches"
 
     def is_included(self, rel: str) -> bool:
         return any(match(rel, pattern) for pattern in self.include)
@@ -201,13 +213,7 @@ def _regex(pattern: str, key: str, path: pathlib.Path) -> None:
 def glob_files(root: pathlib.Path, cfg: Config, listed: list[str]) -> list[str]:
     """The files `listed` (paths relative to root) that the config includes and does not freeze,
     plus the JSON files the config names."""
-    out = []
-    for rel in listed:
-        if cfg.is_frozen(rel):
-            continue
-        if cfg.is_included(rel) or (rel.endswith(".json") and cfg.json_fields(rel) is not None):
-            out.append(rel)
-    return out
+    return [rel for rel in listed if cfg.skip_reason(rel) is None]
 
 
 def fnmatch_any(rel: str, patterns: list[str]) -> bool:
