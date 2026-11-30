@@ -136,14 +136,18 @@ closing `-->` fails every run.
 
 ## How the rules are measured
 
-The checker's rules are measured on a test set of 612 passages from 6529's own history. They are
-passages the language judge failed on Museum pull requests, the replacements it wrote for them,
-whole pages it graded, and paragraphs rewritten in the 6529 Provenance repositories.
-[docs/precision.md](docs/precision.md) gives each rule's hits on that set and how many landed on
-text labelled as passing. Five rules need a repository's config, a commit message or a whole file,
-which the set does not hold, and the table marks them "not measured". The numbers measure agreement
-with each passage's label, not whether each hit is right, and say nothing of the faults a rule
-misses. A strict rule may put at most 10% of its hits on text that passes, and a new rule ships
+The checker's rules are measured on a test set of 2300 passages from 6529's own history. 612 come
+from strong sources: passages the language judge failed on Museum pull requests, the replacements
+it wrote for them, whole pages it graded, and paragraphs the 6529 Provenance repositories rewrote
+for these rules. The other 1,688 are paragraphs, interface strings and NatSpec that the frontend,
+the backend and 6529 Stream rewrote for their own reasons. They reach the developer, interface and
+solidity voices, but count apart and never toward a threshold.
+
+[docs/precision.md](docs/precision.md) gives each rule's hits and how many landed on text labelled
+as passing, and how many of the faults the judge named it catches. Five rules need a repository's
+config, a commit message or a whole file, which the set does not hold, and the table marks them
+"not measured". The numbers measure agreement with each passage's label, not whether each hit is
+right. A strict rule may put at most 10% of its hits on text that passes, and a new rule ships
 flagged until it clears that bar. The page explains both thresholds.
 
 ## Layout

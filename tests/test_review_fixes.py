@@ -307,6 +307,48 @@ class HeadingShape(unittest.TestCase):
         self.assertNotIn("heading-shape", rules("## *The Record Outlives the Interface*" + self.BODY, "curatorial"))
 
 
+class OtherVoices(unittest.TestCase):
+    """The builder's readers for other repositories' rewrites, and the exemptions they exposed."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import build_testset
+        self.build = build_testset
+
+    def test_comment_blocks_read_as_prose(self):
+        source = ("/// @notice Records each version's hash and the wallet that signed it.\n"
+                  "/// @dev Reverts when the hash was recorded before.\n"
+                  "function record() external {}\n"
+                  "/**\n * The owner can pause publishing for at most thirty days at a time.\n */\n"
+                  "// short\n")
+        blocks = self.build.comment_blocks(source)
+        self.assertEqual(blocks[0], "Records each version's hash and the wallet that signed it. "
+                                    "Reverts when the hash was recorded before.")
+        self.assertEqual(blocks[1], "The owner can pause publishing for at most thirty days at a time.")
+        self.assertEqual(len(blocks), 2)
+
+    def test_only_english_strings(self):
+        self.assertTrue(self.build.english("Combine up to four of your wallets so they count as one collector."))
+        self.assertFalse(self.build.english("Un blog personal para temas cripto y articulos largos."))
+
+    def test_a_spec_names_its_voice(self):
+        voice, _, _, commits = self.build.parse_spec("developer=D:/repos/x@abc,def")
+        self.assertEqual((voice, commits), ("developer", ["abc", "def"]))
+        voice, _, _, commits = self.build.parse_spec("D:/repos/x@abc")
+        self.assertEqual((voice, commits), (None, ["abc"]))
+
+    def test_a_section_of_a_named_document(self):
+        self.assertNotIn("ids", rules("The lift stays in its class (ADR 0001 §13), as decided.\n", "developer"))
+        self.assertIn("ids", rules("The lift stays in its class (§13), as decided.\n", "developer"))
+        self.assertNotIn("ids", rules("Install 6529 AI 0.1.0-rc.2 from the download page.\n", "interface"))
+        self.assertIn("ids", rules("Fixed in rc.2 before the release.\n", "developer"))
+
+    def test_a_vrf_coordinator_is_a_contract(self):
+        self.assertNotIn("process", rules("The VRF coordinator later calls the fulfil function.\n", "developer"))
+        self.assertNotIn("process", rules("Governance chooses the coordinator, with a 30-day delay.\n", "solidity"))
+        self.assertIn("process", rules("The coordinator decided to merge the branch.\n", "developer"))
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 

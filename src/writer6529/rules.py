@@ -188,6 +188,8 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
 # Words that mark a P or Q number as a Wikidata ID, and a quarter of a year: "Q4 2026".
 WIKIDATA = re.compile(r"wikidata|\bpropert(y|ies)\b|\bitems?\b|\bULAN\b|\bAAT\b|\bTGN\b|\bGetty\b", I)
 QUARTER = re.compile(r"Q[1-4]\s+(FY)?\d{2,4}\b")
+# A document a reader can open by its name, before a section sign: "ADR 0001 §8", "RFC 2119 §3".
+NAMED_DOCUMENT = re.compile(r"\b(ADR|RFC|EIP|ERC|BIP|CAIP|ISO|IETF|W3C)[ -]?[0-9]{1,5}\s*$")
 GAS_NUM = re.compile(r"\b\d[\d,]*(\.\d+)?\s*(k|m|million|thousand)?\s*gas\b|\bgas\b[^.]{0,40}?\b\d[\d,]{2,}\b", I)
 GAS_CONTEXT = re.compile(
     r"\b(osaka|prague|pectra|cancun|dencun|shanghai|fusaka|glamsterdam|london|berlin|istanbul|paris|"
@@ -346,6 +348,12 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
         around = text[max(0, m.start() - 80):m.end() + 80]
         if WIKIDATA.search(around) or QUARTER.match(text, m.start()):
             return False
+    if rule == "ids" and word.startswith("§") and NAMED_DOCUMENT.search(text[max(0, m.start() - 30):m.start()]):
+        # A section of a named document a reader can open: "ADR 0001 §8", "RFC 2119 §3".
+        return False
+    if rule == "ids" and word.lower().startswith("rc.") and re.search(r"[0-9]+\.[0-9]+\.[0-9]+-$", text[:m.start()]):
+        # A release candidate inside a version a user installs: "0.1.0-rc.2".
+        return False
     if rule == "viewer" and word.lower().startswith("you"):
         # "you" inside a quoted statement is skipped already; "thank you" is a formula.
         if re.search(r"thank\s+$", text[max(0, m.start() - 7):m.start()], I):
@@ -373,6 +381,10 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
             return False
     if rule == "process" and word.lower().rstrip("s") in ctx.terms:
         # A word the repository's glossary defines is its own term, not talk about process.
+        return False
+    if rule == "process" and word.lower().startswith("coordinator") and (
+            ctx.voice == "solidity" or re.search(r"\b(VRF|Chainlink)\s+$", text[max(0, m.start() - 12):m.start()], I)):
+        # A VRF coordinator is a contract: "the coordinator later calls rawFulfillRandomWords".
         return False
     if rule == "process" and ctx.voice in PROSE_VOICES and word.lower() in PROCESS_WORDS:
         # On a public page a coordinator, a judge or a milestone is usually a person or an event.

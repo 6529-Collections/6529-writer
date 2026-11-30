@@ -6,10 +6,15 @@ The output is committed; CI reads it and never runs this script. Run it again wh
 graded more text, then run tools/measure.py and commit both results.
 
     python tools/build_testset.py --reviews DIR --museum PATH --git PATH@COMMIT[,COMMIT] ...
+        [--rewrites [VOICE=]PATH@COMMIT,...] [--strings [VOICE=]PATH@COMMIT,...] [--comments [VOICE=]PATH@COMMIT,...]
 
 --reviews  the folder of review files (pr-N.md and the like), each one a comment the judge posted
            on a 6529networkmuseum pull request
 --museum   a clone of 6529-Collections/6529networkmuseum with the reviewed heads fetched
+--rewrites  like --git, for a public repository whose commits rewrote Markdown for their own reasons;
+            the voice defaults to technical
+--strings   a public repository and the commits that rewrote strings in its JSON message files
+--comments  a public repository and the commits that rewrote comments or NatSpec in its source
 --git      a public repository and the commits whose Markdown changes were rewrites for the
            writing rules, as before and after pairs
 
@@ -17,7 +22,9 @@ Each line of the output is one passage:
 
   id      stable ID: the source, the file and the line
   source  "review" (a passage the judge quoted), "replacement" (the judge's text for it),
-          "page" (a whole page the judge graded) or "git" (a paragraph a commit rewrote)
+          "page" (a whole page the judge graded), "git" (a paragraph a commit rewrote for the
+          writing rules), "rewrites" (a paragraph another repository rewrote), "strings" (an
+          interface string) or "comments" (a code comment or NatSpec block)
   voice   the voice the text was written in
   kind    "string", "passage" or "page"
   label   "fail" or "pass"; a review passage fails when graded under 8, a replacement passes
@@ -32,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import difflib
 import hashlib
 import json
 import pathlib
@@ -211,13 +219,29 @@ def paragraphs(text: str) -> list[str]:
     return paras
 
 
-def history(spec: str) -> list[dict]:
-    """Paragraphs a commit removed (before) and added (after) in its Markdown pages."""
+VOICES = ("developer", "solidity", "technical", "interface", "editorial", "curatorial")
+
+
+def parse_spec(spec: str) -> tuple[str | None, pathlib.Path, str, list[str]]:
+    """`[VOICE=]PATH@COMMIT[,COMMIT]`: the voice, the repository, its name on GitHub and the commits."""
+    voice = None
+    m = re.match(r"^([a-z]+)=(.*)$", spec)
+    if m and m.group(1) in VOICES:
+        voice, spec = m.group(1), m.group(2)
     repo_s, _, commits = spec.rpartition("@")
     repo = pathlib.Path(repo_s)
     remote = (git(repo, "remote", "get-url", "origin") or "").strip()
     name = re.sub(r"^.*github\.com[:/]|\.git$", "", remote) or repo.name
-    voice = "solidity" if name.endswith("6529-provenance") else "technical"
+    return voice, repo, name, [c for c in commits.split(",") if c]
+
+
+def history(spec: str, source: str = "git") -> list[dict]:
+    """Paragraphs a commit removed (before) and added (after) in its Markdown pages. `git` rows
+    come from rewrites made for the writing rules; `rewrites` rows from other repositories'
+    rewrites, made for their own reasons, which the measurement counts as weaker evidence."""
+    voice, repo, name, commit_list = parse_spec(spec)
+    voice = voice or ("solidity" if name.endswith("6529-provenance") else "technical")
+    commits = ",".join(commit_list)
     out: list[dict] = []
     for commit in commits.split(","):
         subject = (git(repo, "log", "-1", "--format=%s", commit) or "").strip()
@@ -237,8 +261,110 @@ def history(spec: str) -> list[dict]:
                     if p.lstrip().startswith(("#", "|", "```", "<!--")) or len(p.split()) < 8:
                         continue
                     out.append({
-                        "id": "h-" + pid(name, commit, path, p), "source": "git", "voice": voice, "kind": "passage",
+                        "id": ("h-" if source == "git" else "w-") + pid(name, commit, path, p), "source": source, "voice": voice,
+                        "kind": "passage",
                         "label": label, "grade": None, "text": p,
+                        "note": f"{'removed' if label == 'fail' else 'added'} by \"{subject}\"",
+                        "origin": f"{name}@{commit[:10]} {path}", "path": path,
+                    })
+    return out
+
+
+FOREIGN = re.compile(r"\b(el|la|los|las|un|una|con|para|sobre|y|und|der|die|das|mit|ein|eine|des|du|le|les|et|une)\b", re.I)
+
+
+def english(text: str) -> bool:
+    return len(FOREIGN.findall(text)) < 2 and sum(c.isascii() for c in text) >= 0.97 * len(text)
+
+
+def flatten(node: object, prefix: str = "") -> list[tuple[str, str]]:
+    if isinstance(node, dict):
+        return [kv for k, v in node.items() for kv in flatten(v, f"{prefix}/{k}")]
+    return [(prefix, node)] if isinstance(node, str) else []
+
+
+def strings(spec: str) -> list[dict]:
+    """Interface strings a commit rewrote in its JSON message files: the same key, an old value
+    (fail) and a new one (pass). Only English strings of three words or more, reworded rather
+    than replaced (difflib similarity from 0.3 to 0.95). A key under `museum` is the Museum
+    site's own copy, which the guide gives the curatorial voice."""
+    voice, repo, name, commits = parse_spec(spec)
+    out: list[dict] = []
+    for commit in commits:
+        subject = (git(repo, "log", "-1", "--format=%s", commit) or "").strip()
+        for path in (git(repo, "diff", "--name-only", f"{commit}^", commit, "--", "*.json") or "").split():
+            try:
+                old = dict(flatten(json.loads(git(repo, "show", f"{commit}^:{path}") or "{}")))
+                new = dict(flatten(json.loads(git(repo, "show", f"{commit}:{path}") or "{}")))
+            except ValueError:
+                SKIPPED["message file that is not valid JSON"] += 1
+                continue
+            for key in sorted(old.keys() & new.keys()):
+                a, b = old[key], new[key]
+                if a == b or a.lower() == b.lower() or min(len(a.split()), len(b.split())) < 3:
+                    continue
+                if not (english(a) and english(b)):
+                    SKIPPED["string not in English"] += 1
+                    continue
+                if not 0.3 <= difflib.SequenceMatcher(None, a, b).ratio() < 0.95:
+                    continue
+                v = voice or ("curatorial" if key.lstrip("/").startswith("museum") else "interface")
+                for label, text in (("fail", a), ("pass", b)):
+                    out.append({
+                        "id": "s-" + pid(name, commit, path, key, text), "source": "strings", "voice": v,
+                        "kind": "string", "label": label, "grade": None, "text": text,
+                        "note": f"{'replaced' if label == 'fail' else 'written'} by \"{subject}\"",
+                        "origin": f"{name}@{commit[:10]} {path} {key}", "path": path,
+                    })
+    return out
+
+
+COMMENT_FILES = ("*.sol", "*.ts", "*.tsx", "*.js", "*.py")
+COMMENT_LINE = re.compile(r"^\s*(///?|#|\*(?!/))\s?(.*)$")
+
+
+def comment_blocks(source: str) -> list[str]:
+    """The comment blocks of a source file as prose: runs of `//`, `///` or `#` lines, and the
+    lines of a `/** ... */` block, with the markers and NatSpec tags taken off."""
+    blocks, cur = [], []
+    for line in source.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(("/**", "/*")) or stripped.endswith("*/"):
+            stripped = stripped.strip("/*").strip()
+            if stripped:
+                cur.append(stripped)
+            if line.strip().endswith("*/") and cur:
+                blocks.append(" ".join(cur)); cur = []
+            continue
+        m = COMMENT_LINE.match(line)
+        if m:
+            text = re.sub(r"^@(notice|dev|param \w+|return|inheritdoc \w+|custom:\S+)\s*", "", m.group(2).strip())
+            if text:
+                cur.append(text)
+        elif cur:
+            blocks.append(" ".join(cur)); cur = []
+    if cur:
+        blocks.append(" ".join(cur))
+    return [b for b in blocks if len(b.split()) >= 8]
+
+
+def comments(spec: str) -> list[dict]:
+    """Comment blocks a commit removed (fail) and added (pass) in source files: NatSpec in the
+    solidity voice, code comments in the developer voice unless the spec gives one."""
+    voice, repo, name, commits = parse_spec(spec)
+    out: list[dict] = []
+    for commit in commits:
+        subject = (git(repo, "log", "-1", "--format=%s", commit) or "").strip()
+        for path in (git(repo, "diff", "--name-only", f"{commit}^", commit, "--", *COMMENT_FILES) or "").split():
+            old = comment_blocks(git(repo, "show", f"{commit}^:{path}") or "")
+            new = comment_blocks(git(repo, "show", f"{commit}:{path}") or "")
+            v = voice or ("solidity" if path.endswith(".sol") else "developer")
+            for label, group in (("fail", [b for b in old if b not in new]), ("pass", [b for b in new if b not in old])):
+                for b in group:
+                    out.append({
+                        # A comment is read as a string: word rules only, no page structure.
+                        "id": "c-" + pid(name, commit, path, b), "source": "comments", "voice": v, "kind": "string",
+                        "label": label, "grade": None, "text": b,
                         "note": f"{'removed' if label == 'fail' else 'added'} by \"{subject}\"",
                         "origin": f"{name}@{commit[:10]} {path}", "path": path,
                     })
@@ -249,12 +375,21 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--reviews", type=pathlib.Path, required=True)
     ap.add_argument("--museum", type=pathlib.Path, required=True)
-    ap.add_argument("--git", action="append", default=[], metavar="PATH@COMMIT[,COMMIT]")
+    ap.add_argument("--git", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
+    ap.add_argument("--rewrites", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
+    ap.add_argument("--strings", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
+    ap.add_argument("--comments", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent / "testset" / "passages.jsonl")
     a = ap.parse_args(argv)
     rows = reviews(a.reviews) + pages(a.reviews, a.museum)
     for spec in a.git:
         rows += history(spec)
+    for spec in a.rewrites:
+        rows += history(spec, "rewrites")
+    for spec in a.strings:
+        rows += strings(spec)
+    for spec in a.comments:
+        rows += comments(spec)
     seen, unique = set(), []
     for r in rows:
         key = (r["source"], r["text"])
@@ -263,7 +398,8 @@ def main(argv: list[str]) -> int:
         seen.add(key)
         unique.append(r)
     unique.sort(key=lambda r: (r["source"], r["origin"], r["id"]))
-    a.out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in unique), encoding="utf-8")
+    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in unique))
     counts: dict[tuple[str, str], int] = {}
     for r in unique:
         counts[(r["source"], r["label"])] = counts.get((r["source"], r["label"]), 0) + 1
