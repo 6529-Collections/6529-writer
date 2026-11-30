@@ -53,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--voice", required=True, choices=patterns.VOICES)
     g.add_argument("--no-patterns", action="store_true", help="leave out the pattern pages")
 
+    sub.add_parser("schema", help="print the editor schema for .6529-writer.json")
+
     r = sub.add_parser("rules", help="list the rules")
     r.add_argument("--voice", choices=patterns.VOICES)
 
@@ -78,6 +80,11 @@ def main(argv: list[str] | None = None) -> int:
             return run_check(a)
         if a.command == "guide":
             sys.stdout.write(guide.render(a.voice, with_patterns=not a.no_patterns))
+            return 0
+        if a.command == "schema":
+            from .schema import config_schema
+
+            print(json.dumps(config_schema(), indent=2))
             return 0
         if a.command == "rules":
             return run_rules(a)
