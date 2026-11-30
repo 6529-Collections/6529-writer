@@ -7,6 +7,9 @@
 - `drafting`, a new flagged rule for curatorial and editorial text: a manuscript, a review round, a
   word count or open tasks left on a public page. On the test set it hits 13 passages, all of them
   failing, and catches 6 of the 29 process notes the judge named.
+- `reveal-colon`, a new flagged rule for curatorial and editorial text: a sentence that names its own
+  point ("The result is", "This distinction matters") and turns on a colon. 4 of its 5 hits land on
+  failing text, and it catches 3 of the 11 reveal colons the judge named.
 - `contrast` matches more of the formula: "X, not Y" to the end of its clause, "neither X nor Y",
   "rather than", "without implying" and ", but they do not". It catches 21 of the 24 contrast
   formulas the judge named, up from 8, with 32 of its 35 hits on failing text. The ", not Y" form

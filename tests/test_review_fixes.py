@@ -247,6 +247,17 @@ class RecordVocabulary(unittest.TestCase):
         self.assertNotIn("record-vocabulary", rules("Read through the Wave API on 18 October 2026.\n", "curatorial"))
 
 
+class RevealColon(unittest.TestCase):
+    def test_a_setup_before_a_colon(self):
+        self.assertIn("reveal-colon", rules("The result is a clean provenance: mint to owner, owner to museum.\n",
+                                            "curatorial"))
+        self.assertIn("reveal-colon", rules("The sale closed. This distinction matters: the token is the work.\n",
+                                            "curatorial"))
+
+    def test_a_colon_that_introduces_a_list(self):
+        self.assertNotIn("reveal-colon", rules("The token has had two owners: the minter and the Museum.\n", "curatorial"))
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 

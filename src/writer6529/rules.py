@@ -111,6 +111,14 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"\b(compiled by|submitted (here|for))\b|\bapproved by [A-Z]\w+ for submission\b|"
         r"\b(promotion|editorial|open) tasks?\b|\(~?[0-9]+ words\)|"
         r"\b(capitali[sz]ed|corrected|replaced|renamed) .{0,40}\bthroughout\b|\bnot (yet )?(a )?Museum-issued\b", I)),
+    ("reveal-colon", re.compile(
+        # A sentence that announces its point, then gives it after a colon: "The result is a clean
+        # provenance: ...", "The ask was: ...", "This distinction matters: ...". A colon that
+        # introduces a list or a quotation after a plain clause is not one.
+        r"(?:^|(?<=[.!?] ))(?:The|These|This|Its|Their|One|What)\b[^.:;!?\n]{0,50}?\b(?:result|ask|answer|point|"
+        r"lesson|differences?|distinctions?|question|reason|truth|key|catch|twist|irony|paradox|upshot|effect|"
+        r"contribution|responsibility|development|implication|consequence|matters|takeaway|verdict)\b"
+        r"[^.:;!?\n]{0,40}:(?= +\S)")),
     ("praise", re.compile(
         r"\b(important|seminal|iconic|pioneering|striking|compelling|remarkable|masterful|stunning|profound|"
         r"influential|celebrated|acclaimed|renowned|visionary|innovative|landmark|breathtaking|"

@@ -75,6 +75,7 @@ independent, so a small count is weak evidence either way.
 | `refs` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `relative-time` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | 0.00 (1) | - |
 | `residue` | flagged | 12 | 12 | 0 | 0 | 1.00 (12) | 1.00 (12) | - |
+| `reveal-colon` | flagged | 5 | 4 | 1 | 0 | 0.80 (5) | 0.80 (5) | - |
 | `section-opening` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | 0.00 (1) | - |
 | `semicolons` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `signpost` | flagged | 0 | 0 | 0 | 0 | - | - | - |
@@ -108,6 +109,7 @@ names and does not sum to the number of passages. The reviews so far are all cur
 | defensive close | 15 | 12 | 0.80 | `negative-close`, `non-claim` | [negative-close](../guide/patterns/negative-close.md) |
 | an opening that is not the subject | 14 | 0 | 0.00 | `opening`, `opening-fragment`, `opening-caveat`, `section-opening` | [opening](../guide/patterns/opening.md) |
 | the text describes itself | 14 | 3 | 0.21 | `self-reference`, `opening` | [self-reference](../guide/patterns/self-reference.md) |
+| reveal colon | 11 | 3 | 0.27 | `reveal-colon` | [reveal-colon](../guide/patterns/reveal-colon.md) |
 | addresses the viewer | 8 | 1 | 0.12 | `viewer` | [viewer](../guide/patterns/viewer.md) |
 | claim with no source | 7 | 1 | 0.14 | `vague-attribution` | [vague-attribution](../guide/patterns/vague-attribution.md) |
 | unearned praise | 6 | 1 | 0.17 | `praise` | [praise](../guide/patterns/praise.md) |
@@ -120,7 +122,6 @@ names and does not sum to the number of passages. The reviews so far are all cur
 | slogan or mission ending | 15 | - | - | none: a gap | [slogan-ending](../guide/patterns/slogan-ending.md) |
 | a heading that is not a name | 14 | - | - | none: a gap | none |
 | abstraction in place of looking | 11 | - | - | none: a gap | [looking](../guide/patterns/looking.md) |
-| reveal colon | 11 | - | - | none: a gap | none |
 | repetition | 8 | - | - | none: a gap | none |
 | throat-clearing or filler | 7 | - | - | none: a gap | none |
 | coinage | 3 | - | - | none: a gap | none |
