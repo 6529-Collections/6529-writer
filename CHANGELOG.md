@@ -13,8 +13,9 @@
   set it scores under half in the technical voice, so it runs in the editorial voice only.
 - `vague-error` also matches the generic messages the GOV.UK Design System and Google's
   error-message guidance tell writers to replace: "This field is required", "Invalid postal code."
-  with nothing after it, "Permission denied", an error code. It catches 16 of the 21 failing error
-  examples in the public style guides, with no hit on 6529's own text.
+  alone, a bare "Permission denied", an error code; a message whose next sentence gives the cause
+  or the next step passes. On the public style guides it hits 17 failing examples and no passing
+  one, with no hit on 6529's own text.
 - `ids` skips a section sign after a named document a reader can open ("ADR 0001 §8", "RFC 2119
   §3") and `rc.` inside a version number ("0.1.0-rc.2"); 6529 Stream's module READMEs cite their
   ADRs that way.

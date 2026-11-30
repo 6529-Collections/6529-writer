@@ -183,7 +183,7 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         # Messages that name no value and no next step: the GOV.UK Design System and Google's
         # error-message guidance give each of these as one to replace.
         r"\b(this|the) field is required\b|\bfill in the field\b|\banswer the question\b|\bselect an option\b|"
-        r"\bmust have an entry\b|\binvalid [a-z][\w' -]{0,30}\.?\s*$|\bpermission denied\b|\bunspecified error\b|"
+        r"\bmust have an entry\b|^\s*invalid [a-z][\w' -]{0,30}\.?\s*$|\bpermission denied\b|\bunspecified error\b|"
         r"\berror (code )?0x[0-9a-f]+\b|\btechnical difficulties\b|^\s*bad (directory|request|input|value)\b|"
         r"\btime-?out period exceeded\b|\bform post error\b", I)),
     ("non-claim", re.compile(

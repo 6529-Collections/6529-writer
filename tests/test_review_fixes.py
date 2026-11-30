@@ -363,6 +363,7 @@ class StyleGuides(unittest.TestCase):
                      # The next line says what to do, so the bare form does not apply.
                      "Invalid postal code.\nEnter a five-digit code.",
                      "A bad request from the client is logged with its headers.",
+                     "The service rejects an invalid token.",
                      # The guide's own pair: the passing half names who has access.
                      "Permission denied. Only users in <group name> have access. [Details about adding users to the group.]"):
             with self.subTest(text=text):

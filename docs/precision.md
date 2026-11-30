@@ -149,19 +149,19 @@ names and does not sum to the number of passages. The reviews so far are all cur
 
 ## Other evidence
 
-Two sources reach the voices the strong set barely covers, and neither counts toward a threshold.
+Three sources reach the voices the strong set barely covers, and none counts toward a threshold.
 The calibration passages were graded by 6529 Writer for the owner, on rubric 1.0, and no person has
 reviewed those grades yet. The rewrites come from commits in other public 6529 repositories whose
 subject says they improved the writing: README and docs paragraphs, interface strings in the
 frontend's message files, and NatSpec. A removed paragraph counts as failing and an added one as
 passing, but those commits followed each repository's own conventions, not this guide, so the new
 text can keep a fault the guide names. Read a low number here as a question for a person, not as a
-verdict on the rule.
+verdict on the rule. The public style guides' examples are the third source, described below.
 
 The columns: every calibration passage; the `rewrites` source in the developer voice; the `strings`
 source in the interface voice; the `comments` source, all NatSpec, in the solidity voice; the
 `rewrites` source in the technical voice; and the `strings` under a `museum` key, the Museum
-site's own copy, in the curatorial voice.
+site's own copy, in the curatorial voice; and every example from the public style guides.
 
 | Rule | Calibration | Developer rewrites | Interface strings | Solidity comments | Technical rewrites | Museum site strings | Public style guides |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -192,7 +192,7 @@ site's own copy, in the curatorial voice.
 | `signpost` | 1.00 (1) | - | - | - | - | - | - |
 | `triplet` | - | 0.33 (45) | - | - | 0.00 (3) | - | - |
 | `vague-action` | 1.00 (1) | - | 1.00 (1) | - | - | - | 0.00 (1) |
-| `vague-error` | 1.00 (1) | - | - | - | - | - | 1.00 (18) |
+| `vague-error` | 1.00 (1) | - | - | - | - | - | 1.00 (17) |
 
 ### Public style guides
 
@@ -207,7 +207,7 @@ that a rule hits anyway.
 | --- | --- | --- | --- | --- |
 | developer | 14 | 4 | 19 | 1 |
 | technical | 49 | 15 | 48 | 5 |
-| interface | 28 | 14 | 43 | 4 |
+| interface | 28 | 13 | 43 | 4 |
 | editorial | 46 | 18 | 61 | 10 |
 
 ## Thresholds
