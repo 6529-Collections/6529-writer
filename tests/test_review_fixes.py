@@ -245,6 +245,43 @@ class CuratorialRecall(unittest.TestCase):
         self.assertIn("contrast", rules("The registry stores a hash rather than a signature.\n", "curatorial"))
 
 
+class RecordVocabulary(unittest.TestCase):
+    def test_chain_data_and_record_layers_in_prose(self):
+        for text in ("The transaction 0xbdde33b32d4b70335b10cbd37c0b00a027844f14c900d82aa4f75b7a7b390498 delivered it.",
+                     "Chain identity eip155:1/erc721:0xa7d8 holds the token.",
+                     "It was included in block 25660311 that afternoon.",
+                     "Exact proposal text: parts[1].content as returned.",
+                     "## Evidence register\n\nThe gift arrived in August."):
+            with self.subTest(text=text):
+                self.assertIn("record-vocabulary", rules(text + "\n", "curatorial"))
+
+    def test_a_source_read_through_an_api(self):
+        self.assertNotIn("record-vocabulary", rules("Read through the Wave API on 18 October 2026.\n", "curatorial"))
+
+
+class RevealColon(unittest.TestCase):
+    def test_a_setup_before_a_colon(self):
+        self.assertIn("reveal-colon", rules("The result is a clean provenance: mint to owner, owner to museum.\n",
+                                            "curatorial"))
+        self.assertIn("reveal-colon", rules("The sale closed. This distinction matters: the token is the work.\n",
+                                            "curatorial"))
+
+    def test_a_colon_that_introduces_a_list(self):
+        for text in ("The token has had two owners: the minter and the Museum.",
+                     "The Museum holds three works by her: a print, a film and a token.",
+                     "The register records the vote and its date.",
+                     "One question stays open in the record."):
+            with self.subTest(text=text):
+                self.assertNotIn("reveal-colon", rules(text + "\n", "curatorial"))
+
+    def test_a_question_set_up_before_its_colon(self):
+        # The core guide bans colon fragments; a setup that names the question is one.
+        self.assertIn("reveal-colon", rules("The question is simple: who owns it?\n", "curatorial"))
+
+    def test_a_reveal_colon_outside_prose(self):
+        self.assertNotIn("reveal-colon", rules("The result is a hash: 32 bytes, hex-encoded.\n", "technical"))
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 
