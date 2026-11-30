@@ -209,6 +209,42 @@ class Config(unittest.TestCase):
                 Checker(config.load(root), patterns.load(ROOT))
 
 
+class CuratorialRecall(unittest.TestCase):
+    """Rules widened to catch the faults the judge named in curatorial text, and the cases each
+    widening must leave alone."""
+
+    def test_drafting_left_on_a_public_page(self):
+        self.assertIn("drafting", rules("Submitted here for contributor review. Version 1 of this redraft.\n", "curatorial"))
+        self.assertIn("drafting", rules("## Short Museum blurb (~130 words)\n\nThe work is a print.\n", "curatorial"))
+        # A book or an archive holds manuscripts, and the sources pages state their research cutoff.
+        self.assertNotIn("drafting", rules("The archive holds his manuscripts and letters.\n", "curatorial"))
+        self.assertNotIn("drafting", rules("Research cutoff: 5 November 2026.\n", "curatorial"))
+
+    def test_the_correction_formula_in_prose_only(self):
+        self.assertIn("contrast", rules("The amounts are separate observations, not a fully reconciled account.\n", "curatorial"))
+        self.assertIn("contrast", rules("It is neither the low arc of height 1 nor the high arc of height 5.\n", "curatorial"))
+        # A specification scopes a claim this way on purpose.
+        for voice in ("technical", "solidity", "developer"):
+            self.assertNotIn("contrast", rules("The digest is read from the decoded calldata, not from the calls listed.\n", voice))
+
+    def test_a_decision_that_says_what_it_does_not_do(self):
+        self.assertIn("non-claim", rules("This decision does not itself accept, acquire, or accession any work.\n", "curatorial"))
+        self.assertIn("non-claim", rules("Author retains copyright. No CC0 dedication asserted.\n", "curatorial"))
+        # A rule that states what the Museum does not do is the rule itself.
+        for rule_text in ("Until 2027 the Museum does not acquire works from Meme Cards.",
+                          "The Museum does not acquire or accession works from Meme Cards, 6529 Gradients or Meme Lab.",
+                          "The Museum does not accept gifts on behalf of another institution.",
+                          "Curators do not select works by rarity."):
+            with self.subTest(text=rule_text):
+                self.assertNotIn("non-claim", rules(rule_text + "\n", "curatorial"))
+
+    def test_the_correction_forms_stay_out_of_a_specification(self):
+        self.assertNotIn("contrast", rules("The registry stores a hash rather than a signature.\n"))
+        self.assertNotIn("contrast", rules("Neither the owner nor the publisher can change it.\n"))
+        self.assertIn("contrast", rules("Rather than a signature, the registry stores a hash.\n"))
+        self.assertIn("contrast", rules("The registry stores a hash rather than a signature.\n", "curatorial"))
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 

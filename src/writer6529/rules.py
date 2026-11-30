@@ -68,9 +68,14 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r", (ensuring|making (it|them|this)|allowing|enabling|highlighting|underscoring|showcasing|"
         r"reflecting|fostering|paving the way)\b", I)),
     ("contrast", re.compile(
-        r"\bnot (just|only|merely) |\bit.?s not [^.]{1,40}, it.?s|, not (a |an |the )?\w+[.,;]|"
-        r"\bnot [^.,;:]{1,40},? but\b|"
-        r"\b(is|was|are|were) not [^.;:]{1,60}\. (it|this|they|that|the work) (is|was|are|were)\b|\bless [^.,;:]{1,30} than\b|\brather than [^.,;:]{1,40}, ", I)),
+        r"\bnot (just|only|merely) |\bit.?s not [^.]{1,40}, it.?s|"
+        # "X, not Y": the correction that follows a claim, to the end of its clause. "Not least" and
+        # "not yet" are not corrections.
+        r", not (?!least\b|yet\b|only\b|just\b|merely\b|to be confused\b)[^.;:!?,]{1,60}[.;:,]|"
+        r"\bnot [^.,;:]{1,40},? but\b|\bneither\b[^.;:]{1,80}\bnor\b|\bwithout implying\b|"
+        r", but (it|they|this|that|these|those) (do|does|did|is|are|was|were|can|could)(n.t| not)\b|"
+        r"\b(is|was|are|were) not [^.;:]{1,60}\. (it|this|they|that|the work) (is|was|are|were)\b|"
+        r"\bless [^.,;:]{1,30} than\b|\brather than\b|\bas much as (it|they|she|he) \w+", I)),
     ("nested", re.compile(r"\([^()]*\([^()]*\)[^()]*\)")),
     ("semicolons", re.compile(r"([^;.!?]*;){3,}")),
     ("refs", re.compile(r"\([^()]*(§|\bD[0-9]{2,3}\b|\bP[0-9]{1,3}\b)[^()]*[,;][^()]*\)")),
@@ -96,6 +101,16 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"\b(explor(e|es|ed|ing)|engag(e|es|ed|ing) with|interrogat(e|es|ed|ing)|reflect(s|ed|ing)? on|"
         r"speaks to|grappl(e|es|ed|ing) with|delv(e|es|ed|ing) into|navigat(e|es|ed|ing)|"
         r"question(s|ed|ing)? the|probe(s|d)?|probing)\b", I)),
+    ("drafting", re.compile(
+        # The drafting and review of a public text, left in it: the Museum's own words for them.
+        # Not "manuscript" alone (a book or an archive holds manuscripts), "research cutoff" (the
+        # Museum's sources pages state theirs) or a pull request cited as a source.
+        r"\b(contributor|draft) manuscripts?\b|\bmanuscript for review\b|\bredraft(s|ed)?\b|\bhand-?off\b|"
+        r"\b(for|under|pending|awaiting|after|in) (contributor |museum |editorial |peer |final |second |first )?review\b|"
+        r"\breview (feedback|pending|rounds?|comments?|status)\b|\bversion [0-9]+ of this\b|"
+        r"\b(compiled by|submitted (here|for))\b|\bapproved by [A-Z]\w+ for submission\b|"
+        r"\b(promotion|editorial|open) tasks?\b|\(~?[0-9]+ words\)|"
+        r"\b(capitali[sz]ed|corrected|replaced|renamed) .{0,40}\bthroughout\b|\bnot (yet )?(a )?Museum-issued\b", I)),
     ("praise", re.compile(
         r"\b(important|seminal|iconic|pioneering|striking|compelling|remarkable|masterful|stunning|profound|"
         r"influential|celebrated|acclaimed|renowned|visionary|innovative|landmark|breathtaking|"
@@ -146,7 +161,17 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"unexpected error|please try again later|invalid input|an error happened)\b", I)),
     ("non-claim", re.compile(
         r"\b(does not|do not|doesn.t|don.t|did not|makes? no|without) (claim(ing)?|infer(ring)?|assert(ing)?|"
-        r"impl(y|ying)|suggest(ing)?|treat(ing)?) (that |an? |the |any |it |them |this )?", I)),
+        r"impl(y|ying)|suggest(ing)?|treat(ing)?) (that |an? |the |any |it |them |this )?|"
+        # What a decision, record or text says it does not do: "This decision does not itself accept,
+        # acquire, or accession any work", "makes no assertion", "No CC0 dedication asserted". A rule
+        # that states what the Museum does not do ("does not acquire works from Meme Cards") is a fact.
+        r"\b(does not|do not|doesn.t|don.t) (itself|themselves) (accept|acquire|accession|select)\b|"
+        r"\b(does not|do not|doesn.t|don.t) (itself |themselves )?(constitute|alter|reopen|extend to|attribute|"
+        r"govern|limit|certify|endorse|represent|establish)\b|"
+        r"\b(makes?|creates?|confers?|grants?) no (assertion|claim|representation|obligation|warranty|guarantee)\b|"
+        r"\bno [^.;:]{1,40}\b(is |are )?(asserted|claimed|implied)\b|"
+        r"\bwithout (asserting|claiming|implying|attributing)\b|\bis not represented as\b|"
+        r"\bnot (a |an )?(completed|complete|full|final|newly \w+|fully reconciled)\b", I)),
 ]
 
 # Words that mark a P or Q number as a Wikidata ID, and a quarter of a year: "Q4 2026".
@@ -315,6 +340,16 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
         if not before and 0 < len(after.split()) <= 8 and not re.search(r"[.!?]", after):
             # An attribution line under a statement, with no full stop: "— 6529 Network Museum".
             # "— Retry with the same key." is a sentence, and is not one.
+            return False
+    if rule == "contrast" and ctx.voice not in PROSE_VOICES:
+        lower = word.lower()
+        if lower.startswith((", not", "neither", "without implying", ", but", "as much as")):
+            # A specification scopes and compares on purpose: "from the decoded calldata, not
+            # from the calls listed", "neither the owner nor the publisher can". The judge named
+            # these forms in prose; the checker reads them there only.
+            return False
+        if lower == "rather than" and not re.match(r"[^.,;:]{1,40}, ", text[m.end():]):
+            # Outside prose, only the fronted form counts: "Rather than X, the registry does Y".
             return False
     if rule == "process" and word.lower().rstrip("s") in ctx.terms:
         # A word the repository's glossary defines is its own term, not talk about process.
