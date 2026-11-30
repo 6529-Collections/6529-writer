@@ -71,7 +71,7 @@ independent, so a small count is weak evidence either way.
 | `permanence` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `praise` | flagged | 1 | 1 | 0 | 0 | 1.00 (1) | 1.00 (1) | - |
 | `rebuttal` | flagged | 0 | 0 | 0 | 0 | - | - | - |
-| `record-vocabulary` | flagged | 78 | 47 | 31 | 0 | 0.60 (78) | 0.60 (78) | - |
+| `record-vocabulary` | flagged | 91 | 57 | 34 | 0 | 0.63 (91) | 0.63 (91) | - |
 | `refs` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `relative-time` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | 0.00 (1) | - |
 | `residue` | flagged | 12 | 12 | 0 | 0 | 1.00 (12) | 1.00 (12) | - |
@@ -100,7 +100,7 @@ names and does not sum to the number of passages. The reviews so far are all cur
 
 | Fault the judge named | Named | Caught | Recall | Rules | Pattern |
 | --- | --- | --- | --- | --- | --- |
-| record vocabulary | 58 | 34 | 0.59 | `record-vocabulary`, `ids` | [record-vocabulary](../guide/patterns/record-vocabulary.md) |
+| record vocabulary | 58 | 42 | 0.72 | `record-vocabulary`, `ids` | [record-vocabulary](../guide/patterns/record-vocabulary.md) |
 | process on the page | 29 | 6 | 0.21 | `process`, `drafting` | [process](../guide/patterns/process.md) |
 | contrast formula | 24 | 21 | 0.88 | `contrast` | [contrast](../guide/patterns/contrast.md) |
 | defensive sentence | 17 | 10 | 0.59 | `non-claim`, `disclaimer-pile` | [non-claim](../guide/patterns/non-claim.md) |

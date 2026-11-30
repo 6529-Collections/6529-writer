@@ -11,6 +11,10 @@
   "rather than", "without implying" and ", but they do not". It catches 21 of the 24 contrast
   formulas the judge named, up from 8, with 32 of its 35 hits on failing text. The ", not Y" form
   runs only in prose voices, since a specification scopes a claim that way on purpose.
+- `record-vocabulary` matches chain data written out in prose (a `0x` hash or address, an `eip155:`
+  chain ID, a block number, a field path) and the record's names for its layers ("chain identity",
+  "evidence register", "manifestation"). It catches 42 of the 58 record-vocabulary faults the judge
+  named, up from 34, at the same label precision.
 - `non-claim` matches what a decision or record says it does not do ("does not itself accept,
   acquire, or accession any work", "makes no assertion", "No CC0 dedication asserted"). It catches 12
   of the 15 defensive closes and 10 of the 17 defensive sentences the judge named, with 29 of its 31

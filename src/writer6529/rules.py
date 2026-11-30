@@ -128,7 +128,10 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("record-vocabulary", re.compile(
         r"``|\b[a-z]+_[a-z0-9_]+\b|\b[A-Za-z0-9_-]+\.(json|md|yml|yaml|ts|py)\b|\b(OUT|OBJ|AGENT|DEC|POL)-[0-9A-Z]|"
         r"\b6529NM-[A-Z]+-[0-9]+\b|\bunminted\b|\bCAIP-(2|10|19)\b|\b(projections?|evidence class(es)?|source class(es)?|"
-        r"record types?|entity|entities|data model|schema|payload|manifest|commit (hash|SHA)|frontmatter)\b", I)),
+        r"record types?|entity|entities|data model|schema|payload|manifest|commit (hash|SHA)|frontmatter)\b|"
+        # Chain data written out in prose, and the record's own terms for the layers it keeps.
+        r"\b0x[0-9a-f]{8,}|\beip155:[0-9]+|\bblock [0-9]{6,}\b|\b[a-z]+\[[0-9]+\]\.[a-z]+\b|"
+        r"\b(chain identity|evidence register|verification boundary|manifestations?)\b", I)),
     ("vague-action", re.compile(
         r"^\W*(learn more|explore|discover|dive in|read more|see more|find out more|get started|click here|"
         r"view more|check it out)\b|\b(click here|learn more|dive in|find out more)\b", I)),
