@@ -354,14 +354,17 @@ class StyleGuides(unittest.TestCase):
 
     def test_errors_that_name_no_value_and_no_next_step(self):
         for text in ("This field is required", "Invalid postal code.", "Permission denied.", "error 0x0000000643",
-                     "We are experiencing technical difficulties"):
+                     "We are experiencing technical difficulties",
+                     "Something went wrong. Please try again in a few minutes."):
             with self.subTest(text=text):
                 found = CK.check_string(text, "x", 1, "interface", "f")
                 self.assertIn("vague-error", {h["rule"] for h in found})
         for text in ("Enter a postal code in the format SW1A 1AA",
                      # The next line says what to do, so the bare form does not apply.
                      "Invalid postal code.\nEnter a five-digit code.",
-                     "A bad request from the client is logged with its headers."):
+                     "A bad request from the client is logged with its headers.",
+                     # The guide's own pair: the passing half names who has access.
+                     "Permission denied. Only users in <group name> have access. [Details about adding users to the group.]"):
             with self.subTest(text=text):
                 found = CK.check_string(text, "x", 1, "developer", "f")
                 self.assertNotIn("vague-error", {h["rule"] for h in found})
@@ -372,6 +375,9 @@ class StyleGuides(unittest.TestCase):
         # A "by" in a later clause does not cover an earlier passive.
         self.assertIn("passive", rules("The form was submitted, and the lake was polluted by the company.\n", "editorial"))
         self.assertNotIn("passive", rules("New regulations were proposed.\n", "technical"))
+        for text in ("This is indeed the case.", "The field is red.", "The proposal was a hundred words long."):
+            with self.subTest(text=text):
+                self.assertNotIn("passive", rules(text + "\n", "editorial"))
 
     def test_every_example_names_its_page_and_license(self):
         rows = [json.loads(line) for line in (ROOT / "testset" / "guides.jsonl").read_text(encoding="utf-8").splitlines()]

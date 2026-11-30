@@ -123,7 +123,10 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         # A form of "be" and a participle with no "by" before the next comma, colon, semicolon or
         # full stop: the clause does
         # not say who acted. "The request form must be submitted", "New regulations were proposed".
-        r"\b(is|are|was|were|been|being|be)\s+(\w+ly\s+)?(\w+ed|given|taken|made|done|seen|known|shown|sent|built|"
+        # Words that end in "ed" but are not participles ("is indeed", "is red") are left out.
+        r"\b(is|are|was|were|been|being|be)\s+(\w+ly\s+)?(?!(indeed|need|seed|feed|speed|deed|creed|greed|breed|bleed|"
+        r"proceed|exceed|succeed|red|bed|shed|wed|embed|hundred|kindred|naked|wicked|sacred|rugged|ragged|crooked|"
+        r"beloved|aged|learned)\b)(\w+ed|given|taken|made|done|seen|known|shown|sent|built|"
         r"held|kept|paid|sold|told|written|chosen|found|left|lost|meant|put|read|run|set|spent|won|brought|bought|"
         r"caught|taught|thought)\b(?![^.;:,]*\bby\b)", I)),
     ("praise", re.compile(
@@ -351,6 +354,10 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
         return False
     if rule == "vague-error" and re.match(r"\s*[:—-]\s*\S+(\s+\S+){2,}", text[m.end():]):
         # "Invalid input: enter a whole number from 1 to 7" says what to do.
+        return False
+    if rule == "vague-error" and re.match(r"\.?\s+(?!(?i:please try again))[A-Z][^.!?]*(\s+\S+){3,}", text[m.end():]):
+        # The next sentence gives the cause or the next step: "Permission denied. Only users in
+        # the editors group have access." A bare "Please try again" is not one.
         return False
     if rule == "flagged" and word.lower() == "private" and PRIVATE_TERM.match(text, m.end()):
         return False

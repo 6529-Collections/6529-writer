@@ -192,7 +192,7 @@ site's own copy, in the curatorial voice.
 | `signpost` | 1.00 (1) | - | - | - | - | - | - |
 | `triplet` | - | 0.33 (45) | - | - | 0.00 (3) | - | - |
 | `vague-action` | 1.00 (1) | - | 1.00 (1) | - | - | - | 0.00 (1) |
-| `vague-error` | 1.00 (2) | - | - | - | - | - | 0.95 (19) |
+| `vague-error` | 1.00 (1) | - | - | - | - | - | 1.00 (18) |
 
 ### Public style guides
 
@@ -205,7 +205,7 @@ that a rule hits anyway.
 
 | Voice | Wrong | Hit by a rule | Right | Hit by a rule |
 | --- | --- | --- | --- | --- |
-| developer | 14 | 4 | 19 | 2 |
+| developer | 14 | 4 | 19 | 1 |
 | technical | 49 | 15 | 48 | 5 |
 | interface | 28 | 14 | 43 | 4 |
 | editorial | 46 | 18 | 61 | 10 |
