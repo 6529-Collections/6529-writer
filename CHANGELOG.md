@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Commands
+
+- `6529-writer scope` lists the files a full check selects, with each page's voice or each JSON
+  file's field map, and says why a named file is skipped. It reads the config only.
+- `6529-writer schema` prints a JSON Schema for `.6529-writer.json`, built from the installed
+  checker's voices and rules, for an editor to suggest keys, voices and rule names.
+- File selection compiles each config pattern once: on 20,000 paths it fell from 388 ms to 37 ms.
+
 ### Checker
 
 - `drafting`, a new flagged rule for curatorial and editorial text: a manuscript, a review round, a
@@ -12,8 +20,9 @@
   failing text, and it catches 3 of the 11 reveal colons the judge named.
 - `contrast` matches more of the formula: "X, not Y" to the end of its clause, "neither X nor Y",
   "rather than", "without implying" and ", but they do not". It catches 21 of the 24 contrast
-  formulas the judge named, up from 8, with 32 of its 35 hits on failing text. The ", not Y" form
-  runs only in prose voices, since a specification scopes a claim that way on purpose.
+  formulas the judge named, up from 8, with 32 of its 35 hits on failing text. The new forms run in
+  the curatorial, editorial and interface voices only; a specification scopes and compares on
+  purpose, and keeps the forms the rule read before.
 - `record-vocabulary` matches chain data written out in prose (a `0x` hash or address, an `eip155:`
   chain ID, a block number, a field path) and the record's names for its layers ("chain identity",
   "evidence register", "manifestation"). It catches 42 of the 58 record-vocabulary faults the judge

@@ -17,6 +17,16 @@ Without a `.6529-writer.json` at the root, the defaults below apply.
 
 ## Keys
 
+To get key, voice and rule suggestions in a JSON editor, save the schema from the release you
+installed. Run this at the repository root and repeat it when you upgrade.
+
+```sh
+6529-writer schema > writer-config.schema.json
+```
+
+Add `"$schema": "./writer-config.schema.json"` to `.6529-writer.json`. The editor reads the
+local copy. Run `6529-writer check` to check the files and compile the Python regular expressions.
+
 | Key | Value | Default |
 | --- | --- | --- |
 | `writer` | The 6529 Writer release the config was written for, such as `"0.1"`. Informational. | none |
@@ -35,6 +45,21 @@ Without a `.6529-writer.json` at the root, the defaults below apply.
 | `false_claims` | Claims that are untrue for this repository; see below. | none |
 
 ## Path patterns
+
+Run `6529-writer scope` to see the files a full check selects. Each row gives the path from the
+repository root and the voice for a page or the field mappings for JSON. A JSON row with no
+fields means the file is included but none of its strings have a voice.
+
+Give paths to see why a full check skips a file. A voice mapping assigns a voice to a selected
+page. Add the path to `include` to select it. A frozen page shows the reason from the config.
+
+```sh
+6529-writer scope README.md contracts/Registry.sol
+6529-writer scope --config proposed.json --format json
+```
+
+Paths on the command line start in the current directory. The report describes the configuration
+without reading the candidate files. A skipped file exits successfully. A missing path exits 2.
 
 `*` matches within one folder and `**` across folders: `docs/*.md` is the pages directly in
 `docs/`, `records/**/public/**` is every file under any `public/` folder in `records/`. A pattern

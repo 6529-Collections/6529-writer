@@ -104,11 +104,13 @@ To move to a later release, change the tag in the workflow, the install line and
 6529-writer check --since COMMIT       only the lines changed since COMMIT itself
 6529-writer check --selected FILE...   these files, if the config selects them (the pre-commit hook)
 6529-writer check --ask                each rule's question under its hits
+6529-writer scope [FILE...]            files a full check selects, with the voice or JSON fields
 6529-writer guide --voice VOICE        the core guide, one voice and its patterns
 6529-writer rules [--voice VOICE]      each rule, its status, what it reads and its voices
 6529-writer commit-msg FILE            a commit message's first line and body
 6529-writer judge prompt ...           the judge's grading prompt for a text
 6529-writer judge score GRADES         a model's grades against the calibration set
+6529-writer schema                     settings, rules and voices for a JSON editor
 ```
 
 The check exits 0 when no strict rule hits, 1 when one does, an opt-out comment is malformed or a

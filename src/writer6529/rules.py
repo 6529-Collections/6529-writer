@@ -352,10 +352,16 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
             # An attribution line under a statement, with no full stop: "— 6529 Network Museum".
             # "— Retry with the same key." is a sentence, and is not one.
             return False
-    if rule == "contrast" and word.startswith(", not") and ctx.voice not in PROSE_VOICES:
-        # A specification scopes a claim this way on purpose: "from the decoded calldata, not from
-        # the calls listed", "on Sepolia, not on mainnet". In prose it is the correction formula.
-        return False
+    if rule == "contrast" and ctx.voice not in PROSE_VOICES:
+        lower = word.lower()
+        if lower.startswith((", not", "neither", "without implying", ", but", "as much as")):
+            # A specification scopes and compares on purpose: "from the decoded calldata, not
+            # from the calls listed", "neither the owner nor the publisher can". The judge named
+            # these forms in prose; the checker reads them there only.
+            return False
+        if lower == "rather than" and not re.match(r"[^.,;:]{1,40}, ", text[m.end():]):
+            # Outside prose, only the fronted form counts: "Rather than X, the registry does Y".
+            return False
     if rule == "process" and word.lower().rstrip("s") in ctx.terms:
         # A word the repository's glossary defines is its own term, not talk about process.
         return False

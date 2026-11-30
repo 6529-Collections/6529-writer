@@ -24,6 +24,7 @@ import sys
 
 from . import __version__, commit, config, gitfiles, guide, judge, patterns, rules
 from .check import Checker
+from .scope import run_scope
 
 PATTERN_URL = "https://github.com/6529-Collections/6529-writer/blob/v{version}/guide/patterns/{rule}.md"
 
@@ -53,8 +54,15 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--voice", required=True, choices=patterns.VOICES)
     g.add_argument("--no-patterns", action="store_true", help="leave out the pattern pages")
 
+    sub.add_parser("schema", help="print the editor schema for .6529-writer.json")
+
     r = sub.add_parser("rules", help="list the rules")
     r.add_argument("--voice", choices=patterns.VOICES)
+
+    s = sub.add_parser("scope", help="show which files a full check selects and their voices")
+    s.add_argument("files", nargs="*", help="explain these files, including skipped ones")
+    s.add_argument("--config", type=pathlib.Path, help="read this config file")
+    s.add_argument("--format", choices=("text", "json"), default="text")
 
     m = sub.add_parser("commit-msg", help="check a commit message (for a commit-msg hook)")
     m.add_argument("file", type=pathlib.Path)
@@ -79,8 +87,15 @@ def main(argv: list[str] | None = None) -> int:
         if a.command == "guide":
             sys.stdout.write(guide.render(a.voice, with_patterns=not a.no_patterns))
             return 0
+        if a.command == "schema":
+            from .schema import config_schema
+
+            print(json.dumps(config_schema(), indent=2))
+            return 0
         if a.command == "rules":
             return run_rules(a)
+        if a.command == "scope":
+            return run_scope(a.files, a.config, a.format)
         if a.command == "commit-msg":
             return run_commit(a)
         if a.command == "judge":

@@ -14,6 +14,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
 ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONIOENCODING": "utf-8",
        "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
@@ -133,6 +134,58 @@ class Consumer(unittest.TestCase):
         self.assertIn("vague-action", out.stdout)
         self.assertNotIn("slogan-opener", out.stdout)
 
+    def test_scope_lists_the_full_checks_targets_and_effective_voices(self):
+        config_path = self.repo / ".6529-writer.json"
+        cfg = json.loads(config_path.read_text(encoding="utf-8"))
+        cfg["include"] = ["**/*.md", "empty.json"]
+        cfg["voices"] = {"docs/**": "editorial", "**/*.md": "developer"}
+        cfg["json"].append({"files": "records/**", "fields": {"*": "interface"}})
+        config_path.write_text(json.dumps(cfg), encoding="utf-8")
+        (self.repo / "empty.json").write_text("{}", encoding="utf-8")
+        (self.repo / "records/new.json").write_text("{}", encoding="utf-8")
+        out = run(self.repo / "docs", "scope", "--format", "json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), [
+            {"path": "docs/registry.md", "kind": "page", "voice": "editorial"},
+            {"path": "empty.json", "kind": "json", "fields": {}},
+            {"path": "records/new.json", "kind": "json", "fields": {"label": "curatorial", "button": "interface"}},
+        ])
+        self.assertIn("of 3 files", run(self.repo, "check", "--summary").stdout)
+        self.assertIn("no string fields configured", run(self.repo, "scope", "empty.json").stdout)
+
+    def test_scope_explains_named_files_without_reading_their_text(self):
+        (self.repo / ".gitignore").write_text("ignored.md\n", encoding="utf-8")
+        (self.repo / "ignored.md").touch()
+        (self.repo / "records/broken.json").write_text("{", encoding="utf-8")
+        out = run(self.repo / "docs", "scope", "registry.md", "../CHANGELOG.md", "../.gitignore",
+                  "../ignored.md", "../records/broken.json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(out.stdout.splitlines(), [
+            "docs/registry.md\tpage\ttechnical",
+            "CHANGELOG.md\tskipped\tfrozen: History names releases on purpose.",
+            ".gitignore\tskipped\tno include or JSON file pattern matches",
+            "ignored.md\tskipped\toutside the repository file list",
+            'records/broken.json\tjson\t{"label": "curatorial", "button": "interface"}',
+        ])
+
+    def test_scope_keeps_gits_spelling_on_a_file_system_that_ignores_case(self):
+        if not (self.repo / "DOCS" / "registry.md").is_file():
+            self.skipTest("this file system tells DOCS from docs")
+        out = run(self.repo, "scope", "DOCS/registry.md")
+        self.assertEqual(out.stdout.splitlines(), ["docs/registry.md\tpage\ttechnical"], out.stderr)
+
+    def test_scope_custom_config_and_bad_paths(self):
+        (self.repo / "docs/alt.json").write_text('{"include":[]}', encoding="utf-8")
+        out = run(self.repo / "docs", "scope", "--config", "alt.json", "--format", "json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), [])
+        self.assertEqual(run(self.repo / "docs", "scope", "--config", "alt.json").stdout.strip(), "No files selected.")
+        for args in [("missing.md",), ("docs",), ("..",), ("--config", "missing.json")]:
+            with self.subTest(args=args):
+                out = run(self.repo, "scope", *args)
+                self.assertEqual(out.returncode, 2)
+                self.assertEqual(out.stdout, "")
+
 
 class Judge(unittest.TestCase):
     def test_prompt_holds_the_rubric_the_examples_and_the_text(self):
@@ -188,6 +241,24 @@ class Judge(unittest.TestCase):
 
 
 class Repository(unittest.TestCase):
+    def test_editor_schema_matches_the_checkers_config_and_rule_names(self):
+        from writer6529 import config, patterns, rules
+
+        with tempfile.TemporaryDirectory() as d:
+            out = run(pathlib.Path(d), "schema")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        schema = json.loads(out.stdout)
+        self.assertEqual(set(schema["properties"]), config.KEYS)
+        self.assertFalse(schema["additionalProperties"])
+        definitions = schema["definitions"]
+        self.assertEqual(set(definitions["voice"]["enum"]), set(patterns.VOICES))
+        self.assertEqual(set(definitions["rule"]["enum"]), rules.ALL_RULE_IDS)
+        self.assertEqual(set(definitions["wordRule"]["enum"]), rules.WORD_RULE_IDS)
+        # The config check accepts exactly these IDs in strict, raise and relax, so the schema
+        # rejects nothing the checker accepts.
+        from writer6529.check import Checker
+        self.assertEqual(Checker(config.Config(root=ROOT), patterns.load(ROOT)).checked, rules.ALL_RULE_IDS)
+
     def test_precision_table_is_current_and_thresholds_hold(self):
         out = subprocess.run([sys.executable, str(ROOT / "tools" / "measure.py"), "--check"], cwd=ROOT, env=ENV,
                              capture_output=True, text=True, encoding="utf-8")
