@@ -267,7 +267,19 @@ class RevealColon(unittest.TestCase):
                                             "curatorial"))
 
     def test_a_colon_that_introduces_a_list(self):
-        self.assertNotIn("reveal-colon", rules("The token has had two owners: the minter and the Museum.\n", "curatorial"))
+        for text in ("The token has had two owners: the minter and the Museum.",
+                     "The Museum holds three works by her: a print, a film and a token.",
+                     "The register records the vote and its date.",
+                     "One question stays open in the record."):
+            with self.subTest(text=text):
+                self.assertNotIn("reveal-colon", rules(text + "\n", "curatorial"))
+
+    def test_a_question_set_up_before_its_colon(self):
+        # The core guide bans colon fragments; a setup that names the question is one.
+        self.assertIn("reveal-colon", rules("The question is simple: who owns it?\n", "curatorial"))
+
+    def test_a_reveal_colon_outside_prose(self):
+        self.assertNotIn("reveal-colon", rules("The result is a hash: 32 bytes, hex-encoded.\n", "technical"))
 
 
 class NamedFaults(unittest.TestCase):
