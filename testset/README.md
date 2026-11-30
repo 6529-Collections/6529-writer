@@ -73,9 +73,20 @@ a person can correct it like any other file here.
 - Passages from one page, one pull request or one rewrite are not independent, so a rule's count
   overstates the evidence behind it.
 - The set has 417 curatorial, 127 solidity and 68 technical passages, and none in the developer,
-  editorial or interface voices. A rule's numbers say nothing of the voices the set lacks.
+  editorial or interface voices. For those voices the measurement also reads the agreed
+  calibration passages, 78 in all, as the next section says. They are few, and 6529 Writer graded
+  them, so their numbers are a first look, not evidence a rule's status can rest on.
 - `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a repository's
   config, a commit message or a whole file; the table marks them "not measured".
+
+## The calibration passages
+
+`tools/measure.py` also reads the agreed passages of `judge/calibration/passages.jsonl` in every
+voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
+that is one interface or log string is read as a string; commit messages are left out, because the
+measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
+for the owner, and no person has reviewed the grades yet. The precision page gives them their own
+column, "Developer, interface and editorial".
 
 ## Adding a passage
 

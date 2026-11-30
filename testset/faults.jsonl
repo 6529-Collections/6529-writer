@@ -18,7 +18,7 @@
 {"fault": "noun pile", "match": "noun pile|noun-phrase|pile of|chain of abstract nouns|-noun pile|-item pile|noun piles", "rules": [], "pattern": null}
 {"fault": "reveal colon", "match": "reveal", "rules": ["reveal-colon"], "pattern": "reveal-colon"}
 {"fault": "abstraction in place of looking", "match": "abstraction|abstract sentence|abstract noun|categories in place of looking|names an abstraction", "rules": [], "pattern": "looking"}
-{"fault": "a heading that is not a name", "match": "as a heading|as headings|heading written as a claim|jargon heading|file-style heading|slash in the heading|caption in the h1|subtitle repeats the title|list of three as a title", "rules": [], "pattern": null}
+{"fault": "a heading that is not a name", "match": "as a heading|as headings|heading written as a claim|jargon heading|file-style heading|slash in the heading|caption in the h1|subtitle repeats the title|list of three as a title", "rules": ["heading-shape", "record-vocabulary"], "pattern": "heading-shape"}
 {"fault": "title case", "match": "title case", "rules": [], "pattern": null}
 {"fault": "throat-clearing or filler", "match": "throat-clearing|metaphor filler|legal filler|the filler", "rules": [], "pattern": null}
 {"fault": "metaphor in place of the claim", "match": "metaphor(?! filler)", "rules": [], "pattern": null}

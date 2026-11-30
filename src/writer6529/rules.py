@@ -203,6 +203,15 @@ PAGE_VOICES = {"developer", "solidity", "technical", "editorial", "curatorial"}
 PROSE_VOICES = {"curatorial", "editorial", "interface"}
 PROCESS_WORDS = {"lane", "lanes", "judge", "judges", "coordinator", "milestone", "milestones"}
 TITLE_VOICES = {"curatorial", "editorial"}
+# What makes a heading something other than the name of its section: a sentence with a finite
+# verb, a slash between two names, a date, or an aside in brackets meant for an editor.
+HEADING_VERB = re.compile(
+    # Third-person forms only: "live", "show" and "hold" are also adjectives and nouns.
+    r"\b(is|are|was|were|has|have|had|does|did|cannot|will|must|requires?|outlives|keeps|makes|shows|holds|"
+    r"becomes|stays|remains|needs|means|belongs|lives|matters|displayed)\b", I)
+HEADING_TASK = re.compile(r"^\W*([0-9]+\.\s*)?(what|how|why|when|where|who|which|whether)\b", I)
+HEADING_DATE = re.compile(r"\b(19|20)[0-9]{2}-[0-9]{2}-[0-9]{2}\b|\([^)]*\b[0-9]{1,2} [A-Z][a-z]{2,8} [0-9]{4}\b[^)]*\)")
+HEADING_ASIDE = re.compile(r"\((?=[^)]*([0-9]|\w+ \w+ \w+))[^)]{3,}\)")
 
 # Phrase rules read with quotes and block quotes taken out.
 VERBS = r"(says|gives|covers|lists|explains|describes|shows|tells|records|answers|documents|holds)"
@@ -255,7 +264,7 @@ VAGUE = (
 )
 TRIPLE = re.compile(rf"\b({VAGUE}),? ({VAGUE}),? (and|or) ({VAGUE})\b", I)
 
-WORD_RULE_IDS = {r for r, _ in WORD_RULES} | {"long", "cell", "glossary", "false-claim", "gas-figure"}
+WORD_RULE_IDS = {r for r, _ in WORD_RULES} | {"long", "cell", "glossary", "false-claim", "gas-figure", "heading-shape"}
 PAGE_RULE_IDS = {
     "opening", "opening-fragment", "defensive-heading", "mind-reading", "self-reference", "what-why",
     "section-opening", "rebuttal", "parallel", "triplet", "filler", "opening-caveat", "slogan-opener",
@@ -383,6 +392,22 @@ def word_text(block: Block, kind: str, voice: str) -> tuple[str, list[int]]:
     return text, where
 
 
+def _heading_shape(text: str, where: list[int], ctx: Context) -> None:
+    """A heading names its section. The judge failed headings that state a claim, join two names
+    with a slash, carry a date, or keep an editor's aside in brackets."""
+    heading = text.strip()
+    line = where[0] if where else 0
+    words = heading.split()
+    if " / " in heading:
+        ctx.hit(line, "heading-shape", f"a slash between two names: {heading}")
+    elif HEADING_DATE.search(heading):
+        ctx.hit(line, "heading-shape", f"a date in the heading: {heading}")
+    elif HEADING_ASIDE.search(heading):
+        ctx.hit(line, "heading-shape", f"an aside in brackets: {heading}")
+    elif len(words) >= 4 and HEADING_VERB.search(heading) and not HEADING_TASK.match(heading):
+        ctx.hit(line, "heading-shape", f"a sentence, not a name: {heading}")
+
+
 def check_words(text: str, where: list[int], kind: str, ctx: Context, first: int, last: int) -> None:
     for rule, pattern in WORD_RULES:
         if not ctx.on(rule):
@@ -412,6 +437,8 @@ def check_words(text: str, where: list[int], kind: str, ctx: Context, first: int
         m = GAS_NUM.search(text)
         if m and not GAS_CONTEXT.search(text):
             ctx.hit(where[m.start()], "gas-figure", f"no hardfork or tool named: {m.group(0)}", last)
+    if kind == "heading" and ctx.on("heading-shape"):
+        _heading_shape(text, where, ctx)
     if kind in ("table", "heading"):
         return
     if kind != "note" and ctx.on("long"):

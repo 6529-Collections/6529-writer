@@ -282,6 +282,24 @@ class RevealColon(unittest.TestCase):
         self.assertNotIn("reveal-colon", rules("The result is a hash: 32 bytes, hex-encoded.\n", "technical"))
 
 
+class HeadingShape(unittest.TestCase):
+    BODY = "\n\nThe gift arrived in August.\n"
+
+    def test_a_heading_that_is_not_a_name(self):
+        for heading in ("## Open Edition / No Rights Reserved", "# Blurb and credits (18 Sep 2026)",
+                        "## Credit line (use once; Shelby as organizer)", "## The record outlives the interface",
+                        "### 3. Every proposed gift of art requires an exact-gift vote"):
+            with self.subTest(heading=heading):
+                self.assertIn("heading-shape", rules(heading + self.BODY, "curatorial"))
+
+    def test_a_heading_that_names_its_section(self):
+        for heading in ("## How a Squiggle is made", "## Viewing the live work", "## Provenance",
+                        "## What the script does", "## *Now Is Our Time*"):
+            with self.subTest(heading=heading):
+                self.assertNotIn("heading-shape", rules(heading + self.BODY, "curatorial"))
+        self.assertNotIn("heading-shape", rules("## Open Edition / No Rights Reserved" + self.BODY, "technical"))
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 
@@ -295,6 +313,19 @@ class NamedFaults(unittest.TestCase):
         _, named = self.measure.named_faults([{"id": "x", "source": "review", "label": "fail", "voice": "curatorial"}],
                                              self.found)
         self.assertEqual(sum(len(v) for v in named.values()), 0)
+
+    def test_calibration_fills_the_voices_the_test_set_lacks(self):
+        rows = self.measure.calibration_rows()
+        voices = {r["voice"] for r in rows}
+        self.assertEqual(voices, {"developer", "solidity", "technical", "interface", "editorial"})
+        from writer6529 import judge
+        agreed = {p["id"] for p in judge.calibration(ROOT) if p["status"] == "agreed"}
+        for r in rows:
+            with self.subTest(id=r["id"]):
+                self.assertIn(r["id"][2:], agreed)
+                self.assertEqual(r["label"], "fail" if r["grade"] < 8 else "pass")
+        kinds = {p["id"]: p["kind"] for p in judge.calibration(ROOT)}
+        self.assertFalse([r for r in rows if "commit" in kinds[r["id"][2:]]])
 
     def test_the_map_names_only_real_rules_and_pages(self):
         with tempfile.TemporaryDirectory() as d:

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Checker
+
+- `heading-shape`, a new flagged rule for curatorial and editorial text: a heading that states a claim,
+  joins two names with a slash, carries a date, or keeps an editor's aside in brackets. 8 of its 9
+  hits land on failing text; with `record-vocabulary`, which reads headings too, it catches 8 of the
+  14 headings the judge failed, up from none.
+
+### Measurement
+
+- The precision page also reads the 78 agreed calibration passages in the voices the test set lacks,
+  in a column of their own. 6529 Writer graded them, so they are a first look at the developer,
+  interface and editorial voices, not evidence for a rule's status.
+- Lists of three, slogan endings, noun piles and title-case headings stay with the judge: the best
+  detectors tried put too many hits on text the judge passed.
+
 ## 0.4.0 (2026-11-30)
 
 Recall on the faults the judge names, and the rules raised against it.
