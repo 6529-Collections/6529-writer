@@ -224,7 +224,8 @@ class CuratorialRecall(unittest.TestCase):
         self.assertIn("contrast", rules("The amounts are separate observations, not a fully reconciled account.\n", "curatorial"))
         self.assertIn("contrast", rules("It is neither the low arc of height 1 nor the high arc of height 5.\n", "curatorial"))
         # A specification scopes a claim this way on purpose.
-        self.assertNotIn("contrast", rules("The digest is read from the decoded calldata, not from the calls listed.\n"))
+        for voice in ("technical", "solidity", "developer"):
+            self.assertNotIn("contrast", rules("The digest is read from the decoded calldata, not from the calls listed.\n", voice))
 
     def test_a_decision_that_says_what_it_does_not_do(self):
         self.assertIn("non-claim", rules("This decision does not itself accept, acquire, or accession any work.\n", "curatorial"))

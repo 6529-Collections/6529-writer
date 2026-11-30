@@ -161,7 +161,7 @@ def render_recall(faults, named, fired) -> list[str]:
     ]
     order = sorted(faults, key=lambda f: (not f["rules"], -len(named[f["fault"]]), f["fault"]))
     for f in order:
-        rows = named[f["fault"]]
+        rows = named.get(f["fault"], [])
         caught = sum(1 for r in rows if set(f["rules"]) & set(fired[r["id"]]))
         recall = f"{caught / len(rows):.2f}" if rows and f["rules"] else "-"
         rules = ", ".join(f"`{x}`" for x in f["rules"]) or "none: a gap"
