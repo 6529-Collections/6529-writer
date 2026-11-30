@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+### Checker
+
+- `ids` skips a section sign after a named document a reader can open ("ADR 0001 §8", "RFC 2119
+  §3") and `rc.` inside a version number ("0.1.0-rc.2"); 6529 Stream's module READMEs cite their
+  ADRs that way.
+- `process` skips "coordinator" in the solidity voice and after "VRF" or "Chainlink", where it is a
+  contract.
+- `heading-shape`, a new flagged rule for curatorial and editorial text: a heading that states a claim,
+  joins two names with a slash, carries a date, or keeps an editor's aside in brackets. 8 of its 9
+  hits land on failing text; with `record-vocabulary`, which reads headings too, it catches 8 of the
+  14 headings the judge failed, up from none.
+
+### Measurement
+
+- The test set grows from 612 to 2300 passages: README and docs paragraphs, interface strings and
+  NatSpec that the frontend, the backend and 6529 Stream rewrote, from commits picked by hand for
+  improving the writing. They reach the developer, interface and solidity voices. Those repositories
+  followed their own conventions, so their rows count apart, under "Other evidence", and never
+  toward a threshold. `tools/build_testset.py` gains `--rewrites`, `--strings` and `--comments`, and
+  testset/README.md gives the full rebuild command.
+- The precision page also reads the 78 agreed calibration passages, under "Other evidence" with the
+  rewrites. 6529 Writer graded them, so they are a first look at the developer, interface and
+  editorial voices, not evidence for a rule's status.
+- Lists of three, slogan endings, noun piles and title-case headings stay with the judge: the best
+  detectors tried put too many hits on text the judge passed.
+
 ## 0.4.0 (2026-11-30)
 
 Recall on the faults the judge names, and the rules raised against it.

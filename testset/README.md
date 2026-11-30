@@ -33,9 +33,55 @@ CI fails when that table is stale or a rule fails its threshold.
 - `case`: the design page and README openings of 6529 Provenance before and after their rewrites,
   as that repository's checker tests quote them, and the README after its rewrite.
 
+Those five sources are the strong ones: the thresholds rest on them. Three more reach the voices
+they barely cover. Each comes from commits, picked by hand, whose subject says they improved the
+writing, and each labels the old text fail and the new text pass:
+
+- `rewrites`: Markdown paragraphs rewritten in `6529-Collections/6529seize-frontend`,
+  `6529-Collections/6529seize-backend` and `6529-Collections/6529-stream`, in the developer voice
+  for READMEs in code folders and the technical voice for the Stream README.
+- `strings`: interface strings rewritten in the frontend's message files, `i18n/messages/*.json`:
+  the same key with an old and a new value. Only English strings of three words or more that were
+  reworded, not replaced, are kept. A string under a `museum` key is the Museum site's own copy, in
+  the curatorial voice; the precision page's "Museum site strings" column reads those alone.
+- `comments`: NatSpec and code comments rewritten in 6529 Stream's "complete and accurate NatSpec"
+  commit, in the solidity voice, read as strings: word rules only.
+
+Those commits followed each repository's own conventions, not the 6529 Writer guide, so a rewrite's new text
+can keep a fault the guide names. They count apart, under "Other evidence" on the precision page,
+and never toward a threshold. Feature commits, renames and restored wording are left out, because
+there the old text was not worse writing.
+
 The Museum dedicates its own writing to the public domain under CC0 1.0 (its RIGHTS.md). The 6529
-Provenance repositories are licensed under the Apache License 2.0. Only passages from public
-repositories are in the set.
+Provenance repositories and the frontend and backend are licensed under the Apache License 2.0; 6529
+Stream was under the MIT License at the commits used. Only passages from public repositories are in
+the set.
+
+## Rebuilding the set
+
+`tools/build_testset.py` rebuilds `passages.jsonl` from the judge's review files, a clone of the
+Museum repository and local clones of the public repositories below. A rebuild with the same inputs
+gives the same file.
+
+```bash
+python tools/build_testset.py --reviews REVIEWS --museum MUSEUM \
+  --git PROVENANCE@328d053,76beadf,122df05,6b57e15 \
+  --git PROVENANCE_APP@0eb7202,92f50f1,82ff8aa \
+  --rewrites developer=FRONTEND@48b6953e2ccf,2f193ce09fc9 \
+  --rewrites developer=BACKEND@a03226e051b3,7d3d20317ff0,5500535f4280 \
+  --rewrites developer=STREAM@976dcc4d4b7b \
+  --rewrites technical=STREAM@e28cc57de666 \
+  --strings FRONTEND@98154fd29552,e215d6254216,2de98eac9592,04c9c1d26872,b39fb80e7daa,b4fa58e32a28,\
+6e06a178b598,aae2b4100e59,8a31c6770166,c0dc24907e3b,084397777311,c258480d5395,95a0c30cde1e,7132db738d42,\
+3bf97fb98a33,e1b4f5a2d9e8,901525893390,bca079a3cf7b,df35e42b2c91,fe756045ee94,278056435079,c5316f46100f,\
+24fdbf3d4fa3 \
+  --comments STREAM@e5fe78cd7117 \
+  --comments FRONTEND@c0e2cd59eb0c
+```
+
+`PROVENANCE`, `PROVENANCE_APP`, `FRONTEND`, `BACKEND` and `STREAM` are clones of
+`6529-Collections/6529-provenance`, `6529-provenance-app`, `6529seize-frontend`,
+`6529seize-backend` and `6529-stream`. Join the `--strings` list into one argument.
 
 The builder prints what it leaves out and why: replacements with a `[fact: ...]` mark, and graded
 pages missing at the commit their review names (42) or over 40,000 characters.
@@ -72,10 +118,22 @@ a person can correct it like any other file here.
   reviews come from. The judge names the faults that cost the most grade, not every one.
 - Passages from one page, one pull request or one rewrite are not independent, so a rule's count
   overstates the evidence behind it.
-- The set has 417 curatorial, 127 solidity and 68 technical passages, and none in the developer,
-  editorial or interface voices. A rule's numbers say nothing of the voices the set lacks.
+- The strong sources hold 417 curatorial, 127 solidity and 68 technical passages, and none in the
+  developer, editorial or interface voices. The rewrites and the calibration passages reach those
+  voices, but their labels are weaker, as the sections above say, so their numbers are questions
+  for a person, not evidence a rule's status can rest on. Nothing yet covers the editorial voice
+  beyond 14 calibration passages.
 - `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a repository's
   config, a commit message or a whole file; the table marks them "not measured".
+
+## The calibration passages
+
+`tools/measure.py` also reads the agreed passages of `judge/calibration/passages.jsonl` in every
+voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
+that is one interface or log string is read as a string; commit messages are left out, because the
+measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
+for the owner, and no person has reviewed the grades yet. The precision page reports them under
+"Other evidence", apart from the thresholds.
 
 ## Adding a passage
 

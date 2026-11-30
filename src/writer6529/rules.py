@@ -188,6 +188,8 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
 # Words that mark a P or Q number as a Wikidata ID, and a quarter of a year: "Q4 2026".
 WIKIDATA = re.compile(r"wikidata|\bpropert(y|ies)\b|\bitems?\b|\bULAN\b|\bAAT\b|\bTGN\b|\bGetty\b", I)
 QUARTER = re.compile(r"Q[1-4]\s+(FY)?\d{2,4}\b")
+# A document a reader can open by its name, before a section sign: "ADR 0001 §8", "RFC 2119 §3".
+NAMED_DOCUMENT = re.compile(r"\b(ADR|RFC|EIP|ERC|BIP|CAIP|ISO|IETF|W3C)[ -]?[0-9]{1,5}\s*$")
 GAS_NUM = re.compile(r"\b\d[\d,]*(\.\d+)?\s*(k|m|million|thousand)?\s*gas\b|\bgas\b[^.]{0,40}?\b\d[\d,]{2,}\b", I)
 GAS_CONTEXT = re.compile(
     r"\b(osaka|prague|pectra|cancun|dencun|shanghai|fusaka|glamsterdam|london|berlin|istanbul|paris|"
@@ -203,6 +205,15 @@ PAGE_VOICES = {"developer", "solidity", "technical", "editorial", "curatorial"}
 PROSE_VOICES = {"curatorial", "editorial", "interface"}
 PROCESS_WORDS = {"lane", "lanes", "judge", "judges", "coordinator", "milestone", "milestones"}
 TITLE_VOICES = {"curatorial", "editorial"}
+# What makes a heading something other than the name of its section: a sentence with a finite
+# verb, a slash between two names, a date, or an aside in brackets meant for an editor.
+HEADING_VERB = re.compile(
+    # Third-person forms only: "live", "show" and "hold" are also adjectives and nouns.
+    r"\b(is|are|was|were|has|have|had|does|did|cannot|will|must|requires?|outlives|keeps|makes|shows|holds|"
+    r"becomes|stays|remains|needs|means|belongs|lives|matters)\b", I)
+HEADING_TASK = re.compile(r"^\W*([0-9]+\.\s*)?(what|how|why|when|where|who|which|whether)\b", I)
+HEADING_DATE = re.compile(r"\b(19|20)[0-9]{2}-[0-9]{2}-[0-9]{2}\b|\([^)]*\b[0-9]{1,2} [A-Z][a-z]{2,8} [0-9]{4}\b[^)]*\)")
+HEADING_ASIDE = re.compile(r"\((?=[^)]*([0-9]|\w+ \w+ \w+))[^)]{3,}\)")
 
 # Phrase rules read with quotes and block quotes taken out.
 VERBS = r"(says|gives|covers|lists|explains|describes|shows|tells|records|answers|documents|holds)"
@@ -255,7 +266,7 @@ VAGUE = (
 )
 TRIPLE = re.compile(rf"\b({VAGUE}),? ({VAGUE}),? (and|or) ({VAGUE})\b", I)
 
-WORD_RULE_IDS = {r for r, _ in WORD_RULES} | {"long", "cell", "glossary", "false-claim", "gas-figure"}
+WORD_RULE_IDS = {r for r, _ in WORD_RULES} | {"long", "cell", "glossary", "false-claim", "gas-figure", "heading-shape"}
 PAGE_RULE_IDS = {
     "opening", "opening-fragment", "defensive-heading", "mind-reading", "self-reference", "what-why",
     "section-opening", "rebuttal", "parallel", "triplet", "filler", "opening-caveat", "slogan-opener",
@@ -337,6 +348,12 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
         around = text[max(0, m.start() - 80):m.end() + 80]
         if WIKIDATA.search(around) or QUARTER.match(text, m.start()):
             return False
+    if rule == "ids" and word.startswith("§") and NAMED_DOCUMENT.search(text[max(0, m.start() - 30):m.start()]):
+        # A section of a named document a reader can open: "ADR 0001 §8", "RFC 2119 §3".
+        return False
+    if rule == "ids" and word.lower().startswith("rc.") and re.search(r"[0-9]+\.[0-9]+\.[0-9]+-$", text[max(0, m.start() - 24):m.start()]):
+        # A release candidate inside a version a user installs: "0.1.0-rc.2".
+        return False
     if rule == "viewer" and word.lower().startswith("you"):
         # "you" inside a quoted statement is skipped already; "thank you" is a formula.
         if re.search(r"thank\s+$", text[max(0, m.start() - 7):m.start()], I):
@@ -365,6 +382,10 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
     if rule == "process" and word.lower().rstrip("s") in ctx.terms:
         # A word the repository's glossary defines is its own term, not talk about process.
         return False
+    if rule == "process" and word.lower().startswith("coordinator") and (
+            ctx.voice == "solidity" or re.search(r"\b(VRF|Chainlink)\s+$", text[max(0, m.start() - 12):m.start()], I)):
+        # A VRF coordinator is a contract: "the coordinator later calls rawFulfillRandomWords".
+        return False
     if rule == "process" and ctx.voice in PROSE_VOICES and word.lower() in PROCESS_WORDS:
         # On a public page a coordinator, a judge or a milestone is usually a person or an event.
         return False
@@ -381,6 +402,22 @@ def word_text(block: Block, kind: str, voice: str) -> tuple[str, list[int]]:
     if voice in TITLE_VOICES or kind == "note":
         text = strip_titles(text)
     return text, where
+
+
+def _heading_shape(text: str, where: list[int], ctx: Context) -> None:
+    """A heading names its section. The judge failed headings that state a claim, join two names
+    with a slash, carry a date, or keep an editor's aside in brackets."""
+    heading = text.strip()
+    line = where[0] if where else 0
+    words = heading.split()
+    if " / " in heading:
+        ctx.hit(line, "heading-shape", f"a slash between two names: {heading}")
+    elif HEADING_DATE.search(heading):
+        ctx.hit(line, "heading-shape", f"a date in the heading: {heading}")
+    elif HEADING_ASIDE.search(heading):
+        ctx.hit(line, "heading-shape", f"an aside in brackets: {heading}")
+    elif len(words) >= 4 and HEADING_VERB.search(heading) and not HEADING_TASK.match(heading):
+        ctx.hit(line, "heading-shape", f"a sentence, not a name: {heading}")
 
 
 def check_words(text: str, where: list[int], kind: str, ctx: Context, first: int, last: int) -> None:
@@ -412,6 +449,8 @@ def check_words(text: str, where: list[int], kind: str, ctx: Context, first: int
         m = GAS_NUM.search(text)
         if m and not GAS_CONTEXT.search(text):
             ctx.hit(where[m.start()], "gas-figure", f"no hardfork or tool named: {m.group(0)}", last)
+    if kind == "heading" and ctx.on("heading-shape"):
+        _heading_shape(text, where, ctx)
     if kind in ("table", "heading"):
         return
     if kind != "note" and ctx.on("long"):
