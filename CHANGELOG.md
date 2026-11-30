@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.4.0 (2026-11-30)
+
+Recall on the faults the judge names, and the rules raised against it.
+
 ### Commands
 
 - `6529-writer scope` lists the files a full check selects, with each page's voice or each JSON

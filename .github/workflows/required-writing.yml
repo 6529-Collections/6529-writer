@@ -26,6 +26,6 @@ jobs:
           persist-credentials: false
 
       - name: 6529 Writer
-        uses: 6529-Collections/6529-writer@v0.3.0
+        uses: 6529-Collections/6529-writer@v0.4.0
         with:
           mode: changed
