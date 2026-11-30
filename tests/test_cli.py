@@ -14,6 +14,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
 ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONIOENCODING": "utf-8",
        "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
@@ -240,6 +241,24 @@ class Judge(unittest.TestCase):
 
 
 class Repository(unittest.TestCase):
+    def test_editor_schema_matches_the_checkers_config_and_rule_names(self):
+        from writer6529 import config, patterns, rules
+
+        with tempfile.TemporaryDirectory() as d:
+            out = run(pathlib.Path(d), "schema")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        schema = json.loads(out.stdout)
+        self.assertEqual(set(schema["properties"]), config.KEYS)
+        self.assertFalse(schema["additionalProperties"])
+        definitions = schema["definitions"]
+        self.assertEqual(set(definitions["voice"]["enum"]), set(patterns.VOICES))
+        self.assertEqual(set(definitions["rule"]["enum"]), rules.ALL_RULE_IDS)
+        self.assertEqual(set(definitions["wordRule"]["enum"]), rules.WORD_RULE_IDS)
+        # The config check accepts exactly these IDs in strict, raise and relax, so the schema
+        # rejects nothing the checker accepts.
+        from writer6529.check import Checker
+        self.assertEqual(Checker(config.Config(root=ROOT), patterns.load(ROOT)).checked, rules.ALL_RULE_IDS)
+
     def test_precision_table_is_current_and_thresholds_hold(self):
         out = subprocess.run([sys.executable, str(ROOT / "tools" / "measure.py"), "--check"], cwd=ROOT, env=ENV,
                              capture_output=True, text=True, encoding="utf-8")

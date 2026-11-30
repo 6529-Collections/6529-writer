@@ -110,6 +110,7 @@ To move to a later release, change the tag in the workflow, the install line and
 6529-writer commit-msg FILE            a commit message's first line and body
 6529-writer judge prompt ...           the judge's grading prompt for a text
 6529-writer judge score GRADES         a model's grades against the calibration set
+6529-writer schema                     settings, rules and voices for a JSON editor
 ```
 
 The check exits 0 when no strict rule hits, 1 when one does, an opt-out comment is malformed or a
