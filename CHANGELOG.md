@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Measurement
+
+- Recall on the faults the judge named: `testset/faults.jsonl` maps the words of the judge's
+  reasons ("contrast formula", "defensive close") to the rules meant to catch each fault, and the
+  precision page reports how many named faults each rule catches, and which faults no rule covers.
+
 ## 0.3.0 (2026-11-29)
 
 Fixes from Codex's review of release 0.2.0, which the owner asked for.
