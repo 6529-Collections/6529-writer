@@ -167,6 +167,12 @@ class Consumer(unittest.TestCase):
             'records/broken.json\tjson\t{"label": "curatorial", "button": "interface"}',
         ])
 
+    def test_scope_keeps_gits_spelling_on_a_file_system_that_ignores_case(self):
+        if not (self.repo / "DOCS" / "registry.md").is_file():
+            self.skipTest("this file system tells DOCS from docs")
+        out = run(self.repo, "scope", "DOCS/registry.md")
+        self.assertEqual(out.stdout.splitlines(), ["docs/registry.md\tpage\ttechnical"], out.stderr)
+
     def test_scope_custom_config_and_bad_paths(self):
         (self.repo / "docs/alt.json").write_text('{"include":[]}', encoding="utf-8")
         out = run(self.repo / "docs", "scope", "--config", "alt.json", "--format", "json")

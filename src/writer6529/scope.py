@@ -30,6 +30,13 @@ def run_scope(files: list[str], config_path: pathlib.Path | None, output_format:
             key = path.relative_to(root)
             rel = names.get(key)
             if rel is None:
+                # A Windows path compares without case; a macOS file system also ignores case, but
+                # its paths compare with it. Find git's spelling, and check it is the same file.
+                folded = {r.casefold(): r for r in listed}
+                candidate = folded.get(key.as_posix().casefold())
+                if candidate is not None and (root / candidate).samefile(path):
+                    rel = candidate
+            if rel is None:
                 rows.append({"path": key.as_posix(), "kind": "skipped", "reason": "outside the repository file list"})
             elif (reason := cfg.skip_reason(rel)) is not None:
                 rows.append({"path": rel, "kind": "skipped", "reason": reason})
