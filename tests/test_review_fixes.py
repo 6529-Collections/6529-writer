@@ -376,9 +376,25 @@ class StyleGuides(unittest.TestCase):
         # A "by" in a later clause does not cover an earlier passive.
         self.assertIn("passive", rules("The form was submitted, and the lake was polluted by the company.\n", "editorial"))
         self.assertNotIn("passive", rules("New regulations were proposed.\n", "technical"))
-        for text in ("This is indeed the case.", "The field is red.", "The proposal was a hundred words long."):
+        for text in ("This is indeed the case.", "The field is red.", "The proposal was a hundred words long.",
+                     "The result is mixed.", "The page is detailed."):
             with self.subTest(text=text):
                 self.assertNotIn("passive", rules(text + "\n", "editorial"))
+
+    def test_rules_rarely_hit_what_the_guides_call_right(self):
+        # A ceiling on false alarms: in no voice may rules hit more than a fifth of the examples
+        # the guides call right. Editorial stands at 10 of 61 today.
+        rows = [json.loads(line) for line in (ROOT / "testset" / "guides.jsonl").read_text(encoding="utf-8").splitlines()]
+        hit, total = {}, {}
+        for r in rows:
+            if r["label"] != "pass":
+                continue
+            found = CK.check_string(r["text"], "x", 1, r["voice"], "f")
+            total[r["voice"]] = total.get(r["voice"], 0) + 1
+            hit[r["voice"]] = hit.get(r["voice"], 0) + bool(found)
+        for voice, n in total.items():
+            with self.subTest(voice=voice):
+                self.assertLessEqual(hit[voice] / n, 0.2, f"{hit[voice]} of {n}")
 
     def test_every_example_names_its_page_and_license(self):
         rows = [json.loads(line) for line in (ROOT / "testset" / "guides.jsonl").read_text(encoding="utf-8").splitlines()]

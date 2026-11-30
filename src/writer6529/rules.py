@@ -126,7 +126,8 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         # Words that end in "ed" but are not participles ("is indeed", "is red") are left out.
         r"\b(is|are|was|were|been|being|be)\s+(\w+ly\s+)?(?!(indeed|need|seed|feed|speed|deed|creed|greed|breed|bleed|"
         r"proceed|exceed|succeed|red|bed|shed|wed|embed|hundred|kindred|naked|wicked|sacred|rugged|ragged|crooked|"
-        r"beloved|aged|learned)\b)(\w+ed|given|taken|made|done|seen|known|shown|sent|built|"
+        r"beloved|aged|learned|mixed|detailed|advanced|renowned|talented|skilled|sophisticated|experienced|"
+        r"varied|interested|excited|pleased)\b)(\w+ed|given|taken|made|done|seen|known|shown|sent|built|"
         r"held|kept|paid|sold|told|written|chosen|found|left|lost|meant|put|read|run|set|spent|won|brought|bought|"
         r"caught|taught|thought)\b(?![^.;:,]*\bby\b)", I)),
     ("praise", re.compile(
