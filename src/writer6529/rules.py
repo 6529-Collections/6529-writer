@@ -120,11 +120,12 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"contribution|responsibility|development|implication|consequence|matters|takeaway|verdict)\b"
         r"[^.:;!?\n]{0,40}:(?= +\S)")),
     ("passive", re.compile(
-        # A form of "be" and a participle with no "by" after it in the clause: the sentence does
+        # A form of "be" and a participle with no "by" before the next comma, colon, semicolon or
+        # full stop: the clause does
         # not say who acted. "The request form must be submitted", "New regulations were proposed".
         r"\b(is|are|was|were|been|being|be)\s+(\w+ly\s+)?(\w+ed|given|taken|made|done|seen|known|shown|sent|built|"
         r"held|kept|paid|sold|told|written|chosen|found|left|lost|meant|put|read|run|set|spent|won|brought|bought|"
-        r"caught|taught|thought)\b(?![^.;]*\bby\b)", I)),
+        r"caught|taught|thought)\b(?![^.;:,]*\bby\b)", I)),
     ("praise", re.compile(
         r"\b(important|seminal|iconic|pioneering|striking|compelling|remarkable|masterful|stunning|profound|"
         r"influential|celebrated|acclaimed|renowned|visionary|innovative|landmark|breathtaking|"
@@ -180,7 +181,7 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         # error-message guidance give each of these as one to replace.
         r"\b(this|the) field is required\b|\bfill in the field\b|\banswer the question\b|\bselect an option\b|"
         r"\bmust have an entry\b|\binvalid [a-z][\w' -]{0,30}\.?\s*$|\bpermission denied\b|\bunspecified error\b|"
-        r"\berror (code )?0x[0-9a-f]+\b|\btechnical difficulties\b|\bbad (directory|request|input|value)\b|"
+        r"\berror (code )?0x[0-9a-f]+\b|\btechnical difficulties\b|^\s*bad (directory|request|input|value)\b|"
         r"\btime-?out period exceeded\b|\bform post error\b", I)),
     ("non-claim", re.compile(
         r"\b(does not|do not|doesn.t|don.t|did not|makes? no|without) (claim(ing)?|infer(ring)?|assert(ing)?|"

@@ -358,12 +358,19 @@ class StyleGuides(unittest.TestCase):
             with self.subTest(text=text):
                 found = CK.check_string(text, "x", 1, "interface", "f")
                 self.assertIn("vague-error", {h["rule"] for h in found})
-        found = CK.check_string("Enter a postal code in the format SW1A 1AA", "x", 1, "interface", "f")
-        self.assertNotIn("vague-error", {h["rule"] for h in found})
+        for text in ("Enter a postal code in the format SW1A 1AA",
+                     # The next line says what to do, so the bare form does not apply.
+                     "Invalid postal code.\nEnter a five-digit code.",
+                     "A bad request from the client is logged with its headers."):
+            with self.subTest(text=text):
+                found = CK.check_string(text, "x", 1, "developer", "f")
+                self.assertNotIn("vague-error", {h["rule"] for h in found})
 
     def test_a_passive_that_hides_who_acted(self):
         self.assertIn("passive", rules("New regulations were proposed.\n", "editorial"))
         self.assertNotIn("passive", rules("The lake was polluted by the company.\n", "editorial"))
+        # A "by" in a later clause does not cover an earlier passive.
+        self.assertIn("passive", rules("The form was submitted, and the lake was polluted by the company.\n", "editorial"))
         self.assertNotIn("passive", rules("New regulations were proposed.\n", "technical"))
 
     def test_every_example_names_its_page_and_license(self):
@@ -372,6 +379,7 @@ class StyleGuides(unittest.TestCase):
         for r in rows:
             with self.subTest(id=r["id"]):
                 self.assertEqual(r["source"], "guides")
+                self.assertIn(r["voice"], ("developer", "technical", "interface", "editorial"))
                 self.assertIn(r["label"], ("fail", "pass"))
                 self.assertRegex(r["origin"], r"https://")
                 self.assertRegex(r["license"], r"(?i)Open Government Licence|Creative Commons Attribution 4\.0|"

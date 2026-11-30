@@ -14,4 +14,4 @@ Ask: Who did this, or who must do it, and does the reader need to know?
 
 The Flag row is from the US Federal Plain Language Guidelines, in the public domain; the Better row is illustrative. The rule flags a passive like the Keep row too: answer the question and keep the line.
 
-The checker matches: "is", "are", "was", "were", "be", "been" or "being", an optional adverb, and a past participle, with no "by" later in the clause. It runs in the editorial voice only. On the strong test set it lands under half its technical hits on failing text, so it does not run there.
+The checker matches: "is", "are", "was", "were", "be", "been" or "being", an optional adverb, and a past participle, with no "by" before the next comma, colon, semicolon or full stop. It runs in the editorial voice only. On the strong test set it lands under half its technical hits on failing text, so it does not run there.
