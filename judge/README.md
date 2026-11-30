@@ -88,8 +88,8 @@ Each passage has a status:
 - **agreed**: scored. Either no second opinion exists, or each one is within one point and on the
   same side of 8.
 - **disputed**: a second opinion, in `opinions`, differs by two or more or falls on the other side
-  of 8. A disputed passage stays in the file for a person to rule on, and is neither scored nor
-  shown as an example. The 37 second opinions come from Codex's review of release 0.2.0.
+  of 8. A disputed passage stays in the file for a person to rule on, and stays out of the score
+  and out of the examples. The 37 second opinions come from Codex's review of release 0.2.0.
 
 A passage whose grade rests on a fact outside the text carries that fact as `context`, and the
 calibration prompt shows it to the model. A passage graded 1 with its context is a truth control,

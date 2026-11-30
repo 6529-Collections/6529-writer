@@ -54,7 +54,8 @@ independent, so a small count is weak evidence either way.
 | `cell` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `cliche` | flagged | 1 | 1 | 0 | 0 | 1.00 (1) | 1.00 (1) | - |
 | `commit-subject` | flagged | not measured: reads commit messages, which the set does not hold | | | | | | |
-| `contrast` | flagged | 10 | 10 | 0 | 0 | 1.00 (10) | 1.00 (10) | - |
+| `contrast` | flagged | 35 | 32 | 3 | 0 | 0.91 (35) | 0.91 (35) | - |
+| `drafting` | flagged | 13 | 13 | 0 | 0 | 1.00 (13) | 1.00 (13) | - |
 | `false-claim` | flagged | not measured: needs a repository's false claims | | | | | | |
 | `filler` | flagged | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
 | `flagged` | flagged | 34 | 22 | 12 | 0 | 0.65 (34) | 0.71 (31) | 0.00 (3) |
@@ -63,7 +64,7 @@ independent, so a small count is weak evidence either way.
 | `hedge-pile` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `long` | flagged | 3 | 0 | 3 | 0 | 0.00 (3) | - | 0.00 (3) |
 | `nested` | flagged | 0 | 0 | 0 | 0 | - | - | - |
-| `non-claim` | flagged | 6 | 5 | 1 | 0 | 0.83 (6) | 0.83 (6) | - |
+| `non-claim` | flagged | 31 | 29 | 2 | 0 | 0.94 (31) | 0.94 (31) | - |
 | `opening-fragment` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `overclaim` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | - | 0.00 (1) |
 | `parallel` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | 0.00 (1) | - |
@@ -100,11 +101,11 @@ names and does not sum to the number of passages. The reviews so far are all cur
 | Fault the judge named | Named | Caught | Recall | Rules | Pattern |
 | --- | --- | --- | --- | --- | --- |
 | record vocabulary | 58 | 34 | 0.59 | `record-vocabulary`, `ids` | [record-vocabulary](../guide/patterns/record-vocabulary.md) |
-| process on the page | 29 | 0 | 0.00 | `process` | [process](../guide/patterns/process.md) |
-| contrast formula | 24 | 8 | 0.33 | `contrast` | [contrast](../guide/patterns/contrast.md) |
-| defensive sentence | 17 | 2 | 0.12 | `non-claim`, `disclaimer-pile` | [non-claim](../guide/patterns/non-claim.md) |
+| process on the page | 29 | 6 | 0.21 | `process`, `drafting` | [process](../guide/patterns/process.md) |
+| contrast formula | 24 | 21 | 0.88 | `contrast` | [contrast](../guide/patterns/contrast.md) |
+| defensive sentence | 17 | 10 | 0.59 | `non-claim`, `disclaimer-pile` | [non-claim](../guide/patterns/non-claim.md) |
 | list of three | 16 | 0 | 0.00 | `triplet` | [triplet](../guide/patterns/triplet.md) |
-| defensive close | 15 | 0 | 0.00 | `negative-close` | [negative-close](../guide/patterns/negative-close.md) |
+| defensive close | 15 | 12 | 0.80 | `negative-close`, `non-claim` | [negative-close](../guide/patterns/negative-close.md) |
 | an opening that is not the subject | 14 | 0 | 0.00 | `opening`, `opening-fragment`, `opening-caveat`, `section-opening` | [opening](../guide/patterns/opening.md) |
 | the text describes itself | 14 | 3 | 0.21 | `self-reference`, `opening` | [self-reference](../guide/patterns/self-reference.md) |
 | addresses the viewer | 8 | 1 | 0.12 | `viewer` | [viewer](../guide/patterns/viewer.md) |

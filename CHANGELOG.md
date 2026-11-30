@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Checker
+
+- `drafting`, a new flagged rule for curatorial and editorial text: a manuscript, a review round, a
+  word count or open tasks left on a public page. On the test set it hits 13 passages, all of them
+  failing, and catches 6 of the 29 process notes the judge named.
+- `contrast` matches more of the formula: "X, not Y" to the end of its clause, "neither X nor Y",
+  "rather than", "without implying" and ", but they do not". It catches 21 of the 24 contrast
+  formulas the judge named, up from 8, with 32 of its 35 hits on failing text. The ", not Y" form
+  runs only in prose voices, since a specification scopes a claim that way on purpose.
+- `non-claim` matches what a decision or record says it does not do ("does not itself accept,
+  acquire, or accession any work", "makes no assertion", "No CC0 dedication asserted"). It catches 12
+  of the 15 defensive closes and 10 of the 17 defensive sentences the judge named, with 29 of its 31
+  hits on failing text.
+
 ### Measurement
 
 - Recall on the faults the judge named: `testset/faults.jsonl` maps the words of the judge's
