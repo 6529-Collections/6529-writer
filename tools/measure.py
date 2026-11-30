@@ -22,6 +22,7 @@ import collections
 import json
 import math
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -33,6 +34,7 @@ from writer6529.check import Checker  # noqa: E402
 TESTSET = ROOT / "testset" / "passages.jsonl"
 CASES = ROOT / "testset" / "cases.jsonl"
 ADJUDICATIONS = ROOT / "testset" / "adjudications.jsonl"
+FAULTS = ROOT / "testset" / "faults.jsonl"
 OUT = ROOT / "docs" / "precision.md"
 
 # A strict rule may put at most this share of its hits on passing text, rounded down: a rule with
@@ -116,11 +118,63 @@ def measure(rows: list[dict], fired: dict[str, list[str]], adjudicated: set[tupl
     return table, false_hits
 
 
+def named_faults(rows: list[dict], found) -> tuple[list[dict], dict[str, list[dict]]]:
+    """The faults the judge named in each review's reason, from testset/faults.jsonl: which
+    passages name each fault. A fault lists the rules meant to catch it, or none."""
+    faults = load(FAULTS)
+    # `found` holds every pattern page, judge-only ones included, keyed by its ID; `rules` must
+    # name pages the checker runs, and `pattern` any page, since a gap links to a judge-only one.
+    checked = {p.id for p in found.values() if p.checked}
+    for f in faults:
+        unknown = [f"rule {r}" for r in f["rules"] if r not in checked]
+        if f["pattern"] and f["pattern"] not in found:
+            unknown.append(f"page {f['pattern']}")
+        if unknown:
+            raise SystemExit(f"testset/faults.jsonl: {f['fault']!r} names no such rule or page: {', '.join(unknown)}")
+        f["re"] = re.compile(f["match"], re.I)
+    named: dict[str, list[dict]] = collections.defaultdict(list)
+    for r in rows:
+        if r["source"] != "review" or r["label"] != "fail":
+            continue
+        for f in faults:
+            if f["re"].search(r.get("note") or ""):
+                named[f["fault"]].append(r)
+    return faults, named
+
+
+def render_recall(faults, named, fired) -> list[str]:
+    lines = [
+        "## The faults the judge named",
+        "",
+        "Each review gives the judge's reason for a failing passage, such as \"contrast formula; noun",
+        "pile\". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the",
+        "rules meant to catch each fault. Caught counts the failing passages where one of those rules",
+        "hits; recall is caught over named. The judge names the faults that cost the most grade, not",
+        "every fault, so a rule's other hits are not counted against it here. Page rules read whole",
+        "pages only, and a review quotes an excerpt, so faults only page rules catch show a low recall",
+        "on excerpts. A fault with no rule is a gap: the judge grades it, and no expression finds it yet.",
+        "One reason often names several faults, so the Named column counts a passage once per fault it",
+        "names and does not sum to the number of passages. The reviews so far are all curatorial.",
+        "",
+        "| Fault the judge named | Named | Caught | Recall | Rules | Pattern |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    order = sorted(faults, key=lambda f: (not f["rules"], -len(named[f["fault"]]), f["fault"]))
+    for f in order:
+        rows = named[f["fault"]]
+        caught = sum(1 for r in rows if set(f["rules"]) & set(fired[r["id"]]))
+        recall = f"{caught / len(rows):.2f}" if rows and f["rules"] else "-"
+        rules = ", ".join(f"`{x}`" for x in f["rules"]) or "none: a gap"
+        page = f"[{f['pattern']}](../guide/patterns/{f['pattern']}.md)" if f["pattern"] else "none"
+        lines.append(f"| {f['fault']} | {len(rows)} | {caught if f['rules'] else '-'} | {recall} | {rules} | {page} |")
+    return lines + [""]
+
+
 def allowed_fp(hits: int) -> int:
     return math.floor(STRICT_MAX_FP * hits)
 
 
-def render(rows, table, found, problems) -> str:
+def render(rows, table, found, problems, recall_lines=()) -> str:
     counts = collections.Counter((r["source"], r["label"]) for r in rows)
     voices = collections.Counter((r["voice"], r["label"]) for r in rows)
     lines = [
@@ -174,8 +228,8 @@ def render(rows, table, found, problems) -> str:
         hits = allc[0] + allc[1]
         lines.append(f"| `{p.id}` | {p.status} | {hits} | {allc[0]} | {allc[1]} | {allc[2]} | {prec(allc)} | "
                      f"{prec(table[p.id]['curatorial'])} | {prec(tech)} |")
+    lines += [""] + list(recall_lines)
     lines += [
-        "",
         "## Thresholds",
         "",
         f"A strict rule fails CI on a changed line, and an author can keep the line only with an opt-out comment",
@@ -228,7 +282,8 @@ def main(argv: list[str]) -> int:
     adjudicated = adjudications(rows, fired)
     table, false_hits = measure(rows, fired, adjudicated)
     problems = thresholds(table, found)
-    text = render(rows, table, found, problems)
+    faults, named = named_faults(rows, found)
+    text = render(rows, table, found, problems, render_recall(faults, named, fired))
     if a.false:
         by_id = {r["id"]: r for r in rows}
         for i in false_hits.get(a.false, []):
