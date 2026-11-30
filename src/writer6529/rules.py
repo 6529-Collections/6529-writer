@@ -208,7 +208,7 @@ TITLE_VOICES = {"curatorial", "editorial"}
 HEADING_VERB = re.compile(
     # Third-person forms only: "live", "show" and "hold" are also adjectives and nouns.
     r"\b(is|are|was|were|has|have|had|does|did|cannot|will|must|requires?|outlives|keeps|makes|shows|holds|"
-    r"becomes|stays|remains|needs|means|belongs|lives|matters|displayed)\b", I)
+    r"becomes|stays|remains|needs|means|belongs|lives|matters)\b", I)
 HEADING_TASK = re.compile(r"^\W*([0-9]+\.\s*)?(what|how|why|when|where|who|which|whether)\b", I)
 HEADING_DATE = re.compile(r"\b(19|20)[0-9]{2}-[0-9]{2}-[0-9]{2}\b|\([^)]*\b[0-9]{1,2} [A-Z][a-z]{2,8} [0-9]{4}\b[^)]*\)")
 HEADING_ASIDE = re.compile(r"\((?=[^)]*([0-9]|\w+ \w+ \w+))[^)]{3,}\)")

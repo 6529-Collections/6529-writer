@@ -297,7 +297,14 @@ class HeadingShape(unittest.TestCase):
                         "## What the script does", "## *Now Is Our Time*"):
             with self.subTest(heading=heading):
                 self.assertNotIn("heading-shape", rules(heading + self.BODY, "curatorial"))
-        self.assertNotIn("heading-shape", rules("## Open Edition / No Rights Reserved" + self.BODY, "technical"))
+        for voice in ("technical", "solidity", "developer", "interface"):
+            with self.subTest(voice=voice):
+                self.assertNotIn("heading-shape", rules("## The record outlives the interface" + self.BODY, voice))
+
+    def test_an_italic_title_is_a_name(self):
+        # The curatorial and editorial voices blank italic titles before the word rules read them.
+        self.assertIn("heading-shape", rules("## The record outlives the interface" + self.BODY, "curatorial"))
+        self.assertNotIn("heading-shape", rules("## *The Record Outlives the Interface*" + self.BODY, "curatorial"))
 
 
 class NamedFaults(unittest.TestCase):
