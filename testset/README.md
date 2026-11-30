@@ -12,6 +12,7 @@ CI fails when that table is stale or a rule fails its threshold.
 | `passages.jsonl` | Passages built by `tools/build_testset.py` from the judge's reviews and from git history |
 | `cases.jsonl` | Whole-page cases added by hand, each from a public repository's history |
 | `adjudications.jsonl` | Rulings on hits on passing text that found the fault the rule names, each with who ruled, when, the line and the reason |
+| `faults.jsonl` | The faults the judge names in its reasons ("contrast formula", "noun pile"), each with the words that name it and the rules meant to catch it |
 
 ## Where the passages come from
 
@@ -54,11 +55,21 @@ ruled on them yet, and each ruling says so. `tools/measure.py` counts a ruling o
 a passing passage, a rule that hits it, the verdict "fault", who ruled, the date, the line and the
 reason.
 
+## The faults the judge named
+
+A failing review passage carries the judge's reason, which names its faults: "contrast formula;
+noun pile; defensive close". `faults.jsonl` maps the words of those reasons to the rules meant to
+catch each fault. For each fault, `tools/measure.py` reports how many failing passages name it and
+how many of those a mapped rule hits. That is recall on the faults the judge named. A fault no
+rule covers is listed as a gap. The map is a reading of the judge's words, made by 6529 Writer, and
+a person can correct it like any other file here.
+
 ## What the numbers cannot show
 
 - The count is agreement with a passage's label, not proof that a hit is right: a rule that fires
   on a failing passage for the wrong reason still counts as true.
-- Nothing counts the faults a rule misses.
+- Recall counts only the faults the judge named, and only in the curatorial voice, where its
+  reviews come from. The judge names the faults that cost the most grade, not every one.
 - Passages from one page, one pull request or one rewrite are not independent, so a rule's count
   overstates the evidence behind it.
 - The set has 417 curatorial, 127 solidity and 68 technical passages, and none in the developer,
