@@ -41,7 +41,7 @@ reviewKinds:
   followup: [followup, language]
 
 language:
-  writer: v0.4.0
+  writer: v0.5.0
   config: .6529-writer.json
   sources:
     - records/**/*.json
@@ -113,7 +113,7 @@ The comment is the judge's Markdown, with the bot's marker. It goes through `bui
 marker carries the same metadata as every other kind, and the history reader finds it. The language kind adds three fields to that metadata:
 
 ```text
-<!-- 6529-review-bot:{"version":1,"marker":"...","kind":"language","lane":"...","headSha":"<sha>",...,"writer":"v0.4.0","grade":6,"texts":["docs/a.md","pr:title"]} -->
+<!-- 6529-review-bot:{"version":1,"marker":"...","kind":"language","lane":"...","headSha":"<sha>",...,"writer":"v0.5.0","grade":6,"texts":["docs/a.md","pr:title"]} -->
 ## 6529bot Language review - <short sha>
 ...
 ```

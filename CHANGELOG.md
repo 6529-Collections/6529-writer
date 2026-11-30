@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.5.0 (2026-11-30)
+
+Test passages for the voices beyond the Museum's, from 6529's other repositories and from public
+style guides, and the rules they showed missing.
+
 ### Checker
 
 - `heading-shape`, a new flagged rule for curatorial and editorial text: a heading that states a claim,
