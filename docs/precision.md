@@ -94,6 +94,8 @@ hits; recall is caught over named. The judge names the faults that cost the most
 every fault, so a rule's other hits are not counted against it here. Page rules read whole
 pages only, and a review quotes an excerpt, so faults only page rules catch show a low recall
 on excerpts. A fault with no rule is a gap: the judge grades it, and no expression finds it yet.
+One reason often names several faults, so the Named column counts a passage once per fault it
+names and does not sum to the number of passages. The reviews so far are all curatorial.
 
 | Fault the judge named | Named | Caught | Recall | Rules | Pattern |
 | --- | --- | --- | --- | --- | --- |

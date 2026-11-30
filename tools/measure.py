@@ -122,9 +122,13 @@ def named_faults(rows: list[dict], found) -> tuple[list[dict], dict[str, list[di
     """The faults the judge named in each review's reason, from testset/faults.jsonl: which
     passages name each fault. A fault lists the rules meant to catch it, or none."""
     faults = load(FAULTS)
+    # `found` holds every pattern page, judge-only ones included, keyed by its ID; `rules` must
+    # name pages the checker runs, and `pattern` any page, since a gap links to a judge-only one.
     checked = {p.id for p in found.values() if p.checked}
     for f in faults:
-        unknown = [r for r in f["rules"] if r not in checked] + ([f["pattern"]] if f["pattern"] and f["pattern"] not in found else [])
+        unknown = [f"rule {r}" for r in f["rules"] if r not in checked]
+        if f["pattern"] and f["pattern"] not in found:
+            unknown.append(f"page {f['pattern']}")
         if unknown:
             raise SystemExit(f"testset/faults.jsonl: {f['fault']!r} names no such rule or page: {', '.join(unknown)}")
         f["re"] = re.compile(f["match"], re.I)
@@ -133,7 +137,7 @@ def named_faults(rows: list[dict], found) -> tuple[list[dict], dict[str, list[di
         if r["source"] != "review" or r["label"] != "fail":
             continue
         for f in faults:
-            if f["re"].search(r["note"]):
+            if f["re"].search(r.get("note") or ""):
                 named[f["fault"]].append(r)
     return faults, named
 
@@ -149,6 +153,8 @@ def render_recall(faults, named, fired) -> list[str]:
         "every fault, so a rule's other hits are not counted against it here. Page rules read whole",
         "pages only, and a review quotes an excerpt, so faults only page rules catch show a low recall",
         "on excerpts. A fault with no rule is a gap: the judge grades it, and no expression finds it yet.",
+        "One reason often names several faults, so the Named column counts a passage once per fault it",
+        "names and does not sum to the number of passages. The reviews so far are all curatorial.",
         "",
         "| Fault the judge named | Named | Caught | Recall | Rules | Pattern |",
         "| --- | --- | --- | --- | --- | --- |",
