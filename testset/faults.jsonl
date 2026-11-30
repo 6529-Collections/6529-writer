@@ -1,0 +1,30 @@
+{"fault": "contrast formula", "match": "contrast (formula|turn|pair)|not because .{0,3} because|less like .{0,3} more like|neither .{0,3} nor|\"while\" contrast|verdict pair", "rules": ["contrast"], "pattern": "contrast"}
+{"fault": "defensive close", "match": "defensive clos|closing triplet of \"no\"|closing sentences on what|ends on a negative", "rules": ["negative-close"], "pattern": "negative-close"}
+{"fault": "defensive sentence", "match": "\\bdefensive\\b(?! clos)|does not assert|makes no assertion|not certification|rule stated as what it does not", "rules": ["non-claim", "disclaimer-pile"], "pattern": "non-claim"}
+{"fault": "record vocabulary", "match": "record vocabulary|register vocabulary|governance vocabulary|api vocabulary|raw (status|field|timestamp)|internal status|metadata fields|record-type name|\\bids?\\b|lot number|token number|pr number|code in|in code\\b|as code\\b|transaction hash|hashes above|caip-19|contract address|backticked address|file name as link|the rubric's heading", "rules": ["record-vocabulary", "ids"], "pattern": "record-vocabulary"}
+{"fault": "list of three", "match": "triplet|list of three", "rules": ["triplet"], "pattern": "triplet"}
+{"fault": "pointer ending", "match": "pointer", "rules": ["pointer-ending"], "pattern": "pointer-ending"}
+{"fault": "the text describes itself", "match": "describes itself|self-describing|describes the essay|describes itself at the close", "rules": ["self-reference", "opening"], "pattern": "self-reference"}
+{"fault": "process on the page", "match": "process (on the page|note|in the byline|and code|in its own|in the rule)|internal (process|editing|handoff|task|audit|method)|editing (instructions|note|steps)|task list|review (status|outcomes|feedback)|maintainers|the repository|future-process|release language|contributor's session|drafting history|vote mechanics|method talk|publishing aside", "rules": ["process"], "pattern": "process"}
+{"fault": "addresses the viewer", "match": "address(es|ed)? (to )?the (viewer|reader|vi)|the reader addressed|(instruction|order) to the reader|tells the viewer", "rules": ["viewer"], "pattern": "viewer"}
+{"fault": "unearned praise", "match": "unearned|vague praise|praising its own|superlative", "rules": ["praise"], "pattern": "praise"}
+{"fault": "claim with no source", "match": "no source|without a name or date|claim with no evidence|unsupported general claim|unexplained source", "rules": ["vague-attribution"], "pattern": "vague-attribution"}
+{"fault": "placeholder shown as content", "match": "placeholder", "rules": ["residue"], "pattern": "residue"}
+{"fault": "bureaucratic or vague verb", "match": "bureaucratic|plainer verb|pile of seven verbs", "rules": ["vague-verb"], "pattern": "vague-verb"}
+{"fault": "over the length limit", "match": "runs \\d+ words|words against a ceiling", "rules": ["long"], "pattern": "long"}
+{"fault": "an opening that is not the subject", "match": "above the first (sentence|line)|at the top of the page|no subject or date|opens on the (institution|funding)|abstract opening|as the opening|as the standfirst|standfirst names|before the work", "rules": ["opening", "opening-fragment", "opening-caveat", "section-opening"], "pattern": "opening"}
+{"fault": "slogan or mission ending", "match": "slogan ending|slogan-shaped closing|slogan line|mission (line|language|ending)|and a slogan:", "rules": [], "pattern": "slogan-ending"}
+{"fault": "untrue or inexact", "match": "wrong fact|untrue|contradicts|disagrees with|misparses|states as done|claims more than the evidence|inexact|puts? in doubt", "rules": [], "pattern": "untrue"}
+{"fault": "noun pile", "match": "noun pile|noun-phrase|pile of|chain of abstract nouns|-noun pile|-item pile|noun piles", "rules": [], "pattern": null}
+{"fault": "reveal colon", "match": "reveal", "rules": [], "pattern": null}
+{"fault": "abstraction in place of looking", "match": "abstraction|abstract sentence|abstract noun|categories in place of looking|names an abstraction", "rules": [], "pattern": "looking"}
+{"fault": "a heading that is not a name", "match": "as a heading|as headings|heading written as a claim|jargon heading|file-style heading|slash in the heading|caption in the h1|subtitle repeats the title|list of three as a title", "rules": [], "pattern": null}
+{"fault": "title case", "match": "title case", "rules": [], "pattern": null}
+{"fault": "throat-clearing or filler", "match": "throat-clearing|metaphor filler|legal filler|the filler", "rules": [], "pattern": null}
+{"fault": "metaphor in place of the claim", "match": "metaphor(?! filler)", "rules": [], "pattern": null}
+{"fault": "fragments", "match": "fragments", "rules": [], "pattern": null}
+{"fault": "ellipsis", "match": "ellips", "rules": [], "pattern": null}
+{"fault": "coinage", "match": "coinage|coined", "rules": [], "pattern": null}
+{"fault": "repetition", "match": "repeats|repeated|the same rule twice|the same credits|the same funding|again, one sentence after", "rules": [], "pattern": null}
+{"fault": "passive or euphemism that hides the actor", "match": "passive|euphemism", "rules": [], "pattern": null}
+{"fault": "credit line that is not a credit line", "match": "credits paragraph|credit line|social handles", "rules": [], "pattern": "tombstone"}

@@ -209,6 +209,33 @@ class Config(unittest.TestCase):
                 Checker(config.load(root), patterns.load(ROOT))
 
 
+class NamedFaults(unittest.TestCase):
+    """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import measure
+        self.measure = measure
+        self.found = patterns.load(ROOT)
+
+    def test_a_review_without_a_reason_names_nothing(self):
+        _, named = self.measure.named_faults([{"id": "x", "source": "review", "label": "fail", "voice": "curatorial"}],
+                                             self.found)
+        self.assertEqual(sum(len(v) for v in named.values()), 0)
+
+    def test_the_map_names_only_real_rules_and_pages(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad = pathlib.Path(d) / "faults.jsonl"
+            bad.write_text(json.dumps({"fault": "x", "match": "x", "rules": ["no-such-rule"], "pattern": "untrue"}) + "\n",
+                           encoding="utf-8")
+            real, self.measure.FAULTS = self.measure.FAULTS, bad
+            try:
+                with self.assertRaises(SystemExit):
+                    self.measure.named_faults([], self.found)
+            finally:
+                self.measure.FAULTS = real
+
+
 def git(cwd: pathlib.Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=cwd, env=ENV, check=True, capture_output=True)
 
