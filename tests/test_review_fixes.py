@@ -349,6 +349,35 @@ class OtherVoices(unittest.TestCase):
         self.assertIn("process", rules("The coordinator decided to merge the branch.\n", "developer"))
 
 
+class StyleGuides(unittest.TestCase):
+    """Rules widened on the public style guides' examples, and the file those examples live in."""
+
+    def test_errors_that_name_no_value_and_no_next_step(self):
+        for text in ("This field is required", "Invalid postal code.", "Permission denied.", "error 0x0000000643",
+                     "We are experiencing technical difficulties"):
+            with self.subTest(text=text):
+                found = CK.check_string(text, "x", 1, "interface", "f")
+                self.assertIn("vague-error", {h["rule"] for h in found})
+        found = CK.check_string("Enter a postal code in the format SW1A 1AA", "x", 1, "interface", "f")
+        self.assertNotIn("vague-error", {h["rule"] for h in found})
+
+    def test_a_passive_that_hides_who_acted(self):
+        self.assertIn("passive", rules("New regulations were proposed.\n", "editorial"))
+        self.assertNotIn("passive", rules("The lake was polluted by the company.\n", "editorial"))
+        self.assertNotIn("passive", rules("New regulations were proposed.\n", "technical"))
+
+    def test_every_example_names_its_page_and_license(self):
+        rows = [json.loads(line) for line in (ROOT / "testset" / "guides.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(rows), len({r["id"] for r in rows}))
+        for r in rows:
+            with self.subTest(id=r["id"]):
+                self.assertEqual(r["source"], "guides")
+                self.assertIn(r["label"], ("fail", "pass"))
+                self.assertRegex(r["origin"], r"https://")
+                self.assertRegex(r["license"], r"(?i)Open Government Licence|Creative Commons Attribution 4\.0|"
+                                               r"Public domain|CC0|free of copyright")
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 

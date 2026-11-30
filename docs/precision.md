@@ -4,7 +4,7 @@
 rules, not this page; CI fails when it is stale. -->
 
 The test set holds 2300 passages: 612 from the strong sources the thresholds rest on, and 1688 from rewrites in other
-repositories. The measurement also reads 78 graded calibration passages. In all, 1218 fail and 1160 pass.
+repositories. The measurement also reads 78 graded calibration passages and 308 examples from public style guides. In all, 1355 fail and 1331 pass.
 [testset/README.md](../testset/README.md) says where each one comes from and how it is labelled.
 
 | Source | Fail | Pass |
@@ -13,6 +13,7 @@ repositories. The measurement also reads 78 graded calibration passages. In all,
 | case | 2 | 2 |
 | comments | 464 | 565 |
 | git | 57 | 134 |
+| guides | 137 | 171 |
 | page | 6 | 37 |
 | replacement | 0 | 150 |
 | review | 221 | 3 |
@@ -21,11 +22,11 @@ repositories. The measurement also reads 78 graded calibration passages. In all,
 
 | Voice | Fail | Pass |
 | --- | --- | --- |
-| developer | 310 | 124 |
+| developer | 324 | 143 |
 | solidity | 506 | 664 |
-| technical | 45 | 70 |
-| interface | 88 | 78 |
-| editorial | 11 | 3 |
+| technical | 94 | 118 |
+| interface | 116 | 121 |
+| editorial | 57 | 64 |
 | curatorial | 258 | 221 |
 
 ## Each rule
@@ -81,6 +82,7 @@ in [Other evidence](#other-evidence).
 | `opening-fragment` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `overclaim` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | - | 0.00 (1) |
 | `parallel` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | 0.00 (1) | - |
+| `passive` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `permanence` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `praise` | flagged | 1 | 1 | 0 | 0 | 1.00 (1) | 1.00 (1) | - |
 | `rebuttal` | flagged | 0 | 0 | 0 | 0 | - | - | - |
@@ -161,35 +163,52 @@ source in the interface voice; the `comments` source, all NatSpec, in the solidi
 `rewrites` source in the technical voice; and the `strings` under a `museum` key, the Museum
 site's own copy, in the curatorial voice.
 
-| Rule | Calibration | Developer rewrites | Interface strings | Solidity comments | Technical rewrites | Museum site strings |
-| --- | --- | --- | --- | --- | --- | --- |
-| `banned` | 1.00 (1) | - | - | - | 0.00 (1) | - |
-| `cliche` | - | - | 1.00 (1) | - | - | - |
-| `contrast` | - | 1.00 (8) | - | 0.50 (6) | - | 1.00 (3) |
-| `drafting` | - | - | - | - | - | 0.00 (1) |
-| `emdash` | - | - | 0.67 (3) | - | - | - |
-| `exclaim` | 1.00 (4) | - | - | - | - | - |
-| `filler` | - | 0.00 (8) | - | - | - | - |
-| `flagged` | 1.00 (9) | 0.93 (14) | 0.60 (5) | 0.43 (7) | - | 1.00 (2) |
-| `gas-figure` | 1.00 (1) | - | - | 0.50 (12) | - | - |
-| `heading-shape` | 1.00 (1) | - | - | - | - | - |
-| `hedge` | 0.64 (11) | 0.85 (78) | 1.00 (1) | 0.42 (93) | 0.00 (1) | - |
-| `ids` | - | 0.57 (35) | - | 0.50 (2) | - | - |
-| `long` | 1.00 (2) | 0.69 (114) | - | 0.45 (89) | 0.00 (1) | - |
-| `negative-close` | - | 1.00 (1) | - | - | - | - |
-| `nested` | 1.00 (1) | 1.00 (2) | - | - | - | - |
-| `overclaim` | 0.00 (1) | 1.00 (1) | - | 0.50 (2) | - | - |
-| `parallel` | 1.00 (1) | 0.45 (11) | - | - | - | - |
-| `permanence` | - | - | - | 0.60 (5) | - | - |
-| `process` | 1.00 (1) | 0.78 (27) | - | 1.00 (12) | - | - |
-| `refs` | - | 0.67 (3) | - | 0.50 (2) | - | - |
-| `residue` | - | 1.00 (2) | - | 1.00 (3) | - | - |
-| `self-reference` | 1.00 (1) | - | - | - | - | 1.00 (2) |
-| `semicolons` | - | 0.33 (24) | - | 0.50 (4) | - | - |
-| `signpost` | 1.00 (1) | - | - | - | - | - |
-| `triplet` | - | 0.33 (45) | - | - | 0.00 (3) | - |
-| `vague-action` | 1.00 (1) | - | 1.00 (1) | - | - | - |
-| `vague-error` | 1.00 (2) | - | - | - | - | - |
+| Rule | Calibration | Developer rewrites | Interface strings | Solidity comments | Technical rewrites | Museum site strings | Public style guides |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `banned` | 1.00 (1) | - | - | - | 0.00 (1) | - | 1.00 (2) |
+| `cliche` | - | - | 1.00 (1) | - | - | - | - |
+| `contrast` | - | 1.00 (8) | - | 0.50 (6) | - | 1.00 (3) | 0.00 (1) |
+| `drafting` | - | - | - | - | - | 0.00 (1) | - |
+| `emdash` | - | - | 0.67 (3) | - | - | - | 1.00 (1) |
+| `exclaim` | 1.00 (4) | - | - | - | - | - | 1.00 (2) |
+| `filler` | - | 0.00 (8) | - | - | - | - | - |
+| `flagged` | 1.00 (9) | 0.93 (14) | 0.60 (5) | 0.43 (7) | - | 1.00 (2) | 0.55 (11) |
+| `gas-figure` | 1.00 (1) | - | - | 0.50 (12) | - | - | - |
+| `heading-shape` | 1.00 (1) | - | - | - | - | - | - |
+| `hedge` | 0.64 (11) | 0.85 (78) | 1.00 (1) | 0.42 (93) | 0.00 (1) | - | 0.58 (24) |
+| `ids` | - | 0.57 (35) | - | 0.50 (2) | - | - | - |
+| `long` | 1.00 (2) | 0.69 (114) | - | 0.45 (89) | 0.00 (1) | - | 1.00 (1) |
+| `negative-close` | - | 1.00 (1) | - | - | - | - | - |
+| `nested` | 1.00 (1) | 1.00 (2) | - | - | - | - | - |
+| `overclaim` | 0.00 (1) | 1.00 (1) | - | 0.50 (2) | - | - | - |
+| `parallel` | 1.00 (1) | 0.45 (11) | - | - | - | - | - |
+| `passive` | 0.75 (8) | - | - | - | - | - | 0.75 (20) |
+| `permanence` | - | - | - | 0.60 (5) | - | - | - |
+| `process` | 1.00 (1) | 0.78 (27) | - | 1.00 (12) | - | - | - |
+| `refs` | - | 0.67 (3) | - | 0.50 (2) | - | - | - |
+| `residue` | - | 1.00 (2) | - | 1.00 (3) | - | - | - |
+| `self-reference` | 1.00 (1) | - | - | - | - | 1.00 (2) | 1.00 (2) |
+| `semicolons` | - | 0.33 (24) | - | 0.50 (4) | - | - | - |
+| `signpost` | 1.00 (1) | - | - | - | - | - | - |
+| `triplet` | - | 0.33 (45) | - | - | 0.00 (3) | - | - |
+| `vague-action` | 1.00 (1) | - | 1.00 (1) | - | - | - | 0.00 (1) |
+| `vague-error` | 1.00 (2) | - | - | - | - | - | 0.95 (19) |
+
+### Public style guides
+
+[testset/guides.jsonl](../testset/guides.jsonl) holds examples that GOV.UK, Google, 18F and
+Digital.gov publish as writing to avoid and writing to use, under open licenses. Their labels are
+independent of 6529, but they follow those organisations' house styles, which differ from this
+guide in places (GOV.UK avoids "can't"; Google recommends it). For each voice: how many examples
+the guides call wrong, how many of those any rule hits, and how many examples they call right
+that a rule hits anyway.
+
+| Voice | Wrong | Hit by a rule | Right | Hit by a rule |
+| --- | --- | --- | --- | --- |
+| developer | 14 | 4 | 19 | 2 |
+| technical | 49 | 15 | 48 | 5 |
+| interface | 28 | 14 | 43 | 4 |
+| editorial | 46 | 18 | 61 | 10 |
 
 ## Thresholds
 

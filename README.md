@@ -141,7 +141,9 @@ from strong sources: passages the language judge failed on Museum pull requests,
 it wrote for them, whole pages it graded, and paragraphs the 6529 Provenance repositories rewrote
 for these rules. The other 1,688 are paragraphs, interface strings and NatSpec that the frontend,
 the backend and 6529 Stream rewrote for their own reasons. They reach the developer, interface and
-solidity voices, but count apart and never toward a threshold.
+solidity voices, but count apart and never toward a threshold. 308 examples from public style
+guides (GOV.UK, Google, 18F, Digital.gov) measure, on labels independent of 6529, how much the
+rules catch in the technical, interface, editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many landed on text labelled
 as passing, and how many of the faults the judge named it catches. Five rules need a repository's

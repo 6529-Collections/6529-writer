@@ -119,6 +119,12 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"lesson|differences?|distinctions?|question|reason|truth|key|catch|twist|irony|paradox|upshot|effect|"
         r"contribution|responsibility|development|implication|consequence|matters|takeaway|verdict)\b"
         r"[^.:;!?\n]{0,40}:(?= +\S)")),
+    ("passive", re.compile(
+        # A form of "be" and a participle with no "by" after it in the clause: the sentence does
+        # not say who acted. "The request form must be submitted", "New regulations were proposed".
+        r"\b(is|are|was|were|been|being|be)\s+(\w+ly\s+)?(\w+ed|given|taken|made|done|seen|known|shown|sent|built|"
+        r"held|kept|paid|sold|told|written|chosen|found|left|lost|meant|put|read|run|set|spent|won|brought|bought|"
+        r"caught|taught|thought)\b(?![^.;]*\bby\b)", I)),
     ("praise", re.compile(
         r"\b(important|seminal|iconic|pioneering|striking|compelling|remarkable|masterful|stunning|profound|"
         r"influential|celebrated|acclaimed|renowned|visionary|innovative|landmark|breathtaking|"
@@ -169,7 +175,13 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"at the moment|as of now|at present|in recent (weeks|months|years))\b", I)),
     ("vague-error", re.compile(
         r"\b(oops|whoops|something went wrong|an (unknown |unexpected )?error (has )?occurred|unknown error|"
-        r"unexpected error|please try again later|invalid input|an error happened)\b", I)),
+        r"unexpected error|please try again later|invalid input|an error happened)\b|"
+        # Messages that name no value and no next step: the GOV.UK Design System and Google's
+        # error-message guidance give each of these as one to replace.
+        r"\b(this|the) field is required\b|\bfill in the field\b|\banswer the question\b|\bselect an option\b|"
+        r"\bmust have an entry\b|\binvalid [a-z][\w' -]{0,30}\.?\s*$|\bpermission denied\b|\bunspecified error\b|"
+        r"\berror (code )?0x[0-9a-f]+\b|\btechnical difficulties\b|\bbad (directory|request|input|value)\b|"
+        r"\btime-?out period exceeded\b|\bform post error\b", I)),
     ("non-claim", re.compile(
         r"\b(does not|do not|doesn.t|don.t|did not|makes? no|without) (claim(ing)?|infer(ring)?|assert(ing)?|"
         r"impl(y|ying)|suggest(ing)?|treat(ing)?) (that |an? |the |any |it |them |this )?|"
