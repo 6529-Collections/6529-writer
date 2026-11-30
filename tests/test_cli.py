@@ -202,6 +202,10 @@ class Repository(unittest.TestCase):
         self.assertEqual(set(definitions["voice"]["enum"]), set(patterns.VOICES))
         self.assertEqual(set(definitions["rule"]["enum"]), rules.ALL_RULE_IDS)
         self.assertEqual(set(definitions["wordRule"]["enum"]), rules.WORD_RULE_IDS)
+        # The config check accepts exactly these IDs in strict, raise and relax, so the schema
+        # rejects nothing the checker accepts.
+        from writer6529.check import Checker
+        self.assertEqual(Checker(config.Config(root=ROOT), patterns.load(ROOT)).checked, rules.ALL_RULE_IDS)
 
     def test_precision_table_is_current_and_thresholds_hold(self):
         out = subprocess.run([sys.executable, str(ROOT / "tools" / "measure.py"), "--check"], cwd=ROOT, env=ENV,
