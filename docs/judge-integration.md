@@ -87,9 +87,13 @@ The pass reads the pull request's diff and keeps:
 - the pull request's title and description, each as one text with the ID `pr:title` or
   `pr:body`.
 
+When the pull request changes a file under `sources` or `media`, the pass also keeps each text it
+would send that file with: a text that names the file or sits beside it. It keeps the text even
+when the text itself is unchanged, because a changed record can make an unchanged label untrue.
+
 Each text has a stable ID: its path, or its path and JSON pointer, or one of the two IDs above. It
 grades whole texts, not changed lines: a label is read as a label. The review lists only the texts
-the pull request changed.
+the pull request changed, and the texts whose sources or media it changed.
 
 ## Grading
 
@@ -147,15 +151,20 @@ the status back to `pending` until the new grades are in. So does an edit of the
 description, which keeps the same head commit; the webhook must start handling the `edited`
 action for it.
 
+Two passes can run on the same head commit when the title or description changes during a pass.
+Before it posts the comment or sets the status, a pass reads the head commit, title and
+description again. When any of them differs from its snapshot, it discards its answers and posts
+nothing: the pass that started for the newer snapshot sets the status.
+
 A repository makes the status required in its ruleset. A status of `error` blocks the merge like a
 failure, so an outage of the model cannot let text through ungraded.
 
 ## Cost and admission
 
-The pass uses the bot's existing budget caps and admission policy. A pull request that changes no
-text the config includes, and whose title and description are graded already, posts nothing and
-sets the status to success with the description "no text to grade". A draft pull request is
-graded only on a comment command, `/6529bot language`.
+The pass uses the bot's existing budget caps and admission policy. When a pull request changes no
+text the config includes and no file under `sources` or `media`, and its title and description
+are graded already, the pass posts nothing. It sets the status to success with the description
+"no text to grade". A draft pull request is graded only on a comment command, `/6529bot language`.
 
 ## What the bot does not do
 

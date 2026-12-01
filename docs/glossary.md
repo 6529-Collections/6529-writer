@@ -9,19 +9,19 @@ table.
 | Core guide | The rules every voice follows, in `guide/core.md`. |
 | Pattern | One fault a reader can see, with its page in `guide/patterns/`, an ID, a status, the voices it runs in and a question for the writer. |
 | Rule | The checker's test for a pattern. A rule's ID is its pattern's ID. |
-| Strict | A rule that fails CI when it hits a changed line. |
-| Flagged | A rule that prints a hit for a person to read and fails nothing. |
+| Strict | A rule that fails CI when it hits a changed line. A pattern page gives each rule's default status; a repository's `strict`, `raise` and `relax` keys change it there. |
+| Flagged | A rule that prints a hit for a person to read and fails nothing, unless a repository raises it to strict. |
 | Judge only | A pattern no rule can find; the language judge grades it. |
 | Hit | One place a rule matched, with its file, line and rule. |
-| Opt-out | An HTML comment that keeps a line a rule hits, naming the rule and the reason. |
+| Opt-out | An HTML comment that keeps text a rule hits, naming the rule and the reason. Inside a paragraph, list item or table it covers that block; on lines of its own it covers the next block. |
 | Language judge | A language model that grades text on the rubric, with the grading prompt and the calibration set. |
 | Grade | The judge's score for a text, from 1 to 10. A text passes at 8. |
 | Cap | The highest grade a text can get with a given fault: 1 for an untrue statement. |
 | Untrue statement | A claim the record contradicts, or that its cited source shows false. |
-| Test set | The labelled passages in `testset/` that each rule is measured against. |
+| Test set | The labelled passages in `testset/` that the rules are measured against. Five rules need input the set does not hold. |
 | Calibration set | The graded texts in `judge/calibration/` that a model must grade like the judge before it is used as the judge. |
-| Precision | The share of a rule's hits that land on text that fails. |
-| Adjudication | A person's ruling that a hit on a passing passage found the fault the rule names. |
+| Precision | The share of a rule's hits that land on text labelled fail, or on passing text where an adjudication found the fault the rule names. [precision.md](precision.md#each-rule) gives the counting. |
+| Adjudication | A recorded ruling, with who ruled and why, that a hit on a passing passage found the fault the rule names. |
 
 ## Words we do not use
 

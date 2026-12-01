@@ -17,7 +17,10 @@ decides 6529 Writer is ready.
 - Each targeted repository has a `.6529-writer.json`. Without one, the check reads every page in
   the technical voice, which is wrong for Museum and interface text.
 - The release you pin exists: the tag, and the commit it points to.
-- Only an organization owner can create an organization ruleset.
+- The organization is on a GitHub Team or GitHub Enterprise plan, which organization rulesets
+  need.
+- You are an organization owner, or hold a custom organization role with the permission "Manage
+  organization ref update rules and rulesets".
 
 ## Steps
 

@@ -35,9 +35,9 @@ A rule counts once per passage. A hit on a passage labelled fail counts as true,
 rule found the fault the passage was failed for. A hit on a passage labelled pass counts as false,
 unless a recorded ruling found the fault the rule names there (listed as adjudicated). Label
 precision is true hits over all hits: agreement with the passages' labels, not proof that each hit
-is right, and it says nothing of the faults a rule misses. A dash means the set has no hit for the
-rule: nothing in our history tested it. Passages from one page or pull request are not
-independent, so a small count is weak evidence either way.
+is right, and it says nothing of the faults a rule misses. A dash means the rule has zero hits in
+this evidence pool, so the pool gives no precision for it. Passages from one page or pull request
+are not independent, so a small count is weak evidence either way.
 
 This table and the thresholds read the strong sources only: the judge's reviews, replacements and
 graded pages, the rewrites made for these rules, and the hand-made cases. The other sources are
@@ -154,10 +154,11 @@ in the map matches, so they count in no row.
 ## Other evidence
 
 Three sources reach the voices the strong set barely covers, and none counts toward a threshold.
-The calibration passages were graded by 6529 Writer for the owner, on rubric 1.0, and no person has
-reviewed those grades yet. The rewrites come from commits in other public 6529 repositories whose
-subject says they improved the writing: README and docs paragraphs, interface strings in the
-frontend's message files, and NatSpec. A removed paragraph counts as failing and an added one as
+The calibration passages were graded by 6529 Writer for the owner, on rubric 1.0. The owner ruled on
+those a second opinion disputed, and no person has reviewed the others yet. The rewrites come from
+commits in other public 6529 repositories whose subject says they improved the writing: README and
+docs paragraphs, interface strings in the frontend's message files, and NatSpec. A removed
+paragraph counts as failing and an added one as
 passing. Those commits followed each repository's own conventions, so the new text can keep a
 fault the 6529 Writer guide names. Read a low number here as a question for a person, not as a
 verdict on the rule. The public style guides' examples are the third source, described below.
@@ -225,16 +226,20 @@ call right that a rule hits anyway.
 
 ## Thresholds
 
-A strict rule fails CI on a changed line, and an author can keep the line only with an opt-out comment
-that gives a reason. A false hit therefore costs the author a comment, and a rule that is wrong often
-teaches people to opt out without reading. A strict rule is allowed at most 10% of its
-hits on passing text, rounded down, so a rule with fewer than 10 hits in the set is allowed none. At that
-rate an author obeys the rule nine times for each opt-out, and the opt-out stays an exception.
+A strict rule fails CI on a changed line. On a Markdown page an author can keep the text only with an
+opt-out comment that gives a reason. A JSON string takes no comment, so keeping it means another voice
+for its field or relaxing the rule ([configuration](configuration.md#json-string-fields)). The
+`opt-out` and `unreadable` hits cannot be kept at all. A false hit therefore costs the author work, and
+a rule that is wrong often teaches people to opt out without reading. A strict rule is allowed at most
+10% of its hits on passing text, rounded down, so a rule with fewer than 10 hits in the
+set is allowed none. The bound is on hits the set's labels count as false; the set does not record what
+authors do with a hit.
 
 A flagged rule fails nothing; it prints a hit for a person to read. It still costs that person's
 attention, so a flagged rule runs in a voice only while at least 50% of its hits
 there land on failing text, once it has 5 hits in that voice. Below that, more of its
 hits are wrong than right, and the voice's pattern page says the judge grades the pattern instead.
 
-A new rule ships flagged. It becomes strict when it clears the strict threshold on this set, in a
-release whose changelog names the promotion.
+A new rule ships flagged. It becomes strict when it clears the strict threshold on this set and has
+run on real pull requests for at least one release, in a release whose changelog names the promotion
+([releasing.md](releasing.md#promoting-a-rule)).

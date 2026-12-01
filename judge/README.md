@@ -25,6 +25,9 @@ The command prints one Markdown prompt. It holds:
 - up to six graded examples from the calibration set;
 - each source given with `--source`, and each text with line numbers.
 
+It holds no pattern page: the model reads the patterns only as the core guide and the voice pages
+describe them.
+
 Send it to any capable model. The prompt carries text only: for a text that describes artwork, give the model the image
 or frames as well, or check those lines against the media yourself.
 
@@ -46,11 +49,17 @@ that matter:
 The calibration prompt shows each passage under an ID that says nothing of its grade, in an order
 shuffled with a recorded seed, and asks for one line per passage: `{"id": "c0123456789", "grade": 6}`.
 
-For the whole set and for each voice, `judge score` prints:
+`judge score` prints how many of the scored passages the file grades, then a line for each voice
+with:
 
 - the mean distance from the reference grades;
 - the share of passages on the same side of the pass mark;
-- the passages the model passed or failed against the reference.
+- how many passages the model passed that the reference fails, and how many it failed that the
+  reference passes.
+
+Below those lines it names each truth control the model did not grade 1, and up to ten of the
+passages furthest from their reference grade. A passage on the other side of the pass mark can be
+left out of those ten. It prints no total over all voices.
 
 A model is calibrated when, in every voice scored, the mean distance is at most 1.0 and at least
 90% of passages fall on the same side of 8, and every truth control gets 1.
@@ -67,26 +76,26 @@ Run it again when you change the model or the 6529 Writer release.
 
 ## What the calibration set holds, and who graded it
 
-| Voice | Passages | Grades | Disputed | Prompt examples | Graded by |
+| Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
-| curatorial | 38 | 1 to 9 | 12 | 4 | The language judge, in its reviews of Museum pull requests on 29 November 2026; one grade by 6529 Writer |
-| developer | 19 | 2 to 10 | 3 | 3 | 6529 Writer, on rubric 1.0 |
-| solidity | 19 | 1 to 9 | 0 | 4 | 6529 Writer, on rubric 1.0 |
-| technical | 17 | 4 to 9 | 2 | 3 | 6529 Writer, on rubric 1.0 |
-| interface | 19 | 2 to 9 | 2 | 4 | 6529 Writer, on rubric 1.0 |
-| editorial | 17 | 3 to 9 | 3 | 3 | 6529 Writer, on rubric 1.0 |
+| curatorial | 38 | 1 to 9 | 32 | 6 | The language judge, in its reviews of Museum pull requests on 29 November 2026; 12 by the owner's ruling, one by 6529 Writer |
+| developer | 19 | 3 to 10 | 14 | 5 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling |
+| solidity | 19 | 1 to 9 | 15 | 4 | 6529 Writer, on rubric 1.0 |
+| technical | 17 | 1 to 9 | 14 | 3 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling |
+| interface | 19 | 2 to 9 | 15 | 4 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling |
+| editorial | 17 | 3 to 9 | 14 | 3 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling |
 
 The curatorial passages are texts the judge graded on Museum pull requests, with its reasons and
 replacements. The 91 passages of the other voices are real texts from public 6529 repositories:
 commit messages, comments, errors, NatSpec, documentation, site strings, release notes and
 governance records. 6529 Writer graded them on 29 November 2026, on rubric 1.0, because the owner
-delegated the grading. No person has reviewed those grades yet; each passage says who graded it in
-its `graded_by` field.
+delegated the grading. The owner ruled on the 10 of them that a second opinion disputed; no person
+has reviewed the other grades yet. Each passage says who graded it in its `graded_by` field.
 
 Each passage has a status:
 
-- **agreed**: scored. Either no second opinion exists, or each one is within one point and on the
-  same side of 8.
+- **agreed**: scored, unless it is a prompt example. Either no second opinion exists, or each one
+  is within one point and on the same side of 8, or a ruling settled the passage.
 - **disputed**: a second opinion, in `opinions`, differs by two or more or falls on the other side
   of 8. A disputed passage stays in the file for a person to rule on, and stays out of the score
   and out of the examples. The 37 second opinions come from Codex's review of release 0.2.0.
@@ -95,9 +104,11 @@ On 1 December 2026 the owner ruled on the 22 passages those opinions had left di
 passage in release 0.7.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the grade and
 the evidence. Codex's grade won 18 of them, and 6529 Writer's first grade won 4.
 
-A passage whose grade rests on a fact outside the text carries that fact as `context`, and the
-calibration prompt shows it to the model. A passage graded 1 with its context is a truth control,
-and a calibrated model must give it 1. There are four:
+A passage's `context` says where the text sits, and for some passages it also gives the fact from
+the record that the grade rests on. The calibration prompt shows it to the model, and tells the
+model not to guess at facts the context does not give. Some grades rest on a record the context
+only names. An agreed passage graded 1 with a context is a truth control, and a calibrated model
+must give it 1. There are four:
 
 - a solidity passage whose NatSpec names two mappings the contract does not have;
 - a curatorial heading that dates *Chromie Squiggle #6529* 2020, where the Museum's accession
@@ -107,8 +118,10 @@ and a calibrated model must give it 1. There are four:
 - a technical README that says a deploy helper runs from anywhere in the repository, where the
   helper stops outside three named folders.
 
-The curatorial set leaves out the judge's other grade-1 passages: each grade of 1 rests on a
-record, a page or a template the set does not hold.
+The builder takes the judge's curatorial review passages graded 2 to 7, so it leaves out the ones
+the judge graded 1. Most of those grades rest on a record, a page or a template the set does not
+hold. A few rest on what the text itself shows, such as a placeholder left in it. The three
+curatorial passages graded 1 reached that grade through a ruling.
 
 Prompt examples are passages marked `example`. They are never scored, so a model is not graded on
 a passage its prompt already showed it.
@@ -119,7 +132,8 @@ A grade in the set is never edited in place. A person who disagrees with one add
 `calibration/rulings.jsonl`, with the new grade, who ruled and the evidence, in a pull request.
 `tools/build_calibration.py` applies it in the next release, and the passage keeps the earlier
 grade, grader and reason in its `history`. A second opinion goes to `calibration/opinions.jsonl`
-the same way, and turns the passage disputed until a ruling settles it.
+the same way. When it differs by two or more, or falls on the other side of 8, it turns the passage
+disputed until a ruling settles it.
 
 ## In CI
 
