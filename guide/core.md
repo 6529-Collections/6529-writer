@@ -250,34 +250,52 @@ pattern pages say when a sentence that matches is right.
 
 ## Banned and flagged words
 
-Banned: delve, leverage, seamless, robust, cutting-edge, state-of-the-art, game-changer,
-effortless, supercharge, empower, streamline, revolutionize, tapestry, testament to, boasts,
-vibrant, groundbreaking, world-class, best-in-class, next-generation, blazing fast, unparalleled,
-utilize, journey, production-ready, battle-tested, enterprise-grade, military-grade, bulletproof,
-unhackable, trustless; "unlock the", "elevate your", "it's important to note", "it's worth
-noting", "please note", "in today's", "whether you're", "navigate the", "let's dive", "deep dive",
-"in summary", "in conclusion", "key takeaways", "plays a crucial role", "a wide range of",
-"ever-evolving", "under the hood", "out of the box", "I hope this helps", "happy coding".
+These words and phrases are banned in every voice:
 
-Flagged, each needs a reason: comprehensive, crucial, pivotal, essential, vital, ensure,
-facilitate, enhance, foster, showcase, underscore, highlight, additionally, furthermore, moreover,
-notably, significant, various, numerous, simply, just, easy, easily, quick, obviously, of course,
-very, really, truly, highly, extremely, basically, actually, powerful, flexible, intuitive,
-lightweight, scalable, secure, safe, private, isolated, in order to, via, e.g., i.e., etc., serves
-as, acts as, allows you to, rather than; may, might, could, should, generally, typically; will,
-aims to, is designed to.
+- hype: seamless, robust, cutting-edge, state-of-the-art, game-changer, effortless,
+  groundbreaking, world-class, best-in-class, next-generation, blazing fast, unparalleled,
+  vibrant, boasts;
+- inflated verbs: delve, leverage, supercharge, empower, streamline, revolutionize, utilize;
+- claims of safety or readiness: production-ready, battle-tested, enterprise-grade,
+  military-grade, bulletproof, unhackable, trustless;
+- figures of speech: tapestry, testament to, journey;
+- throat-clearing: "it's important to note", "it's worth noting", "please note", "in today's",
+  "whether you're", "let's dive", "deep dive";
+- stock phrases: "unlock the", "elevate your", "navigate the", "plays a crucial role", "a wide
+  range of", "ever-evolving", "under the hood", "out of the box";
+- sign-offs: "in summary", "in conclusion", "key takeaways", "I hope this helps", "happy coding".
 
-A word inside a name, a code name, a quoted label, a cited title or a technical term is fine:
-"Safe" for the multisig wallet, "private" in "private key" or "private vulnerability reporting",
-"may" that means "is allowed to", a work titled *Journey*.
+These words are flagged, and each one needs a reason:
+
+- inflation: comprehensive, crucial, pivotal, essential, vital, significant, powerful, numerous,
+  various;
+- formal verbs: ensure, facilitate, enhance, foster, showcase, underscore, highlight, serves as,
+  acts as, allows you to, aims to, is designed to;
+- connectives: additionally, furthermore, moreover, notably, in order to, via, rather than, e.g.,
+  i.e., etc.;
+- intensifiers and ease: simply, just, easy, easily, quick, obviously, of course, very, really,
+  truly, highly, extremely, basically, actually;
+- qualities nobody measured: flexible, intuitive, lightweight, scalable, secure, safe, private,
+  isolated;
+- hedges and promises: may, might, could, should, generally, typically, will.
+
+A word inside a name, a code name, a quoted label, a cited title or a technical term is fine. That
+covers "Safe" for the multisig wallet, "private" in "private key" or "private vulnerability
+reporting", "may" that means "is allowed to", and a work titled *Journey*.
 
 ## What to keep
 
-The rules target what a reader loses, so each pattern page names a case to keep. The common ones:
-a quotation keeps its own words and punctuation; a title keeps its own spelling; code and commands
-stay literal; a passive stays when the actor is unknown; a hedge stays when the uncertainty is real
-and stated once; three items stay when there are three; a repeated term stays when it names the
-same thing, because a synonym would suggest a second thing.
+The rules target what a reader loses, so each pattern page names a case to keep. These cases come
+up most often:
+
+- A quotation keeps its own words and punctuation.
+- A title keeps its own spelling.
+- Code and commands stay literal.
+- A passive stays when the actor is unknown.
+- A hedge stays when the uncertainty is real and stated once.
+- Three items stay when there are three.
+- A repeated term stays when it names the same thing, because a synonym would suggest a second
+  thing.
 
 ## Where the rules are enforced
 

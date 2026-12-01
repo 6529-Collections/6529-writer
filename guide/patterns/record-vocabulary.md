@@ -14,4 +14,12 @@ Ask: What would a visitor call this, and does the text need it at all?
 
 The Flag and Better rows are from the Museum's language rubric.
 
-The checker matches: A code span, a snake_case word, a file name ending `.json`, `.md`, `.yml` or `.py`, IDs such as `OUT-` and `OBJ-`, `6529NM-` record IDs, CAIP numbers, and the words "projection", "evidence class", "source class", "record type", "entity", "data model", "schema", "payload", "manifest" and "commit hash". It also matches chain data written out in prose: a hash or address from `0x` and eight hex digits on, an `eip155:` chain ID, a block number, and a field path such as `parts[1].content`; and the record's names for its own layers: "chain identity", "evidence register", "verification boundary" and "manifestation". It leaves "API" alone, which the Museum's sources pages name when they say how a fact was read.
+The checker matches:
+
+- a code span, a snake_case word, and a file name ending `.json`, `.md`, `.yml` or `.py`;
+- IDs such as `OUT-` and `OBJ-`, `6529NM-` record IDs and CAIP numbers;
+- the words "projection", "evidence class", "source class", "record type", "entity", "data model", "schema", "payload", "manifest" and "commit hash";
+- chain data written out in prose: a hash or address from `0x` and eight hex digits on, an `eip155:` chain ID, a block number, and a field path such as `parts[1].content`;
+- the record's names for its own layers: "chain identity", "evidence register", "verification boundary" and "manifestation".
+
+It leaves "API" alone, which the Museum's sources pages name when they say how a fact was read.

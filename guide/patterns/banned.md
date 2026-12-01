@@ -2,7 +2,7 @@
 
 > Rule `banned` · strict · all voices
 
-Some words carry no information in any 6529 text and mark a draft that nobody edited: "delve", "leverage", "seamless", "robust", "tapestry", "testament to", "journey", "production-ready", "trustless", and phrases such as "it's worth noting" and "in today's". A reader who meets one stops trusting the facts around it. The full list is in [the core guide](../core.md#banned-and-flagged-words).
+Some words carry no information in any 6529 text and mark a draft that nobody edited. Among them are "delve", "leverage", "seamless", "robust", "tapestry", "testament to", "journey", "production-ready" and "trustless", and phrases such as "it's worth noting" and "in today's". A reader who meets one stops trusting the facts around it. The full list is in [the core guide](../core.md#banned-and-flagged-words).
 
 Ask: What is the plain word, or the number, that this word stands in for?
 

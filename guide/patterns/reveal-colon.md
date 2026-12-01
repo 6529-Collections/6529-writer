@@ -12,4 +12,10 @@ Ask: What does the reader learn before the colon that the sentence after it does
 | Better | "The network voted to buy this work and paid for it with the proceeds of a card it minted." |
 | Keep | "The token has had two owners: the collector who minted it in 2021, and the Museum." |
 
-The checker matches: a sentence that opens with "The", "These", "This", "Its", "Their", "One" or "What", names its own point ("result", "answer", "point", "difference", "distinction", "reason", "lesson", "implication", "consequence", "contribution", "responsibility", "development", "matters" and the like) and then turns on a colon. A colon after a plain clause that introduces a list, like the Keep row, passes. The [core guide](../core.md) bans colon fragments such as "The result:" in every voice.
+The checker matches a sentence that:
+
+- opens with "The", "These", "This", "Its", "Their", "One" or "What";
+- names its own point: "result", "answer", "point", "difference", "distinction", "reason", "lesson", "implication", "consequence", "contribution", "responsibility", "development", "matters" and the like;
+- then turns on a colon.
+
+A colon after a plain clause that introduces a list, like the Keep row, passes. The [core guide](../core.md) bans colon fragments such as "The result:" in every voice.

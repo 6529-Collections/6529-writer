@@ -268,6 +268,18 @@ class Repository(unittest.TestCase):
         out = run(ROOT, "check")
         self.assertEqual(out.returncode, 0, out.stdout[-3000:])
 
+    def test_the_guide_keeps_its_own_sentence_rules(self):
+        # The guide quotes the words it retires, so it skips the word rules; its own sentences
+        # still answer to the length and semicolon rules, and the precision page is checked whole.
+        # A new word rule fails here until these lists name it, so the three cannot drift apart.
+        from writer6529 import config, rules
+        cfg = config.load(ROOT)
+        expected = sorted(rules.WORD_RULE_IDS - {"long", "semicolons"})
+        for pattern in ("guide/**", "judge/prompt.md", "skills/**"):
+            with self.subTest(pattern=pattern):
+                self.assertEqual(sorted(cfg.word_lists[pattern]), expected)
+        self.assertNotIn("docs/precision.md", cfg.frozen)
+
 
 if __name__ == "__main__":
     unittest.main()

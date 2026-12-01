@@ -14,4 +14,10 @@ Ask: Which area changed, and what does it do now that it did not before?
 
 The Better row follows the commit style of 6529 Provenance.
 
-The checker matches: Run by `6529-writer commit-msg`: a first line over 72 characters, without "area: ", that says only "update", "fix", "refactor" or the like, that holds an emoji or emoji code, or that ends with a period.
+The checker matches, run by `6529-writer commit-msg`, a first line that:
+
+- is over 72 characters;
+- has no "area: " at its start;
+- says only "update", "fix", "refactor" or the like;
+- holds an emoji or an emoji code;
+- ends with a period.

@@ -2,9 +2,10 @@
 
 > Rule `opt-out` · strict · all voices
 
-An opt-out comment keeps a line a rule hits, and its reason is the record of why. A comment with no
-reason, with a rule name the checker does not know, or without its closing `-->` keeps nothing and
-records nothing, so it fails every strict run: a typo must not switch a rule off unnoticed.
+An opt-out comment keeps a line a rule hits, and its reason is the record of why. A malformed
+comment keeps nothing and records nothing: one with no reason, one with a rule name the checker
+fails to recognize, and one that lacks its closing `-->`. Each fails every strict run, so a typo
+never switches a rule off unnoticed.
 
 Ask: Which rule does the line break on purpose, and what is the reason?
 

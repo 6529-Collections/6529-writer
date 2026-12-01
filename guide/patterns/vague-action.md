@@ -14,4 +14,4 @@ Ask: Where does the link go, or what does the button do?
 
 The Flag and Better rows are from the Museum's language rubric.
 
-The checker matches: A string that starts with "Learn more", "Explore", "Discover", "Dive in", "Read more", "See more", "Find out more", "Get started", "Click here" or "Check it out", and "click here", "learn more" or "dive in" anywhere.
+The checker matches a string that starts with "Learn more", "Explore", "Discover", "Dive in", "Read more", "See more", "Find out more", "Get started", "Click here" or "Check it out". It also matches "click here", "learn more" or "dive in" anywhere in a string.

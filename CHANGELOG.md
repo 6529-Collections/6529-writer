@@ -9,6 +9,16 @@
   `tools/build_testset.py` can build such a file without the judge's reviews, but only to a path
   outside the repository.
 
+### Guide
+
+- The guide's pages, the judge's prompt and the skills answer to the `long` and `semicolons` rules.
+  They still skip the other word rules, because they quote the faults they describe. 39 long
+  sentences and 7 semicolon lists in them became lists or shorter sentences. The core guide's
+  banned and flagged words are grouped by kind.
+- The precision page is checked like any other page, so the text `tools/measure.py` writes there
+  follows the guide. Two hedges in the README and the judge integration page are gone.
+- The judge's rubric keeps one 60-word sentence until a release can change its wording.
+
 ## 0.5.0 (2026-11-30)
 
 Test passages for the voices beyond the Museum's, from 6529's other repositories and from public
