@@ -23,7 +23,8 @@ contributor, and the rules below as well.
 - A new rule ships flagged. Never make a rule strict in the same change that adds it.
 - `testset/passages.jsonl` is built by `tools/build_testset.py` from the judge's reviews and git
   history; never edit it by hand. Add a hand-made case to `testset/cases.jsonl`, and an adjudication
-  to `testset/adjudications.jsonl` only after a person has ruled on it.
+  to `testset/adjudications.jsonl` only after a person has ruled on it, or the owner has delegated
+  the ruling and the row says so.
 
 ## Rules for text
 

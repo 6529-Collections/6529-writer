@@ -124,8 +124,8 @@ class Rulings(unittest.TestCase):
     def test_each_ruling_applies_in_order_and_stays_in_history(self):
         # T12: two rulings on one passage keep both earlier grades.
         target = next(r for r in self.build_with([]) if not r["opinions"])
-        first = {"id": target["id"], "grade": 1, "graded_by": "a person", "why": "first"}
-        second = {"id": target["id"], "grade": 4, "graded_by": "a person", "why": "second", "prior": 1}
+        first = {"id": target["id"], "grade": 1, "graded_by": "a person", "why": "first", "opinions": 0}
+        second = {"id": target["id"], "grade": 4, "graded_by": "a person", "why": "second", "prior": 1, "opinions": 0}
         built = next(r for r in self.build_with([first, second]) if r["id"] == target["id"])
         self.assertEqual(built["grade"], 4)
         self.assertEqual([h["grade"] for h in built["history"]], [target["grade"], 1])
@@ -133,10 +133,13 @@ class Rulings(unittest.TestCase):
     def test_a_ruling_on_an_unknown_passage_or_a_wrong_prior_grade_stops_the_build(self):
         target = self.build_with([])[0]
         with self.assertRaises(SystemExit):
-            self.build_with([{"id": "c0000000000", "grade": 5, "graded_by": "a person", "why": "x"}])
+            self.build_with([{"id": "c0000000000", "grade": 5, "graded_by": "a person", "why": "x", "opinions": 0}])
         with self.assertRaises(SystemExit):
             self.build_with([{"id": target["id"], "grade": 5, "graded_by": "a person", "why": "x",
-                              "prior": (target["grade"] % 10) + 1}])
+                              "prior": (target["grade"] % 10) + 1, "opinions": 0}])
+        with self.assertRaises(SystemExit):
+            # A ruling must say how many opinions it settles.
+            self.build_with([{"id": target["id"], "grade": 5, "graded_by": "a person", "why": "x"}])
 
     def test_a_ruling_cannot_settle_more_opinions_than_there_are(self):
         target = next(r for r in self.build_with([]) if len(r["opinions"]) == 1)

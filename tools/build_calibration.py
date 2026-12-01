@@ -19,9 +19,9 @@ Sources, all in the repository:
 - judge/calibration/rulings.jsonl: grades that supersede an earlier one, with the evidence. The
   rulings apply in the order of the file, and each earlier grade stays in the passage's history,
   so a second ruling on a passage keeps the first. A ruling may give `prior`, the grade it
-  replaces; the build stops if the passage holds another grade by then. It may give `opinions`,
-  the number of opinions on the passage it settles; a later opinion can dispute the passage
-  again. A ruling or an opinion on an ID the set does not hold stops the build.
+  replaces; the build stops if the passage holds another grade by then. It gives `opinions`, the
+  number of opinions on the passage it settles, in file order; a later opinion can dispute the
+  passage again. A ruling or an opinion on an ID the set does not hold stops the build.
 
 A passage is "disputed" when a second opinion differs by two or more, or falls on the other side
 of the pass mark, and no ruling settles it. Disputed passages stay in the file and out of the score.
@@ -102,7 +102,7 @@ def build() -> str:
         opinions[o["id"]].append({"grader": o["grader"], "grade": o["grade"], "reason": o["reason"]})
     rulings: dict[str, list[dict]] = collections.defaultdict(list)
     for r in load(CAL / "rulings.jsonl"):
-        missing = [f for f in ("id", "grade", "graded_by", "why") if not r.get(f)]
+        missing = [f for f in ("id", "grade", "graded_by", "why") if not r.get(f)] + (["opinions"] if "opinions" not in r else [])
         if missing:
             raise SystemExit(f"judge/calibration/rulings.jsonl: a ruling on {r.get('id')!r} lacks {', '.join(missing)}")
         rulings[r["id"]].append(r)
@@ -122,10 +122,9 @@ def build() -> str:
             c["grade"], c["graded_by"], c["why"] = ruling["grade"], ruling["graded_by"], ruling["why"]
             c["context"] = ruling.get("context", c["context"])
         # A ruling settles the opinions it saw. `opinions` in the latest ruling counts them, in file
-        # order; an opinion added after it can dispute the passage again. A ruling without the
-        # count, as before 0.8.0, settles every opinion on its passage.
+        # order; an opinion added after it can dispute the passage again.
         latest = rulings[c["id"]][-1] if rulings.get(c["id"]) else None
-        settled = 0 if latest is None else latest.get("opinions", len(c["opinions"]))
+        settled = 0 if latest is None else latest["opinions"]
         if isinstance(settled, bool) or not isinstance(settled, int) or not 0 <= settled <= len(c["opinions"]):
             # A count above the opinions there are would also settle the ones added later.
             raise SystemExit(f"judge/calibration/rulings.jsonl: a ruling on {c['id']} settles {settled!r} opinions, "

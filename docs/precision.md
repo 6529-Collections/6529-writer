@@ -4,12 +4,12 @@
 rules, not this page; CI fails when it is stale. -->
 
 The test set holds 2300 passages: 612 from the strong sources the thresholds rest on, and 1688 from rewrites in other
-repositories. The measurement also reads 86 graded calibration passages and 308 examples from public style guides. In all, 1361 fail and 1333 pass.
+repositories. The measurement also reads 86 graded calibration passages and 308 examples from public style guides. In all, 1365 fail and 1329 pass.
 [testset/README.md](../testset/README.md) says where each one comes from and how it is labelled.
 
 | Source | Fail | Pass |
 | --- | --- | --- |
-| calibration | 59 | 27 |
+| calibration | 63 | 23 |
 | case | 2 | 2 |
 | comments | 464 | 565 |
 | git | 57 | 134 |
@@ -22,11 +22,11 @@ repositories. The measurement also reads 86 graded calibration passages and 308 
 
 | Voice | Fail | Pass |
 | --- | --- | --- |
-| developer | 325 | 143 |
-| solidity | 506 | 664 |
-| technical | 95 | 119 |
-| interface | 117 | 122 |
-| editorial | 60 | 64 |
+| developer | 326 | 142 |
+| solidity | 507 | 663 |
+| technical | 97 | 117 |
+| interface | 118 | 121 |
+| editorial | 59 | 65 |
 | curatorial | 258 | 221 |
 
 ## Each rule
@@ -154,8 +154,9 @@ in the map matches, so they count in no row.
 ## Other evidence
 
 Three sources reach the voices the strong set barely covers, and none counts toward a threshold.
-The calibration passages were graded by 6529 Writer for the owner, on rubric 1.0. The owner ruled on
-those a second opinion disputed, and no person has reviewed the others yet. The rewrites come from
+The calibration passages were graded by 6529 Writer for the owner, on rubric 1.0, and graded again
+blind by Claude agents. The disputed ones have rulings, by the owner or by 6529 Writer for the owner,
+and no person has reviewed the others yet. The rewrites come from
 commits in other public 6529 repositories whose subject says they improved the writing: README and
 docs paragraphs, interface strings in the frontend's message files, and NatSpec. A removed
 paragraph counts as failing and an added one as
@@ -189,16 +190,16 @@ comments from the frontend, fall in no column.
 | `flagged` | 1.00 (9) | 0.93 (14) | 0.60 (5) | 0.43 (7) | - | 1.00 (2) | 0.55 (11) |
 | `gas-figure` | 1.00 (1) | - | - | 0.50 (12) | - | - | - |
 | `heading-shape` | 1.00 (1) | - | - | - | - | - | - |
-| `hedge` | 0.67 (12) | 0.85 (78) | 1.00 (1) | 0.42 (93) | 0.00 (1) | - | 0.58 (24) |
+| `hedge` | 0.75 (12) | 0.85 (78) | 1.00 (1) | 0.42 (93) | 0.00 (1) | - | 0.58 (24) |
 | `ids` | - | 0.57 (35) | - | 0.50 (2) | - | - | - |
 | `long` | 1.00 (2) | 0.69 (114) | - | 0.45 (89) | 0.00 (1) | - | 1.00 (1) |
 | `negative-close` | - | 1.00 (1) | - | - | - | - | - |
 | `nested` | 1.00 (1) | - | - | - | - | - | - |
 | `overclaim` | 0.00 (1) | 1.00 (1) | - | 0.50 (2) | - | - | - |
-| `parallel` | 1.00 (1) | 0.45 (11) | - | - | - | - | - |
-| `passive` | 0.82 (11) | - | - | - | - | - | 0.75 (20) |
+| `parallel` | 0.00 (1) | 0.45 (11) | - | - | - | - | - |
+| `passive` | 0.73 (11) | - | - | - | - | - | 0.75 (20) |
 | `permanence` | - | - | - | 0.60 (5) | - | - | - |
-| `process` | 1.00 (1) | 0.78 (27) | - | 1.00 (12) | - | - | - |
+| `process` | 0.00 (1) | 0.78 (27) | - | 1.00 (12) | - | - | - |
 | `refs` | - | 0.75 (4) | - | 0.50 (2) | - | - | - |
 | `residue` | - | 1.00 (2) | - | 1.00 (3) | - | - | - |
 | `self-reference` | 1.00 (1) | - | - | - | - | 1.00 (2) | 1.00 (2) |
