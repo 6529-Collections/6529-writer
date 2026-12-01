@@ -24,7 +24,7 @@ decides 6529 Writer is ready.
 1. Choose the release, and find the commit its tag points to:
 
    ```bash
-   gh api repos/6529-Collections/6529-writer/commits/v0.5.0 --jq .sha
+   gh api repos/6529-Collections/6529-writer/commits/v0.6.0 --jq .sha
    ```
 
    Release tags here are annotated, so the tag's own object has a SHA of its own; the `commits`
@@ -77,7 +77,7 @@ gh api orgs/6529-Collections/rulesets --method POST --input - <<'EOF'
       "workflows": [{
         "path": ".github/workflows/required-writing.yml",
         "repository_id": 1477076503,
-        "ref": "refs/tags/v0.5.0",
+        "ref": "refs/tags/v0.6.0",
         "sha": "COMMIT_FROM_STEP_1"
       }]
     }
