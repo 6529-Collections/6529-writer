@@ -255,7 +255,10 @@ HEADING_VERB = re.compile(
     # Third-person forms only: "live", "show" and "hold" are also adjectives and nouns.
     r"\b(is|are|was|were|has|have|had|does|did|cannot|will|must|requires?|outlives|keeps|makes|shows|holds|"
     r"becomes|stays|remains|needs|means|belongs|lives|matters)\b", I)
-# Any other third-person verb between a subject and its object: "The hand turns the wheel".
+# Any other third-person verb between a subject and its object: "The hand turns the wheel". The
+# letter before the final "s" may not be s, u or i, which leaves out most plural nouns and words such
+# as "glass", "status" and "axis"; it also misses "goes" and "does", and passes "lens". The heading
+# test is rough, which is why the rule is flagged.
 HEADING_CLAIM = re.compile(
     r"^\W*(the|a|an|each|every|this|that|its|their|our|one)\s+[\w'-]+\s+[a-z]+[^sui\W]s\s+"
     r"(the|a|an|its|their|his|her|our|every|each|no|all|one|two|three)\b", I)

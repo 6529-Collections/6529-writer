@@ -139,6 +139,8 @@ class FalseClaim(unittest.TestCase):
     def test_a_negation_in_another_predicate(self):
         self.assertTrue(self.found("It has no lid and is audited."))
         self.assertTrue(self.found("It is not a toy and it is audited."))
+        # A negation in a later clause does not cover an earlier claim.
+        self.assertTrue(self.found("It is audited, and it has not been deployed."))
 
     def test_a_negation_that_covers_the_claim(self):
         for text in ("The contract has not been audited.", "It has never been audited or deployed.",
@@ -344,3 +346,21 @@ class Rebuttal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WrappedSpans(unittest.TestCase):
+    """T34: a same-line code span before a wrapped one in the same block leaves the wrapped one
+    found."""
+
+    def test_a_same_line_span_then_a_wrapped_span(self):
+        from writer6529 import markdown
+        lines = ["The `id` field and `use a", "robust hinge` here, and robust prose."]
+        out = markdown.code_by_line(lines)
+        self.assertEqual(len(out), 2)
+        self.assertNotIn("hinge", out[1])
+        self.assertIn("robust prose", out[1])
+        self.assertIn("`id`", out[0])
+        ck = Checker(config.Config(root=ROOT), patterns.load(ROOT))
+        hits = [h for h in ck.check_markdown("# T\n\n" + "\n".join(lines) + "\n", "page.md", "technical")
+                if h["rule"] == "banned"]
+        self.assertEqual(len(hits), 1, hits)
