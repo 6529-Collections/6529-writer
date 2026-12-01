@@ -64,8 +64,10 @@ or commits by bots, so reviewers read the sign-off on those.
 - `main` takes changes only through pull requests. Its two rulesets block direct pushes and
   force-pushes to it, and its deletion.
 - Every merge needs the required checks to pass on a branch that is up to date with `main`:
-  `checks`, `python 3.10`, `package` and `DCO`. They sit in the ruleset "main: required checks,
-  no bypass", which has no bypass for anyone, administrators included.
+  `checks`, `python 3.10`, `package` and `DCO`. They sit in the ruleset "main: required checks, no
+  bypass", which has no bypass for anyone, administrators included. A person who can edit this
+  repository's rulesets, a repository admin or an organization owner, can still change or remove
+  that ruleset.
 - A pull request also needs every review conversation resolved and one approval from a member of
   the `6529provenance-maintainers` team, the team that maintains the 6529 Provenance repositories.
   A push after the approval needs a new one. These rules, and the rule that only maintainers update

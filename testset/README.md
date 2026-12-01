@@ -11,8 +11,8 @@ CI fails when that page is stale or a rule fails its threshold.
 | File | Holds |
 | --- | --- |
 | `passages.jsonl` | Passages built by `tools/build_testset.py` from the judge's reviews and from git history |
-| `cases.jsonl` | Whole-page cases added by hand, each from a public repository's history |
-| `adjudications.jsonl` | Rulings on hits on passing text that found the fault the rule names, each with who ruled, when, the line and the reason |
+| `cases.jsonl` | Cases added by hand, each from a public repository's history |
+| `adjudications.jsonl` | Rulings that a passing passage holds the fault a rule names where the rule hits it, each with who ruled, when, the line and the reason |
 | `guides.jsonl` | Examples that public style guides give as writing to avoid and writing to use, each with its source, page and license |
 | `faults.jsonl` | The faults the judge names in its reasons ("contrast formula", "noun pile"), each with the words that name it and the rules meant to catch it |
 
@@ -142,12 +142,12 @@ python tools/build_testset.py --reviews REVIEWS --museum MUSEUM \
   --comments FRONTEND@c0e2cd59eb0c
 ```
 
-`REVIEWS` is a folder of review files (`pr-N.md` and the like), each one a comment the judge
-posted on a `6529-Collections/6529networkmuseum` pull request. `MUSEUM` is a clone of
-`6529-Collections/6529networkmuseum` with the reviewed heads fetched. `PROVENANCE`,
+`REVIEWS` is a folder of review files. Each `.md` file in it but `judge-brief.md` is one comment the
+judge posted on a `6529-Collections/6529networkmuseum` pull request, such as `pr-12.md`. `MUSEUM` is
+a clone of `6529-Collections/6529networkmuseum` with the reviewed heads fetched. `PROVENANCE`,
 `PROVENANCE_APP`, `FRONTEND`, `BACKEND` and `STREAM` are clones of
-`6529-Collections/6529-provenance`, `6529-provenance-app`, `6529seize-frontend`,
-`6529seize-backend` and `6529-stream`. Join the `--strings` list into one argument.
+`6529-Collections/6529-provenance`, `6529-provenance-app`, `6529seize-frontend`, `6529seize-backend`
+and `6529-stream`. Join the `--strings` list into one argument.
 
 The builder prints what it leaves out and why: replacements with a `[fact: ...]` mark, and graded
 pages missing at the commit their review names (42) or over 40,000 characters.
@@ -162,20 +162,20 @@ a page's opening run on whole pages only, never on a passage cut from the middle
 passage keeps the path of its file, so a rule that treats a README differently sees the name.
 
 A Claude agent made the four rulings in `adjudications.jsonl` for the repository's owner, punk6529
-on GitHub, who delegated them to it. The agent maintains this repository and grades for the owner,
-under the name 6529 Writer, which also names the release. Codex, OpenAI's coding agent, checked the
-text of the first three again in its review of release 0.2.0. No person has ruled on them yet, and
-each ruling says so. `tools/measure.py` counts a ruling only when it names a passing passage, a rule
-that hits it, the verdict "fault", who ruled, the date, the line and the reason.
+on GitHub, who delegated them to it. The agent maintains this repository, grades for the owner and
+signs as 6529 Writer, which is also the name of this project and its releases. No person has ruled
+on them yet, and each ruling says so. `tools/measure.py` counts a ruling only when it names a
+passing passage, a rule that hits it, the verdict "fault", who ruled, the date, the line and the
+reason.
 
 ## The faults the judge named
 
-A failing review passage carries the judge's reason, which names its faults: "contrast formula;
-noun pile; defensive close". `faults.jsonl` maps the words of those reasons to the rules meant to
-catch each fault. For each fault, `tools/measure.py` reports how many failing passages name it and
-how many of those a mapped rule hits. That is recall on the faults the judge named. A fault no
-rule covers is listed as a gap. 6529 Writer made the map by reading the judge's words, and a
-person can correct it like any other file in this repository.
+A failing review passage carries the judge's reason, which names its faults: "contrast formula; noun
+pile; defensive close". `faults.jsonl` maps the words of those reasons to the rules meant to catch
+each fault. For each fault, `tools/measure.py` reports how many failing passages name it and how
+many of those a mapped rule hits. That is recall on the faults the judge named. A fault no rule
+covers is listed as a gap. The agent that works under the name 6529 Writer made the map by reading
+the judge's words.
 
 ## Limits of the numbers
 
@@ -194,7 +194,8 @@ person can correct it like any other file in this repository.
   6 pass) and 107 examples (46 wrong, 61 right). The editorial row of the voice table in
   [docs/precision.md](../docs/precision.md) gives the current total of the two.
 - `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a repository's
-  config, a commit message or a whole file; the table marks them "not measured".
+  config, a commit message or a whole file; [docs/precision.md](../docs/precision.md) marks them
+  "not measured".
 
 ## The calibration passages
 
@@ -202,11 +203,12 @@ person can correct it like any other file in this repository.
 voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
 that is one interface or log string is read as a string; commit messages are left out, because the
 measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
-for the owner, and [the judge's
-README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) gives the blind second
-grades and every ruling on them. No person has reviewed 6529 Writer's rulings, or its grades on the
-passages the owner did not rule on. The precision page reports these passages under "Other
-evidence", apart from the thresholds.
+for the owner. [The judge's
+README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) says how often the
+blind second grades agreed and who ruled on the passages they disputed, and
+`judge/calibration/rulings.jsonl` holds each ruling. No person has reviewed 6529 Writer's rulings,
+or its grades on the passages the owner did not rule on. The precision page reports these passages
+under "Other evidence", apart from the thresholds.
 
 ## Measuring text from repositories that are not public
 
@@ -250,5 +252,7 @@ missed fault, it becomes a case:
    (`case`), `voice`, `kind`, `label` (`pass` or `fail`), `grade` (`null`), `text`, `note` and
    `origin`.
 2. Run `python tools/measure.py --write`. It rewrites `docs/precision.md`. When a rule now breaks a
-   threshold, it names the rule under `threshold failures:` and exits 1.
+   threshold, it names the rule under `threshold failures:` and exits 1, and CI fails. Fix the rule
+   in the same pull request, or change its status as [the
+   thresholds](../docs/precision.md#thresholds) set out.
 3. Commit `cases.jsonl` with the rewritten `docs/precision.md`.

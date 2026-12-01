@@ -48,8 +48,9 @@ rely on the organization ruleset.
    name starts with `v`, and its bypass list is empty. A person who can edit that repository's
    rulesets can still change or remove that ruleset.
 
-2. If you create the ruleset with the API command after step 9, find the repository ID. In the
-   organization's settings, skip this step:
+2. If you create the ruleset in the organization's settings, go on to step 3. If you create it
+   [through the API](#create-the-ruleset-through-the-api), find the repository ID, which the
+   command takes as `repository_id`:
 
    ```bash
    gh api repos/6529-Collections/6529-writer --jq .id
@@ -86,6 +87,8 @@ rely on the organization ruleset.
      takes no opt-out, so give its field another voice, or relax the rule in the config.
 
    Then read the rule insights again after another week.
+
+## Create the ruleset through the API
 
 To create the same ruleset through the API, run this command in place of steps 3 to 8, then go on
 with step 9. Check that `repository_id` holds the ID that step 2 prints. Put the commit from

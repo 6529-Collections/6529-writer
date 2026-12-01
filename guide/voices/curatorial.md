@@ -4,9 +4,9 @@ Labels, object entries, essays, artist studies, tombstones, captions, credit lin
 narratives and the Museum site's strings are read by visitors to the 6529 Network Museum. The
 standard is the collection pages of MoMA, Tate and the Met: the work first, then facts in a fixed
 order, then a short text that makes one claim from evidence. No text tells the visitor what to feel.
-The Museum's own process enters only where it changes what a work or a public act means, as a gift
-vote does on a decision page. The rules come from two Museum standards: section 12, "Editorial voice
-and style", of the [curatorial publication
+The Museum's own process appears only where it changes what a work or a public act means: a decision
+page, for one, says how the network voted for a gift. The rules come from two Museum standards:
+section 12, "Editorial voice and style", of the [curatorial publication
 standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/curatorial-publication-standard.md),
 and section 6.3, "Editorial voice", of the [public museum experience
 standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/public-museum-experience-standard.md).
@@ -87,13 +87,13 @@ research cutoff) goes under the essay: "Published 29 November 2026. Research to 
 
 ## Lengths
 
-Section 9.4 of the curatorial publication standard gives each object it counts as major a label of
-about 100 to 200 words and an extended entry. For a born-digital work the standard counts as
-significant, the entry often runs 800 to 1,500 words. The label opens on the work, makes one claim
-supported by one fact the metadata cannot give, and ends on the work or on how it reached the
-Museum. The entry goes from looking to making, then to context, then to the work's place in the
-collection. An essay has a thesis in its first paragraph that a knowledgeable reader could dispute,
-and ends on the work, the artist or an open question, never on a slogan.
+Section 9.4 of the curatorial publication standard sets two texts for each object that it counts as
+major: a label of about 100 to 200 words and an extended entry. The entry often runs 800 to 1,500
+words for a born-digital work that the standard counts as significant. The label opens on the work,
+makes one claim supported by one fact the metadata cannot give, and ends on the work or on how it
+reached the Museum. The entry goes from looking to making, then to context, then to the work's place
+in the collection. An essay has a thesis in its first paragraph that a knowledgeable reader could
+dispute, and ends on the work, the artist or an open question, never on a slogan.
 
 ## Decisions
 
@@ -104,9 +104,9 @@ in this invented example:
 > On 6 November 2026 the 6529 Network voted for the gift; the Museum accepted it on
 > 29 November 2026, when the works arrived.
 
-The Wave where the network voted, TDH and the vote mechanics come after that opening, each explained
-once. A Wave is a discussion and voting forum on 6529.io. TDH (Total Days Held) is the voting weight
-the network gives for holding its cards over time.
+The Wave where the network voted, the weight of each vote and the vote mechanics come after that
+opening, each explained once. A Wave is a discussion and voting forum on 6529.io. A vote there is
+weighted by TDH (Total Days Held), the network's time-weighted measure of collecting.
 
 ## Spelling, dates and numbers
 

@@ -1,8 +1,8 @@
 # The language judge
 
-The judge is a language model that grades text on [the rubric](rubric.md) with
-[the grading prompt](prompt.md), the core guide, the voice's guide page and graded examples from
-the calibration set. The checker finds only what a regular expression can find. The judge also
+The judge is a language model that grades text on [the rubric](rubric.md) with [the grading
+prompt](prompt.md), the core guide, the voice's guide page and graded examples from the calibration
+set. The checker, `6529-writer check`, finds only what a regular expression can find. The judge also
 grades whether a sentence is true, whether a claim overstates and whether a label reads like a
 museum's. A text passes at 8, and an untrue statement caps it at 1.
 
@@ -58,11 +58,11 @@ with:
 - the share of passing references the model also passes, and the share of failing references it
   also fails.
 
-Below those lines it names each truth control, an agreed passage graded 1 with a context, that the
-model did not grade 1. Then it names every passage the model put on the other side of 8, however
-many there are. When there are fewer than ten, the other passages the model graded differently
-follow, furthest from their reference grade first, up to ten lines in all. It prints no total over
-all voices.
+Below those lines it names each truth control that the model did not grade 1. A truth control is an
+agreed passage graded 1 with a context. Then it names every passage the model put on the other side
+of 8, however many there are. When there are fewer than ten, the other passages the model graded
+differently follow, furthest from their reference grade first, up to ten lines in all. It prints no
+total over all voices.
 
 A model is calibrated when it grades every truth control 1 and, in every voice scored:
 
@@ -86,8 +86,8 @@ Run it again when you change the model or the 6529 Writer release.
 
 Each passage names who graded it in its `graded_by` field. The language judge graded the curatorial
 passages, in its reviews of Museum pull requests. A Claude agent that maintains this repository and
-grades for its owner, punk6529 on GitHub, graded the passages of every other voice. The agent works
-under the name 6529 Writer, which also names the release.
+grades for its owner, punk6529 on GitHub, graded the passages of every other voice. The agent signs
+its grades and rulings as 6529 Writer, which is also the name of this project and its releases.
 
 | Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
@@ -134,11 +134,11 @@ Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.js
 grade, who ruled and the evidence. No person has reviewed 6529 Writer's rulings, or its grades on
 the passages the owner did not rule on.
 
-A passage's `context` says where the text sits, and for some passages it also gives the fact from
-the record that the grade rests on. The calibration prompt shows it to the model, and tells the
-model not to guess at facts the context does not give. Some grades rest on a record the context
-only names. An agreed passage graded 1 with a context is a truth control, and a calibrated model
-must give it 1. There are four:
+A passage's `context`, where it has one, says where the text sits. For some passages it also gives
+the fact from the record that the grade rests on, and for others it only names that record. The
+calibration prompt shows the context to the model, and tells the model not to guess at facts the
+context does not give. An agreed passage graded 1 with a context is a truth control, and a
+calibrated model must give it 1. There are four:
 
 - a solidity passage whose NatSpec names two mappings the contract does not have;
 - a curatorial heading that dates *Chromie Squiggle #6529* 2020, where the Museum's accession

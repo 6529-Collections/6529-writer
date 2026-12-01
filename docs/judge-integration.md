@@ -109,9 +109,9 @@ The pass reads the pull request's diff and keeps:
   `pr:body`, in the developer voice, whose page covers commit messages and pull request
   descriptions.
 
-When the pull request changes a file under `sources` or `media`, the pass also keeps each text it
-would send that file with: a text that names the file. It keeps the text even when the text itself
-is unchanged, because a changed record can make an unchanged label untrue.
+When the pull request changes a file under `sources` or `media`, the pass also keeps every text that
+names the file. It keeps such a text even when the text itself is unchanged, because a changed
+record can make an unchanged label untrue.
 
 Each text has a stable ID: its path, its path and JSON pointer, `pr:title` or `pr:body`. The pass
 grades each text whole, unchanged lines included. It sends the model every text it keeps, and
@@ -138,10 +138,10 @@ calibration result with the model ID and the release.
 
 ## The review comment
 
-The comment is the bot's marker and heading, then the judge's Markdown answer. It goes through
-`buildComment`, so its marker carries the same metadata as every other kind, and
-`extractReviewHistory` finds it. The language kind adds three fields to that metadata, `writer`,
-`grade` and `texts`:
+The comment is the bot's marker and heading, then the judge's Markdown answer for each voice the
+pass graded. It goes through `buildComment`, so its marker carries the same metadata as every other
+kind, and `extractReviewHistory` finds it. The language kind adds three fields to that metadata,
+`writer`, `grade` and `texts`:
 
 ```text
 <!-- 6529-review-bot:{"version":1,"marker":"...","kind":"language","lane":"...","headSha":"<sha>",...,"writer":"v0.9.0","grade":6,"texts":["docs/a.md","pr:title"]} -->

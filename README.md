@@ -21,8 +21,8 @@ docs/setup.md:3: ids (strict): D148
 6529 Writer holds a writing guide, a checker and a language judge.
 
 - The guide holds the [core rules](guide/core.md) and six voices, one for each kind of text 6529
-  writes, from interface strings and NatSpec to Museum labels. Each fault has a page that says what
-  it costs the reader and the question to ask.
+  writes, from interface strings and NatSpec to the 6529 Network Museum's labels. Each fault has a
+  page that says what it costs the reader and the question to ask.
 - The checker, `6529-writer check`, finds the faults a regular expression can find. A strict rule
   fails a pull request on a line the pull request changes, and a flagged rule prints a note for the
   author.
@@ -112,7 +112,7 @@ other package. Installing it from GitHub, in step 4, also needs pip.
 5. Run `6529-writer check` once on every page. Fix what it finds, and opt out only where a rule is
    wrong for the line, with the reason. In `changed` mode, the workflow's default, a strict rule
    fails no page that a pull request leaves alone, so this step can wait. It can still fail a pull
-   request for a fault next to the lines the pull request changes, as
+   request for a fault the pull request did not write, as
    [docs/ci.md](docs/ci.md#changed-lines-only) explains.
 
 To move to a later release, change the tag in the workflow, the install line and the pre-commit
@@ -180,16 +180,16 @@ guides (GOV.UK, Google, 18F, Digital.gov), labeled by those guides, show how man
 catch in the technical, interface, editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
-labeled as passing. For each fault the judge named, it counts the failing passages that name the
-fault, and how many of those passages are hit by at least one rule mapped to that fault. The numbers
-measure agreement with each passage's label. They do not show whether each hit is right. Five rules
-need a repository's config, a commit message or a whole file, which the set does not hold, and the
-table marks them "not measured".
+labeled as passing. For each fault the judge named, it counts the failing passages whose reason
+names the fault, and how many of those passages are hit by at least one rule mapped to that fault.
+The numbers measure agreement with each passage's label. They do not show whether each hit is right.
+Five rules need a repository's config, a commit message or a whole file, which the set does not
+hold, and the table marks them "not measured".
 
-A strict rule is allowed at most 10% of its hits counted as false. A new rule ships flagged. To
-become strict it also needs at least 10 hits in the strong sources, on passages from at least 3
-different pages or pull requests. It must stay quiet on at least 5 passing passages in its voices,
-and run on real pull requests for a release
+At most 10% of a strict rule's hits may land on text labeled as passing, unless a recorded ruling
+found the fault there. A new rule ships flagged. To become strict it also needs at least 10 hits in
+the strong sources, on passages from at least 3 different pages or pull requests. It must stay quiet
+on at least 5 passing passages in its voices, and run on real pull requests for a release
 ([docs/releasing.md](docs/releasing.md#promoting-a-rule)).
 
 ## Layout
