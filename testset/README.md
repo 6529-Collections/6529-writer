@@ -1,10 +1,11 @@
 # The test set
 
 The test set holds passages from the history of 6529's own repositories and examples from public
-style guides, each labeled pass or fail. The checker's rules are measured against them, and a rule's
-precision threshold rests on the passages written for 6529's own pages. `python tools/measure.py
---write` measures the rules and writes [docs/precision.md](../docs/precision.md); CI fails when that
-page is stale or a rule fails its threshold.
+style guides, each labeled pass or fail. The checker's rules are measured against them. A rule's
+precision threshold rests only on the five strong sources below, whose labels come from the grades
+of the [language judge](../judge/README.md) and from rewrites made for the guide's rules. `python
+tools/measure.py --write` measures the rules and writes [docs/precision.md](../docs/precision.md);
+CI fails when that page is stale or a rule fails its threshold.
 
 ## The files
 
@@ -39,17 +40,18 @@ page is stale or a rule fails its threshold.
   checker tests of `6529-Collections/6529-provenance-app` quote the first three. The fourth is taken
   from `6529-Collections/6529-provenance` at commit `17c9649`.
 
-Those five sources are the strong ones: the thresholds rest on them. Three more reach the developer
-and interface voices, where the strong sources hold no passage, and add passages in the solidity,
-technical and curatorial voices. Each comes from commits, picked by hand, whose subject says they
-improved the writing, and each labels the old text fail and the new text pass:
+Those are the five strong sources. Three more reach the developer and interface voices, where the
+strong sources hold no passage, and add passages in the solidity, technical and curatorial voices.
+Each comes from commits, picked by hand, whose subject says they improved the writing, and each
+labels the old text fail and the new text pass:
 
 - `rewrites`: paragraphs of the Markdown files that commits in
   `6529-Collections/6529seize-frontend`, `6529-Collections/6529seize-backend` and
   `6529-Collections/6529-stream` rewrote. One Stream commit, which rewrote the README and the docs
-  index, is in the technical voice. The other commits rewrote pages in the developer voice: READMEs
-  in code folders, specifications, decision records, integrator, audit and operations pages,
-  `AGENTS.md` and `CONTRIBUTING.md` files, and a pull request report.
+  index, is in the technical voice. The build command below measures the other commits in the
+  developer voice. They rewrote READMEs in code folders, specifications, decision records,
+  integrator, audit and operations pages, `AGENTS.md` and `CONTRIBUTING.md` files, and a pull
+  request report.
 - `strings`: interface strings rewritten in the frontend's message files, `i18n/messages/*.json`:
   the same key with an old and a new value. Only English strings of three words or more that were
   reworded, not replaced, are kept. A string under a `museum` key is the Museum site's own copy, in
@@ -129,7 +131,8 @@ same file. It reads:
 - `REVIEWS`, a folder of review files, such as `pr-12.md`. Each holds the Markdown of one comment on
   a pull request in `6529-Collections/6529networkmuseum` that opens with `## Language review`. `gh
   api repos/6529-Collections/6529networkmuseum/issues/12/comments` returns pull request 12's
-  comments with their Markdown. The builder skips a file named `judge-brief.md`.
+  comments with their Markdown. The builder skips a file named `judge-brief.md`, which holds no
+  review.
 - `MUSEUM`, a clone of `6529-Collections/6529networkmuseum` that holds each reviewed pull request's
   head: `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'` fetches them.
 - `PROVENANCE`, `PROVENANCE_APP`, `FRONTEND`, `BACKEND` and `STREAM`, clones of
@@ -157,7 +160,7 @@ python tools/build_testset.py --reviews REVIEWS --museum MUSEUM \
 
 The builder prints each text it leaves out and why: a replacement with a `[fact: ...]` mark, a
 graded page that is missing at the commit its review names, or a page over 40,000 characters. The
-build behind this release left out 42 graded pages as missing.
+build behind release 0.9.0 left out 42 graded pages as missing.
 
 ## How a hit is counted
 
@@ -184,8 +187,6 @@ covers is listed as a gap. The maintaining agent made the map by reading the jud
 
 ## Limits of the numbers
 
-- The count measures agreement with a passage's label. A rule that fires on a failing passage for
-  the wrong reason still counts as true.
 - Recall counts only the faults the judge named, and only in the curatorial voice, where its
   reviews come from. The judge names the faults that cost the most grade, not every one.
 - Passages from one page, one pull request or one commit are not independent, so a rule's count
@@ -199,9 +200,9 @@ covers is listed as a gap. The maintaining agent made the map by reading the jud
   examples: in release 0.9.0, 20 calibration passages (14 fail, 6 pass) and 107 examples (46 fail,
   61 pass). The editorial row of the voice table in [docs/precision.md](../docs/precision.md) gives
   the current total of the two.
-- `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a repository's
-  config, a commit message or a whole file; [docs/precision.md](../docs/precision.md) marks them
-  "not measured".
+- The rules `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a
+  repository's config, a commit message or a whole file; [docs/precision.md](../docs/precision.md)
+  marks them "not measured".
 
 ## The calibration passages
 
@@ -218,8 +219,8 @@ under "Other evidence", apart from the thresholds.
 
 ## Measuring text from repositories that are not public
 
-The set holds text from public repositories only, because the set is published. A build that writes
-inside this repository reads only the public repositories that
+The set holds text from public repositories and public style guides only, because the set is
+published. A build that writes inside this repository reads only the public repositories that
 [public-sources.json](public-sources.json) lists, and stops on any other clone. No test checks the
 source of a case added by hand to `cases.jsonl`. To measure the rules on other text, build its
 passages to a file outside any git working tree and read them with `--extra`. The builder creates
