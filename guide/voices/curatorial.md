@@ -63,9 +63,9 @@ observation date and publication date are different events.
 ## Internal data belongs in the Record section
 
 Internal statuses, field names, file names, IDs, evidence classes and chain data go in the Record
-section at the foot of the page, never in the prose above it. An ID is never a heading. A visitor
-never needs the repository to follow a text. Research metadata (version, status, research cutoff)
-goes under the essay: "Published 29 November 2026. Research to 1 September 2026."
+section at the foot of the page. The prose and the headings above it are written for a visitor, who
+can follow every text there without opening the repository. Research metadata (version, status,
+research cutoff) goes under the essay: "Published 29 November 2026. Research to 1 September 2026."
 
 ## Strings and their order
 
