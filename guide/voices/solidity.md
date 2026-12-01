@@ -22,12 +22,13 @@ paragraph. SECURITY.md lists every known limit.
   publisher key can publish until the owner revokes it; every version it published stays
   attributed to it."
 
-## Status is stated once, and truly
+## Audit and deployment status
 
 A contract's audit and deployment status is a fact, stated once where the reader needs it:
 "Release `v1.0.0-beta.1` runs on Sepolia. It has not been audited, and no audit is planned." Never
 write that a contract is audited, on mainnet, or about to be, unless it is. A repository lists the
-claims that are untrue for it in `false_claims`, and the checker finds them.
+claims that are untrue for it in `false_claims`, in `.6529-writer.json` at its root, and
+`6529-writer check` finds them.
 
 ## NatSpec
 
@@ -52,8 +53,8 @@ from the chain or the tool, never from a guess.
 ## Specifications
 
 A specification states the contract's behavior in enough detail for a second implementation. Each
-rule is a present-tense fact with an ID, such as `PUB-3`, and names the tests that prove it. Pages
-cite rules by their IDs, which every reader can open.
+rule is a present-tense fact with an ID, such as `PUB-3`, and names the tests that check it. Pages
+cite rules by their IDs, from a specification every reader can open.
 
 ## Deployments and amounts
 

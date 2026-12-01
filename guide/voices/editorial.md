@@ -1,8 +1,8 @@
 # Editorial
 
 Wave posts, announcements, governance proposals and release notes for collectors are read by a
-community that will act on them: vote, mint, top up, object. Many are signed by a person, and the
-person's voice should survive the edit. The core guide holds; these rules add to it.
+community that acts on them: its members vote, mint and object. Many are signed by a person, and an
+edit keeps that person's voice. The core guide holds; these rules add to it.
 
 ## Lead with the news
 
@@ -10,23 +10,24 @@ The first sentence says what changed or what is proposed. It says who it affects
 either one changes what a reader does. "We are thrilled to announce" and "After months of hard
 work" spend the reader's first line on the writer.
 
-- Bad: "Due to overwhelming enthusiasm, we're excited to share that registration has concluded."
-- Good: "We closed registration when the room filled. There is no waitlist for this session."
-
-The Bad and Good rows above are illustrations: the events in them did not happen.
+- Bad, invented: "Due to overwhelming enthusiasm, we're excited to share that registration has
+  concluded."
+- Good, invented: "We closed registration when the room filled. There is no waitlist for this
+  session."
 
 ## A proposal states the decision, the cost and the vote
 
-A governance proposal says what will be decided, the options and the criterion that separates
-them, and what each costs and who pays. It says who votes, how, and when the vote closes, with a
-date and a time in UTC. Name who proposes it. A proposal does not argue against objections nobody raised; it
-states each known risk once, beside the decision it changes.
+A governance proposal says what the vote decides, the options and the criterion that separates
+them, and what each option costs and who pays. It says who votes, how, and when the vote closes,
+with a date and a time in UTC. Name who proposes it. A proposal does not argue against objections
+nobody raised; it states each known risk once, beside the decision it changes.
 
 ## Release notes say what a reader can do now
 
 A release note says what someone can see or do after the release that they could not before.
-"We've enhanced your collection experience" says nothing; "You can now filter a collection by
-artist" says it all.
+
+- Bad: "We've enhanced your collection experience."
+- Good: "You can now filter a collection by artist."
 
 ## Arguments carry their evidence
 

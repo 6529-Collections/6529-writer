@@ -4,17 +4,20 @@ Labels, object entries, essays, artist studies, tombstones, captions, credit lin
 narratives and the Museum site's strings are read by visitors to the 6529 Network Museum. The
 standard is the collection pages of MoMA, Tate and the Met: the work first, then facts in a fixed
 order, then a short text that makes one claim from evidence. Nothing on the page tells the visitor
-what to feel or how the institution works. The rules come from the Museum's curatorial publication
-standard, section 12, and its public museum experience standard, section 6.3. The core guide
-holds where they do not override it.
+what to feel or how the institution works. The rules come from two Museum standards: section 12,
+"Editorial voice and style", of the
+[curatorial publication standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/curatorial-publication-standard.md),
+and section 6.3, "Editorial voice", of the
+[public museum experience standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/public-museum-experience-standard.md).
+The core guide holds where these rules do not override it.
 
 ## Describe only what the work shows, and check it against the media
 
 Every sentence about what a photograph, a video or a generative work shows is checked against the
 work itself, at the exact token or edition, not only against other texts. That covers direction,
-colour, people, what happens and for how long. A description the media contradicts is untrue, and an
-untrue statement caps the text at 1. Close looking is selective: name the formal relations that
-drive the work, not an inventory. For a time-based work, describe its behavior over time.
+color, people, what happens and for how long. A description the media contradicts is untrue, and
+an untrue statement caps the text at 1. Close looking is selective: name the formal relations that
+drive the work, and leave out the rest. For a time-based work, describe its behavior over time.
 
 ## Begin with the subject
 
@@ -25,10 +28,10 @@ the collection and what the group makes possible.
 
 ## Build paragraphs around claims
 
-A paragraph makes one claim and develops it through description or evidence. A quotation is
-interpreted; a name does analytical work; a technical fact changes the account of the work.
-Metadata can anchor a paragraph but never becomes a sentence-by-sentence inventory. A short
-sentence may fix a judgment, once.
+A paragraph makes one claim and develops it through description or evidence. Interpret every
+quotation you use. Give a name only when it supports the claim, and a technical fact only when it
+changes the account of the work. Metadata can anchor a paragraph but never becomes a
+sentence-by-sentence inventory. One short sentence may state a judgment outright, once.
 
 ## Verbs that identify action
 
@@ -83,24 +86,32 @@ to follow a text. Research metadata (version, status, research cutoff) goes unde
 ## Lengths
 
 A label runs 100 to 200 words: it opens on the work, makes one claim supported by one fact the
-metadata cannot give, and ends on the work or on how it reached the Museum. An extended entry for a
-significant work runs 800 to 1,500 words: looking first, then making, then context, then the
-Museum's copy. An essay has a thesis in its first paragraph that a knowledgeable reader could
-dispute, and ends on the work, the artist or an open question, never on a slogan.
+metadata cannot give, and ends on the work or on how it reached the Museum. The curatorial
+publication standard gives every major object an extended entry beside its label, often 800 to
+1,500 words for a significant born-digital work: looking first, then making, then context, then
+the Museum's copy. An essay has
+a thesis in its first paragraph that a knowledgeable reader could dispute, and ends on the work,
+the artist or an open question, never on a slogan.
 
 ## Decisions
 
-A decision opens on what was decided, by whom and when. A gift vote selects the gift; the Museum
-accepts it later, when the works arrive: "On 6 November 2026 the 6529 Network voted for the gift;
-the Museum accepted it on 29 November, when the works arrived." The Wave, TDH and the vote
-mechanics come after, once, explained.
+A decision opens on what was decided, by whom and when. A gift vote selects the gift, and the
+Museum accepts it later, when the works arrive. The opening gives both acts with their dates, as
+in this invented example:
+
+> On 6 November 2026 the 6529 Network voted for the gift; the Museum accepted it on
+> 29 November 2026, when the works arrived.
+
+The Wave, TDH (the voting weight the network gives for holding its cards over time) and the vote
+mechanics come after that opening, each explained once.
 
 ## Spelling, dates and numbers
 
 These override the core guide for Museum texts.
 
-- One spelling within each lot. The Museum has not chosen a house spelling between American and
-  British forms.
+- One spelling within each lot, a group of works the Museum accessions together under one
+  number, such as 6529NM.2026.002. The Museum has not chosen a house spelling between American
+  and British forms.
 - Dates day first, in words: 31 December 2027.
 - Numbers up to one hundred in words in prose ("sixteen photographs"), larger ones in figures
   ("160 works"). Figures in tombstones, card counts and edition numbers.

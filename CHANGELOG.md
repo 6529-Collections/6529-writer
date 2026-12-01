@@ -7,6 +7,22 @@
 The owner's answers to Codex's two open design questions: how much evidence a strict rule needs, and
 how many references a voice needs before a model can be called calibrated in it.
 
+### This repository's own pages
+
+- Until now the repository held its own pages only to the checker. The checker finds what a
+  pattern can, and the README passed it while leading with its release count and three
+  negatives. For 0.9.0 the language judge graded every page a reader meets, with a model that
+  `judge score` calibrated in the technical voice. All but one page failed, four of them capped
+  at 1 for an untrue statement. The untrue statements were in the CI page, the judge README, the
+  test set's README and the precision page. Every page was rewritten from the judge's notes, with
+  each fact checked against the code, the data or GitHub, and graded again.
+- The README opens with what the checker finds and a real run of it, and its status moves to a
+  section of its own.
+- The release checklist grades these pages with the judge before every release, and each must
+  reach 8.
+- Correction to 0.7.0: its changelog says 6529 Writer's first grade won 4 of the owner's 22
+  rulings. One of the 4 kept the language judge's grade, so the passage's first grade won 4.
+
 ### Evidence for a strict rule
 
 - A rule becomes strict only with evidence in the strong sources, as well as the precision bound:

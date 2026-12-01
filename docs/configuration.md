@@ -12,11 +12,9 @@ typo cannot turn a rule off:
 - a pattern that does not compile;
 - a `glossary` that is missing or outside the repository;
 - a config file given with `--config` that does not exist;
-- a config file inside the repository that is a link out of it.
+- a config file inside the repository that is a symbolic link out of it.
 
 `6529-writer scope` stops on the same errors as `check`.
-
-Without a `.6529-writer.json` at the root, the defaults below apply.
 
 ## Keys
 
@@ -28,7 +26,8 @@ installed. Run this at the repository root and repeat it when you upgrade.
 ```
 
 Add `"$schema": "./writer-config.schema.json"` to `.6529-writer.json`. The editor reads the
-local copy. Run `6529-writer check` to check the files and compile the Python regular expressions.
+local copy. The schema does not check that a regular expression compiles in Python;
+`6529-writer check` and `6529-writer scope` compile each one and stop on one that does not.
 
 | Key | Value | Default |
 | --- | --- | --- |
@@ -51,24 +50,28 @@ local copy. Run `6529-writer check` to check the files and compile the Python re
 
 ## Path patterns
 
+`*` matches within one folder and `**` across folders: `docs/*.md` is the pages directly in
+`docs/`, `records/**/public/**` is every file under any `public/` folder in `records/`. A pattern
+that ends in `/` names a folder at any depth: `node_modules/`.
+
+A `voices` pattern sets the voice of a page and does not select it. A full check reads only the
+pages that `include` selects, so to check a page, add a pattern that matches its path to `include`.
+
 Run `6529-writer scope` to see the files a full check selects. Each row gives the path from the
 repository root and the voice for a page or the field mappings for JSON. A JSON row with no
 fields means the file is included but none of its strings have a voice.
 
-Give paths to see why a full check skips a file. A voice mapping assigns a voice to a selected
-page. Add the path to `include` to select it. A frozen page shows the reason from the config.
+Give `scope` paths to see why a full check skips a file. For a frozen page, it shows the reason
+from the config.
 
 ```sh
 6529-writer scope README.md contracts/Registry.sol
 6529-writer scope --config proposed.json --format json
 ```
 
-Paths on the command line start in the current directory. The report describes the configuration
-without reading the candidate files. A skipped file exits successfully. A missing path exits 2.
-
-`*` matches within one folder and `**` across folders: `docs/*.md` is the pages directly in
-`docs/`, `records/**/public/**` is every file under any `public/` folder in `records/`. A pattern
-that ends in `/` names a folder at any depth: `node_modules/`.
+Paths on the command line are relative to the current directory. The report describes the
+configuration without reading the candidate files. `scope` exits 0 when it skips a path, and 2
+when a path is missing or outside the repository.
 
 ## JSON string fields
 
@@ -92,17 +95,15 @@ it. `--voice` on the command line overrides the configured voices: every Markdow
 JSON field is read in that voice. A file that is not valid JSON gets one `unreadable` hit across
 the file, which is strict.
 
-JSON has no comments, so a string
-cannot opt out of a rule; give the field another voice, or relax the rule for the repository.
+JSON has no comments, so a string cannot opt out of a rule. Give the field another voice, or relax
+the rule for the repository.
 
 ## False claims
 
 A repository lists the claims that are untrue for it, as regular expressions with the reason. The
 `false-claim` rule hits each match with no negation before it in the same clause, so "has not been
 audited" passes, and "is audited" and "it is not a toy, and it is audited" do not. A negation is a
-word such as "not", "no", "never", "without" or "yet to". The pattern is matched against every
-sentence, whatever its subject. Where another subject can take the same word, put the claim's
-subject in the pattern:
+word such as "not", "no", "never", "without" or "yet to".
 
 ```json
 {
@@ -114,8 +115,13 @@ subject in the pattern:
 }
 ```
 
-The rule ships flagged, like every new rule; `raise` makes it strict for the repository, which is
-what a repository that lists its false claims usually wants.
+The pattern is matched against every sentence, whatever its subject, so the example's
+`\baudited\b` also hits "the dependency is audited". Where another subject can take the same word,
+put the claim's subject in the pattern: `\bcontract (is|was|has been) audited\b` hits "the contract
+is audited" and passes "the dependency is audited".
+
+The rule ships flagged, like every new rule. To make it strict in the repository, list it in
+`raise`, as the example does.
 
 ## The config of 6529 Writer itself
 

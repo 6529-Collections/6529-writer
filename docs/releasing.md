@@ -1,7 +1,7 @@
 # Releasing
 
-A release is a tag `vMAJOR.MINOR.PATCH` on a commit of `main`. Consumers pin the tag, so a release
-fixes the guide, the rules, the rubric and the calibration set together.
+A release is a tag `vMAJOR.MINOR.PATCH` on a commit of `main`. Consumers pin the tag, so they take
+the guide, the rules, the rubric and the calibration set of one release together.
 
 ## What changes the version
 
@@ -22,46 +22,76 @@ one under its own heading.
    - the rubric's first paragraph, `judge/README.md` and `SECURITY.md`;
    - the action references in `.github/workflows/writing.yml` and `required-writing.yml`;
    - the README, and `docs/ci.md` (workflow, action, install line and pre-commit `rev`);
-   - `docs/org-ruleset.md`, `docs/judge-integration.md` and the tag commands in step 5;
+   - `docs/org-ruleset.md`, `docs/judge-integration.md` and the tag commands in step 6;
    - the false-alarm issue template.
 
    The changelog keeps the old versions: it is history.
 2. Move the changelog's Unreleased entries under the new version's heading, with the date.
-3. If a rule changed, run `python tools/measure.py --write` and commit the table. If the
-   test set's sources changed (new judge reviews, new rewrite commits), rebuild it first with
-   `tools/build_testset.py`, using the command and the pinned commits in
-   [testset/README.md](../testset/README.md#rebuilding-the-set). If the test set or a
-   calibration file changed, run `python tools/build_calibration.py`. Commit what each writes.
-4. Open a pull request. Its required checks are `checks`, `python 3.10`, `package` and `DCO`.
+3. Rebuild what the change affects, in this order, and commit what each command writes:
+   - If the test set's sources changed (new judge reviews, new rewrite commits), rebuild the test
+     set with `tools/build_testset.py`, using the command and the pinned commits in
+     [testset/README.md](../testset/README.md#rebuilding-the-set).
+   - If the test set or a calibration file changed, run `python tools/build_calibration.py`.
+   - If a rule, the test set or the calibration set changed, run
+     `python tools/measure.py --write`.
+4. Grade this repository's own pages with the language judge. The checker finds only what a
+   pattern can, and a page can pass it and still fail its reader. Score the model first:
+   `6529-writer judge calibration --voice technical` builds the test, and
+   `6529-writer judge score GRADES --voice technical` must print `calibrated`. Then build the
+   grading prompt for the pages a reader meets, and send it to that model:
+
+   ```bash
+   6529-writer judge prompt --voice technical README.md REVIEWING.md CONTRIBUTING.md SECURITY.md \
+     docs/*.md judge/README.md testset/README.md guide/core.md guide/voices/*.md \
+     skills/6529-writer/SKILL.md
+   ```
+
+   Every page must grade 8 or more. Fix each page below 8 and grade it again. Put the grades in the
+   pull request's description, with the model that gave them.
+5. Open a pull request. Its required checks are `checks`, `python 3.10`, `package` and `DCO`.
    The `checks` job runs the action from the candidate checkout; `python 3.10` runs the tests, and
    `package` installs the package and runs the command from outside the checkout. The
    `Writing (required)` workflow skips this repository: it calls the action at the new tag, which
    does not exist until the pull request merges.
-5. When it merges, tag the merge commit and push the tag:
+6. When it merges, tag the merge commit and push the tag:
 
    ```bash
    git tag -a v0.9.0 -m "6529 Writer 0.9.0"
    git push origin v0.9.0
    ```
 
-6. Create the GitHub release from the tag, with the changelog entry as its notes.
-7. Smoke-test the published tag from outside this checkout. Install it into a fresh environment
+7. Create the GitHub release from the tag, with the changelog entry as its notes.
+8. Smoke-test the published tag from outside this checkout. Install it into a fresh environment
    with `pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"`, then run
-   `6529-writer --version` and `6529-writer check` on a page. Run the CI workflow on `main` once
-   more: it runs the action from the merged commit.
+   `6529-writer --version` and `6529-writer check` on a page. The tag works when `--version`
+   prints `6529-writer` and the new version, and the check prints a count line, such as
+   `0 hits in 0 of 1 files`. Exit status 2 means a usage, config or git error, a named file that
+   is missing, or a file the system refuses to read. Run the CI workflow on `main` once more: it
+   runs the action from the merged commit.
 
-Release tags cannot be moved or deleted, and only maintainers can create them; the repository's tag
-rulesets enforce both. A wrong release is fixed by the next one. The tags are annotated, not signed:
-a release's provenance rests on those rulesets and on GitHub's record of who pushed the tag, and
-nothing downstream can verify a signature on it.
+The repository's tag rulesets keep a release tag from being moved or deleted, with no bypass, and
+let only maintainers create one. Anyone with admin access to the repository can still edit or
+delete those rulesets. To correct a wrong release, publish the next one. The tags are annotated,
+not signed: a release's provenance rests on those rulesets and on GitHub's record of who pushed the
+tag, and nothing downstream can verify a signature on it.
 
 ## Promoting a rule
 
-A flagged rule becomes strict when it clears the strict threshold in
-[precision.md](precision.md) and has run on real pull requests for at least one release. A rule
-with no hits clears that threshold, so it also needs evidence in the strong sources. It needs at
-least 10 hits, on passages from at least 3 different pages or pull requests, and at least 5 passing
-passages in its voices that it stays quiet on. `tools/measure.py --check` fails a strict rule below that bar.
-The rules that were strict before 0.9.0 keep their status, and the precision page lists those that
-fall short. Change the pattern page's status line, regenerate the table, and name the promotion in
-the changelog.
+A flagged rule can become strict once it meets all three conditions:
+
+- It clears the strict threshold in [precision.md](precision.md#thresholds): at most 10% of its
+  hits on passing text, rounded down.
+- It has run on real pull requests for at least one release.
+- It has evidence in the test set's strong sources: the judge's reviews, replacements and graded
+  pages, the 6529 Provenance commits that rewrote pages for these rules, and the hand-made cases.
+  It needs at least 10 hits there, on passages from at least 3 different pages or pull requests,
+  and at least 5 passing passages in its voices that it stays quiet on. A rule with no hits clears
+  the threshold, so the threshold alone says nothing about it.
+
+`python tools/measure.py --check` fails a strict rule below that evidence bar, and a strict rule
+the test set cannot measure. The rules that were strict when 0.9.0 set the bar keep their status:
+the check exempts them from the bar, and [precision.md](precision.md#thresholds) lists those that
+fall short of it.
+
+To promote a rule, change its pattern page's status line, regenerate the table with
+`python tools/measure.py --write`, and name the promotion in the changelog.

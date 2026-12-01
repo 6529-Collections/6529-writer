@@ -8,15 +8,15 @@ can show it.
 
 Readers come to 6529 texts to check them: what a contract stores, what a signer is about to
 approve, what a work shows, when a vote closes. A sentence that does not survive a reader who
-checks it costs the project that reader's trust. Whether a person or a model wrote the sentence
-does not matter. What matters is what the reader loses.
+checks it costs the project that reader's trust, whether a person or a model wrote it.
 
 ## What weighs most
 
 Seven faults stop a text, whatever else it does well:
 
 1. An untrue statement: a claim the record contradicts, or that its cited source shows false. The
-   language judge caps the grade at 1 ([untrue](patterns/untrue.md)).
+   language judge, a language model that grades texts on [the rubric](../judge/rubric.md), caps
+   the grade at 1 ([untrue](patterns/untrue.md)).
 2. A claim nobody checked: a command never run, a flag `--help` does not list, a function the code
    does not have, a number nobody measured ([unchecked](patterns/unchecked.md),
    [unmeasured](patterns/unmeasured.md)).
@@ -24,7 +24,9 @@ Seven faults stop a text, whatever else it does well:
    ([security-claim](patterns/security-claim.md)).
 4. A plan written as if it were built ([plan-as-built](patterns/plan-as-built.md)).
 5. An internal ID, or a reference to a document the reader cannot open ([ids](patterns/ids.md)).
-6. Talk about how the work was done: review rounds, scores, who decided ([process](patterns/process.md)).
+6. Talk about how the work was done: review rounds, scores, which reviewer or agent decided what
+   ([process](patterns/process.md)). A text about a public decision, such as a vote, still names
+   who decided.
 7. An opening that describes the page instead of the subject, or a page that argues against other
    designs before it says what its own does ([opening](patterns/opening.md),
    [defensive-heading](patterns/defensive-heading.md)).
@@ -42,7 +44,8 @@ fact and add none: a replacement may state a fact only if its source states it, 
 Where a fact is missing, write `[fact: what is missing]` for the author to fill, and never publish
 the placeholder.
 
-A claim nobody has checked yet is not untrue. It is unfinished: check it before the text ships.
+A claim that is still unchecked is unfinished. The judge does not cap it as untrue, and the text
+ships only after someone checks it.
 
 ### 2. Describe it as it is today
 
@@ -99,7 +102,7 @@ Each repository keeps a glossary: one term for each idea, and the words it does 
 reason. Use its terms. If the code and a page name one thing differently, say both once, then keep
 to one.
 
-Spell in American English, unless a voice page sets another house spelling. Write dates as
+Spell in American English, unless a voice page sets another spelling rule. Write dates as
 "29 November 2026" in prose and "2026-11-29" in tables and logs. Write times in UTC. Write amounts
 of ether with their unit: 0.06529 ETH.
 
@@ -111,8 +114,8 @@ unless every reader of the page knows it.
 
 ### 10. Plain words
 
-Use the plain word. Never use the banned words below; each flagged word needs a reason you can
-state. Filler that adds nothing goes too.
+Use the plain word. Never use the [banned words](#banned-and-flagged-words), and give each flagged
+word a reason you can state. Filler that adds nothing goes too.
 
 - Bad: "Utilize `setPublisher` in order to leverage a dedicated release key."
 - Good: "Use `setPublisher` to authorize a key that publishes releases."
@@ -142,8 +145,9 @@ squeezing.
 ### 13. Name the actor
 
 Name who does what. Current behavior takes the present tense: "the registry reverts", "the Safe
-signs". A dated act takes the past: "the 6529 Network voted on 3 May". A passive is fine when the actor is unknown or does not matter; it is a fault when
-it hides who decided. Use "we" only for 6529 as an organization. The voice pages say whether to
+signs". A dated act takes the past, as in this invented example: "the 6529 Network voted on
+3 May 2026". A passive is fine when the actor is unknown or does not matter; it is a fault when it
+hides who decided. Use "we" only for 6529 as an organization. The voice pages say whether to
 address the reader as "you".
 
 - Bad: "Mismatches are reported." Who reports them?
@@ -164,8 +168,9 @@ detail". Keep such a phrase only when it says something the sentence otherwise l
 
 ### 15. Numbers over adjectives
 
-Give the number, the size or the limit: "labels of up to 128 bytes", never "short labels"; "the
-vote closes at 18:00 UTC on 4 December", never "the vote closes soon".
+Give the number, the size or the limit: "labels of up to 128 bytes", never "short labels". For an
+invented vote, write "the vote closes at 18:00 UTC on 4 December 2026", never "the vote closes
+soon".
 
 ## Structure
 
@@ -197,8 +202,8 @@ code that runs."
 ### 20. Do not answer objections nobody raised
 
 Do not guess what the reader thinks ("a reviewer is likely to ask", "you might wonder"), and do not
-reassure. State each limit plainly where it belongs: that is information, not defensiveness. Give
-one status line, not a pile of disclaimers.
+reassure. State each limit plainly, once, where it belongs. Give the status in one line
+([disclaimer-pile](patterns/disclaimer-pile.md)).
 
 ### 21. No navigation prose
 
@@ -209,14 +214,14 @@ does navigation.
 ## Patterns that mark machine-written text
 
 Text written on autopilot has tells: words and shapes that stand where a fact should be. Studies of
-large corpora measure their spread. From the excess vocabulary in more than 15 million PubMed abstracts, Kobak and colleagues
-estimate that at least 13.5% of those from 2024 were processed with a language model
-([Science Advances, 2025](https://arxiv.org/abs/2406.07016)). Juzek and Ward find 21 words whose
-rise in scientific abstracts is likely the result of such use
-([COLING 2025](https://aclanthology.org/2025.coling-main.426/)). Those studies describe
-populations. One word in one text says nothing about who wrote it, and a precise "intricate" in a
-description of a drawing can be right. The rules here are about what the reader loses, and the
-pattern pages say when a sentence that matches is right.
+large corpora measure their spread. Kobak and colleagues study the excess vocabulary in more than
+15 million PubMed abstracts. They estimate that at least 13.5% of those from 2024 were processed
+with a language model ([arXiv preprint](https://arxiv.org/abs/2406.07016), published in Science
+Advances in 2025). Juzek and Ward find 21 words whose rise in scientific abstracts is likely the
+result of such use ([COLING 2025](https://aclanthology.org/2025.coling-main.426/)). Those studies
+describe populations. One word in one text says nothing about who wrote it, and a precise
+"intricate" in a description of a drawing can be right. The rules here are about what the reader
+loses, and the pattern pages say when a sentence that matches is right.
 
 | Pattern | Looks like | Write instead | Page |
 | --- | --- | --- | --- |
@@ -300,8 +305,9 @@ These cases come up most often:
 ## Where the rules are enforced
 
 The checker, `6529-writer check`, finds the patterns a regular expression can find. Its strict
-rules fail CI on a changed line, and its flagged rules print a hit for a person to read. To keep a
-line a rule hits, say why in an HTML comment on the line or just before the block:
+rules fail a continuous integration run when they hit a changed line, and its flagged rules print
+a hit for a person to read. To keep a line a rule hits, say why in an HTML comment on the line or
+just before the block:
 
 ```markdown
 <!-- writing: allow defensive-heading, the page exists to compare the two designs -->
@@ -311,5 +317,6 @@ An opt-out says why the rule is wrong for that line. It does not keep a fault be
 takes work.
 
 The checker cannot tell whether a sentence is true, whether a claim overstates, or whether a label
-reads like a museum's. The language judge grades those, on a scale where 8 passes and an untrue
-statement caps the grade at 1 ([the rubric](../judge/rubric.md)).
+reads like a museum's. The [language judge](../judge/README.md) grades those, and a text passes
+at 8. A person runs the judge with `6529-writer judge prompt`, which builds the grading prompt for
+a model.

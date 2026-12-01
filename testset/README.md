@@ -1,7 +1,7 @@
 # The test set
 
-The checker's rules are measured against labelled passages from 6529's own history, so a rule
-earns its status on the text 6529 writes, not on examples made up to fit it. Five rules need input
+The checker's rules are measured against labeled passages from the history of 6529's own
+repositories, so a rule's status rests on text written for 6529's own pages. Five rules need input
 the passages do not hold, and the measurement lists them as not measured.
 `python tools/measure.py --write` measures the rules and writes [docs/precision.md](../docs/precision.md);
 CI fails when that page is stale or a rule fails its threshold.
@@ -18,26 +18,29 @@ CI fails when that page is stale or a rule fails its threshold.
 
 ## Where the passages come from
 
-- `review`: a passage the language judge quoted as failing in a review it posted on a
-  `6529-Collections/6529networkmuseum` pull request on 29 November 2026, labelled with the
-  judge's grade and reason. A passage graded 8 or above is labelled pass.
-- `replacement`: the text the judge wrote to replace a failing passage, labelled pass. A
+- `review`: a passage the language judge quoted in a review it posted on a
+  `6529-Collections/6529networkmuseum` pull request on 29 November 2026, labeled with the judge's
+  grade and reason. A passage graded 8 or above is labeled pass.
+- `replacement`: the text the judge wrote to replace a failing passage, labeled pass. A
   replacement in which the judge marked a missing fact as `[fact: ...]` is a draft, not passing
-  text, and the builder leaves it out (23 of them). In the review of the
-  rendered Museum site, the judge quoted a page's title and first paragraph on one line joined by
-  a dash; the builder splits them back into a heading and a paragraph.
+  text, and the builder leaves it out (23 of them). In the review of the rendered Museum site, the
+  judge quoted a page's title and first paragraph on one line joined by a dash; the builder splits
+  them back into a heading and a paragraph.
 - `page`: a whole Museum page the judge graded in a review's table, read at the commit the review
-  names, labelled pass at 8 or above.
+  names, labeled pass at 8 or above.
 - `git`: a paragraph a commit in `6529-Collections/6529-provenance` or
-  `6529-Collections/6529-provenance-app` removed (labelled fail) or added (labelled pass), from
+  `6529-Collections/6529-provenance-app` removed (labeled fail) or added (labeled pass), from
   commits that rewrote pages for the writing rules. These labels are weaker than the judge's: a
   removed paragraph was not always wrong.
-- `case`: the design page and README openings of 6529 Provenance before and after their rewrites,
-  as that repository's checker tests quote them, and the README after its rewrite.
+- `case`: four passages from 6529 Provenance, labeled fail before a rewrite and pass after it. The
+  opening of its design page before and after its rewrite, and its README before the rewrite of
+  28 November 2026, are quoted from the checker tests of `6529-Collections/6529-provenance-app`.
+  The README's opening and first section after the rewrite come from
+  `6529-Collections/6529-provenance` at commit `17c9649`.
 
 Those five sources are the strong ones: the thresholds rest on them. Three more reach the voices
-they barely cover. Each comes from commits, picked by hand, whose subject says they improved the
-writing, and each labels the old text fail and the new text pass:
+the strong sources barely cover. Each comes from commits, picked by hand, whose subject says they
+improved the writing, and each labels the old text fail and the new text pass:
 
 - `rewrites`: paragraphs of the Markdown files that commits in
   `6529-Collections/6529seize-frontend`, `6529-Collections/6529seize-backend` and
@@ -54,16 +57,17 @@ writing, and each labels the old text fail and the new text pass:
   The other 5, three in Python from Stream and two in TypeScript from the frontend, are in the
   developer voice. All are read as strings: word rules only.
 
-Those commits followed each repository's own conventions, not the 6529 Writer guide, so a rewrite's new text
-can keep a fault the guide names. They count apart, under "Other evidence" on the precision page,
-and never toward a rule's precision threshold. Feature commits, renames and restored wording are
-left out, because there the old text was not worse writing.
+Those commits followed each repository's own conventions, not the 6529 Writer guide, so a commit's
+new text can keep a fault the guide names. They count apart, under "Other evidence" on the
+precision page, and never toward a rule's precision threshold. Feature commits, renames and
+restored wording are left out, because there the old text was not worse writing.
 
-The Museum dedicates its own writing to the public domain under CC0 1.0 (its RIGHTS.md). The 6529
-Provenance repositories and the frontend and backend are licensed under the Apache License 2.0; 6529
-Stream was under the MIT License at the commits used. Only passages from public repositories are in
-the set, and each passage keeps the license of the repository it comes from. For the passages
-from 6529 Stream, the set carries Stream's license notice, the same at all three commits used:
+The Museum dedicates its own writing to the public domain under CC0 1.0, in the `RIGHTS.md` file of
+`6529-Collections/6529networkmuseum`. The 6529 Provenance repositories and the frontend and backend
+are licensed under the Apache License 2.0; 6529 Stream was under the MIT License at the commits
+used. Only passages from public repositories are in the set, and each passage keeps the license of
+the repository it comes from. For the passages from 6529 Stream, the set carries Stream's license
+notice, the same at all three commits used:
 
 ```text
 MIT License
@@ -95,10 +99,10 @@ SOFTWARE.
 writing to use (pass). Each is copied word for word, with its page's address and license. Line
 breaks are joined, links and emphasis are plain text, and code is in backticks. Their labels are
 independent of 6529, so they measure what the rules miss as well as what they hit, in the
-technical, interface, editorial and developer voices. They follow each organisation's house style,
-which differs from the 6529 Writer guide in places, so they count apart, under "Other evidence", and never
-toward a rule's precision threshold. A test of their own, in `tests/test_review_fixes.py`, fails
-when the rules hit more than a fifth of the examples the guides call right in any voice.
+technical, interface, editorial and developer voices. They follow each organization's house style,
+which differs from the 6529 Writer guide in places, so they count apart, under "Other evidence",
+and never toward a rule's precision threshold. A test in `tests/test_review_fixes.py` fails when
+the rules hit more than a fifth of the examples the guides call right in any voice.
 
 | Source | Examples | License |
 | --- | --- | --- |
@@ -136,7 +140,10 @@ python tools/build_testset.py --reviews REVIEWS --museum MUSEUM \
   --comments FRONTEND@c0e2cd59eb0c
 ```
 
-`PROVENANCE`, `PROVENANCE_APP`, `FRONTEND`, `BACKEND` and `STREAM` are clones of
+`REVIEWS` is a folder of review files (`pr-N.md` and the like), each one a comment the judge
+posted on a `6529-Collections/6529networkmuseum` pull request. `MUSEUM` is a clone of
+`6529-Collections/6529networkmuseum` with the reviewed heads fetched. `PROVENANCE`,
+`PROVENANCE_APP`, `FRONTEND`, `BACKEND` and `STREAM` are clones of
 `6529-Collections/6529-provenance`, `6529-provenance-app`, `6529seize-frontend`,
 `6529seize-backend` and `6529-stream`. Join the `--strings` list into one argument.
 
@@ -152,11 +159,12 @@ the judge graded 8 as a whole is one such case. Page rules that read a page's op
 pages only, never on a passage cut from the middle of one. Each passage keeps the path of its file,
 so a rule that treats a README differently sees the name.
 
-The four rulings in `adjudications.jsonl` are 6529 Writer's, made for the owner, who delegated
-them; Codex's review of release 0.2.0 checked the text of the first three again. No person has
-ruled on them yet, and each ruling says so. `tools/measure.py` counts a ruling only when it names
-a passing passage, a rule that hits it, the verdict "fault", who ruled, the date, the line and the
-reason.
+6529 Writer made the four rulings in `adjudications.jsonl`. Under that name, a Claude agent
+maintains this repository and grades for its owner, punk6529 on GitHub, who delegated these
+rulings to it. Codex, OpenAI's coding agent, checked the text of the first three again in its
+review of release 0.2.0. No person has ruled on them yet, and each ruling says so.
+`tools/measure.py` counts a ruling only when it names a passing passage, a rule that hits it, the
+verdict "fault", who ruled, the date, the line and the reason.
 
 ## The faults the judge named
 
@@ -164,23 +172,25 @@ A failing review passage carries the judge's reason, which names its faults: "co
 noun pile; defensive close". `faults.jsonl` maps the words of those reasons to the rules meant to
 catch each fault. For each fault, `tools/measure.py` reports how many failing passages name it and
 how many of those a mapped rule hits. That is recall on the faults the judge named. A fault no
-rule covers is listed as a gap. The map is a reading of the judge's words, made by 6529 Writer, and
-a person can correct it like any other file here.
+rule covers is listed as a gap. 6529 Writer made the map by reading the judge's words, and a
+person can correct it like any other file in this repository.
 
-## What the numbers cannot show
+## Limits of the numbers
 
 - The count is agreement with a passage's label, not proof that a hit is right: a rule that fires
   on a failing passage for the wrong reason still counts as true.
 - Recall counts only the faults the judge named, and only in the curatorial voice, where its
   reviews come from. The judge names the faults that cost the most grade, not every one.
-- Passages from one page, one pull request or one rewrite are not independent, so a rule's count
+- Passages from one page, one pull request or one commit are not independent, so a rule's count
   overstates the evidence behind it.
 - The strong sources hold 417 curatorial, 127 solidity and 68 technical passages, and none in the
-  developer, editorial or interface voices. The rewrites and the calibration passages reach those
-  voices, but their labels are weaker, as the sections above say, so their numbers are questions
-  for a person, not evidence a rule's status can rest on. No passage from the strong sources or
-  from the other repositories' commits is in the editorial voice. It has 17 calibration passages
-  (14 fail, 3 pass) and 107 examples from the public style guides (46 wrong, 61 right).
+  developer, editorial or interface voices. The `rewrites`, `strings` and `comments` sources and
+  the calibration passages reach those voices, but their labels are weaker, so their numbers are
+  questions for a person, and no rule's status rests on them. The editorial voice has no passage
+  from any of the eight sources above. Its evidence is the editorial calibration passages and the
+  public style guides' editorial examples: in release 0.9.0, 20 calibration passages (14 fail,
+  6 pass) and 107 examples (46 wrong, 61 right). The editorial row of the voice table in
+  [docs/precision.md](../docs/precision.md) gives the current total of the two.
 - `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a repository's
   config, a commit message or a whole file; the table marks them "not measured".
 
@@ -190,18 +200,19 @@ a person can correct it like any other file here.
 voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
 that is one interface or log string is read as a string; commit messages are left out, because the
 measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
-for the owner, and Claude agents graded them again blind. The disputed ones have rulings, by the
-owner or by 6529 Writer for the owner, and no person has reviewed the other grades yet. The
-precision page reports them under
-"Other evidence", apart from the thresholds.
+for the owner, and Claude agents graded each of them again, blind, except the ones the owner had
+ruled on. The disputed ones have rulings, by the owner or by 6529 Writer for the owner, and no
+person has reviewed the other grades yet. The precision page reports them under "Other evidence",
+apart from the thresholds.
 
 ## Measuring text from repositories that are not public
 
-Text from a repository that is not public never enters this set, because the set is published. A
-build that writes inside this repository reads only the public repositories that
-[public-sources.json](public-sources.json) lists, and stops on any other clone. To measure the rules
-on other text, build its passages to a file outside any git working tree and read them with
-`--extra`. The builder creates the file's folder if it is missing.
+The set holds text from public repositories only, because the set is published. A build that
+writes inside this repository reads only the public repositories that
+[public-sources.json](public-sources.json) lists, and stops on any other clone. No test checks the
+source of a case added by hand to `cases.jsonl`: if you add one, check that its repository is
+public. To measure the rules on other text, build its passages to a file outside any git working
+tree and read them with `--extra`. The builder creates the file's folder if it is missing.
 
 ```bash
 python tools/build_testset.py --rewrites technical=PRIVATE_REPO@COMMIT,COMMIT --out ~/private/passages.jsonl
@@ -209,9 +220,11 @@ python tools/measure.py --extra ~/private/passages.jsonl
 ```
 
 A build takes `--reviews` and `--museum` both or neither. Without them it is partial, and it
-refuses an `--out` inside any git working tree. A `.git` in the output's folder or a folder above it
-marks one, and so does git; when git cannot tell, the build stops. The builder writes through a new
-file, so an output path that shares a tracked file's contents never changes that file.
+refuses an `--out` inside any git working tree, checked on the path as given and on the path its
+links resolve to. A folder is inside a git working tree when it or a folder above it holds a
+`.git`, or when `git rev-parse --is-inside-work-tree` run in it says so; when git cannot tell, the
+build stops. The builder writes the output to a new file and then moves it onto the output path,
+so an output path that is a hard link to a tracked file never changes that file.
 
 With `--extra`, the measurement prints counts to the terminal only, with no passage text or ID. It
 keys each row by its file and line, and a row it cannot use stops the run with the file, the line
@@ -219,12 +232,13 @@ and the field. It refuses `--write`, `--check` and `--false`, so nothing from th
 page or a commit. A file named with `--extra` that does not exist stops the run with exit status 2.
 
 The tests in `tests/test_review_fixes.py` (`PrivateText`) and `tests/test_measurement_integrity.py`
-check these guards on made-up passages in a temporary folder. The workflow was also run once on this machine, on text from 6529's
-non-public repositories, on 1 December 2026; its counts were read in the terminal and are recorded
-nowhere in this repository.
+check these guards on made-up passages in a temporary folder. The workflow also ran once on text
+from 6529's non-public repositories, on 1 December 2026. Its counts were read in the terminal and
+are recorded nowhere in this repository.
 
 ## Adding a passage
 
-A confirmed false alarm or a missed fault becomes a case: add it to `cases.jsonl` with its source,
-its voice and its label, run the measurement, and commit both. The issue templates ask for what a
-case needs.
+A confirmed false alarm or a missed fault becomes a case: add it to `cases.jsonl` with its origin,
+its voice and its label, run `python tools/measure.py --write`, and commit `cases.jsonl` with the
+rewritten `docs/precision.md`. The false-alarm and missed-fault issue templates ask for the passage
+and a link to where it lives, and the false-alarm template also asks for its voice.

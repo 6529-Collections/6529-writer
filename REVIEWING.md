@@ -1,9 +1,9 @@
 # Reviewing 6529 Writer
 
-6529 Writer decides what text every adopting 6529 repository can merge. A reviewer checks three
-things: that the guide says what the rules do, that each rule finds what its page says it finds,
-and that no strict rule fails text that passes. Read the rows below in order; each names the file
-that owns a fact.
+In a repository that adopts 6529 Writer, its strict rules decide which text can merge. A reviewer
+of 6529 Writer checks three things: that the guide says what the rules do, that each rule finds
+what its page says it finds, and that no strict rule fails text that passes. Read the files below
+in order. Each row names the file that holds a fact.
 
 | Read | Then check |
 | --- | --- |
@@ -13,7 +13,7 @@ that owns a fact.
 | [`src/writer6529/rules.py`](src/writer6529/rules.py) | How each rule finds its hits; every exception names its reason in a comment |
 | [`src/writer6529/check.py`](src/writer6529/check.py), [`config.py`](src/writer6529/config.py) | How a file is read, which voice it gets, and how opt-outs and JSON fields work |
 | [tests/](tests/) | Each rule's cases, the pattern pages' examples run as tests, and the command run in a throwaway repository |
-| [testset/README.md](testset/README.md) and [docs/precision.md](docs/precision.md) | Where the labelled passages come from, and each rule's hits and false hits on them |
+| [testset/README.md](testset/README.md) and [docs/precision.md](docs/precision.md) | Where the labeled passages come from, and each rule's hits and false hits on them |
 | [judge/](judge/) | The rubric, the grading prompt, the calibration set and how a model is checked against it |
 | [docs/ci.md](docs/ci.md), [action.yml](action.yml), [.github/workflows/](.github/workflows/) | How the check runs in CI, and what a pull request in an adopting repository sees |
 | [SECURITY.md](SECURITY.md) | What the checker trusts and its known limits |

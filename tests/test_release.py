@@ -33,7 +33,7 @@ class Release(unittest.TestCase):
     def test_readme_counts_the_test_set(self):
         n = sum(len((ROOT / "testset" / f).read_text(encoding="utf-8").splitlines())
                 for f in ("passages.jsonl", "cases.jsonl"))
-        self.assertIn(f"test set of {n} passages", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn(f"test set of {n:,} passages", (ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_readme_pins_this_release(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")

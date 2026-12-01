@@ -1,20 +1,36 @@
 # 6529 Writer
 
-6529 Writer is the writing guide, the checker and the language judge that 6529 repositories share.
-A repository pins one release. Its CI then checks text against that release's rules, and its
-writers and agents can read the same rules with `6529-writer guide`. The rules are the
-[core guide](guide/core.md) and six voices, one for each kind of text. A pattern page
-for each fault says what it costs the reader and the question to ask, with examples where a
-sentence can show it.
+6529 Writer checks the writing in a 6529 repository before it merges. It finds the words that claim
+nothing, the process talk that belongs in a changelog, and the internal IDs a reader cannot open.
+Given a page with the line "Our robust installer makes setup seamless. Run it as described in D148,
+then restart.", the check prints each rule's question and its hits, and fails:
 
-The checker, `6529-writer check`, finds the faults a regular expression can find, on the lines a
-pull request changes. The [language judge](judge/README.md) grades what no expression can: whether
-a sentence is true, whether a claim overstates, whether a label reads like a museum's. A text
-passes the judge at 8, and an untrue statement caps it at 1.
+```console
+$ 6529-writer check --ask docs/setup.md
 
-Release 0.9.0 is the ninth. 6529 Writer checks its own pages with it, and no other 6529
-repository runs it yet. The judge runs when a person sends its prompt to a model: no
-CI runs it yet, and the review-bot integration is a [proposal](docs/judge-integration.md).
+banned: What is the plain word, or the number, that this word stands in for?
+docs/setup.md:3: banned (strict): robust
+docs/setup.md:3: banned (strict): seamless
+
+ids: What does the number stand for, said in words?
+docs/setup.md:3: ids (strict): D148
+
+3 hits in 1 of 1 files
+```
+
+It has three parts:
+
+- **The guide:** the [core rules](guide/core.md) and six voices, one for each kind of text 6529
+  writes, from interface strings and NatSpec to Museum labels. Each fault has a page that says what
+  it costs the reader and the question to ask.
+- **The checker**, `6529-writer check`: the faults a pattern can find. A strict rule fails the pull
+  request on a line it changes, and a flagged rule prints a note for the author.
+- **The [language judge](judge/README.md):** a prompt that has a model grade a whole text from 1 to
+  10. It grades what no pattern can see: whether a sentence is true, whether a claim overstates,
+  whether a page leads with what its reader needs. A text passes at 8, and an untrue statement caps
+  it at 1.
+
+A repository pins one release, so its CI, its writers and its agents work to the same rules.
 
 ## The voices
 
@@ -91,8 +107,9 @@ also needs Git and pip.
    run the check and the commit-message check as hooks, and one that uses Claude Code can copy the
    [skill](skills/6529-writer/SKILL.md). [docs/ci.md](docs/ci.md) has both.
 
-5. Run `6529-writer check` once on every page, and fix or opt out of what it finds. The changed-line
-   mode keeps old pages from failing new pull requests, so this step can wait.
+5. Run `6529-writer check` once on every page. Fix what it finds, and opt out only where a rule is
+   wrong for the line, with the reason. The changed-line mode keeps old pages from failing new pull
+   requests, so this step can wait.
 
 To move to a later release, change the tag in the workflow, the install line and the pre-commit
 `rev`, and read the [changelog](CHANGELOG.md): a release that makes a rule strict says so.
@@ -117,7 +134,8 @@ To move to a later release, change the tag in the workflow, the install line and
 The check exits 0 when no strict rule hits and 1 when one does. A malformed opt-out comment gives a
 strict `opt-out` hit. A file over 1 MB, or a selected JSON file with invalid syntax, gives a strict
 `unreadable` hit. The check exits 2 for a usage, config or git error, and for a named file that is
-missing, that the system refuses to read, or that links out of the repository. It reads bytes that are not UTF-8 as replacement characters and checks the rest.
+missing, that the system refuses to read, or that links out of the repository. It reads bytes that
+are not UTF-8 as replacement characters and checks the rest.
 
 ## What the checker enforces
 
@@ -139,25 +157,30 @@ closing `-->` fails every run.
 
 ## How the rules are measured
 
-The checker's rules are measured on a test set of 2300 passages from 6529's own history. 612 come
-from strong sources: passages the language judge quoted from Museum pull requests, its
-replacements for them, pages it graded, paragraphs the 6529 Provenance repositories rewrote for
-these rules, and 4 hand-made cases. Of the 224 quoted passages, the judge failed 221 and passed 3.
-The other 1,688 are Markdown paragraphs, interface and Museum site strings, and code comments,
-1,024 of the 1,029 from Solidity, that the frontend, the backend and 6529 Stream rewrote for their
-own reasons. They reach every voice but editorial, and count apart, never toward a rule's
-precision threshold. 308 examples from public style guides (GOV.UK, Google, 18F, Digital.gov)
-measure, on labels independent of 6529, how much the rules catch in the technical, interface,
-editorial and developer voices.
+The checker's rules are measured on a test set of 2,300 passages from 6529's own history.
 
-[docs/precision.md](docs/precision.md) gives each rule's hits and how many landed on text labelled
-as passing. For each fault the judge named, it counts the failing passages that name the fault and
-the ones a rule mapped to that fault hits. A passage counts once, whichever mapped rule hits it,
-so the page gives no such count for a single rule. Five rules need a repository's config, a
-commit message or a whole file, which the set does not hold, and the table marks them
-"not measured". The numbers measure agreement with each passage's label, not whether each hit is
-right. A strict rule is allowed at most 10% of its hits on text that passes, and a new rule ships
-flagged until it clears that bar. The page explains both thresholds.
+612 of them come from strong sources. They are the passages the language judge quoted from Museum
+pull requests, its replacements for them, the pages it graded, the paragraphs the 6529 Provenance
+repositories rewrote for these rules, and 4 hand-made cases. Of the 224 quoted passages, the judge
+failed 221 and passed 3.
+
+The other 1,688 are text that the frontend, the backend and 6529 Stream rewrote for other reasons.
+They are Markdown paragraphs, interface and Museum site strings, and 1,029 code comments, 1,024 of
+them from Solidity. They cover every voice except editorial, and they are reported
+separately, never toward a rule's thresholds. A further 308 examples from public style guides
+(GOV.UK, Google, 18F, Digital.gov), labeled by those guides, show how many faults the rules catch
+in the technical, interface, editorial and developer voices.
+
+[docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
+labeled as passing. For each fault the judge named, it counts the failing passages that name the
+fault and how many of them one of its mapped rules hits. The numbers measure agreement with each
+passage's label, not whether each hit is right. Five rules need a repository's config, a commit
+message or a whole file, which the set does not hold, and the table marks them "not measured".
+
+A strict rule is allowed at most 10% of its hits on text that passes. A new rule ships flagged. To
+become strict it also needs at least 10 hits in the strong sources, from at least 3 different pages
+or pull requests, and a release of use on real pull requests
+([docs/releasing.md](docs/releasing.md#promoting-a-rule)).
 
 ## Layout
 
@@ -166,7 +189,7 @@ flagged until it clears that bar. The page explains both thresholds.
 | `guide/` | The core guide, the six voices and the pattern pages |
 | `judge/` | The rubric, the grading prompt and the calibration set |
 | `src/writer6529/` | The checker and the command, standard library only |
-| `testset/` | The labelled passages the rules are measured against |
+| `testset/` | The labeled passages the rules are measured against |
 | `tools/` | The scripts that build the test set and the calibration set, and measure the rules |
 | `docs/` | Configuration, CI, the organization ruleset, the judge integration, releases |
 | `action.yml`, `.github/workflows/writing.yml` | The composite action and the reusable workflow |
@@ -174,7 +197,17 @@ flagged until it clears that bar. The page explains both thresholds.
 ## Contributing
 
 Report a false alarm, a missed fault or a proposed rule with the issue templates. A maintainer adds
-each confirmed false alarm or missed fault to the test set as a case, and a rule change is agreed
-in its issue before a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains how a change is
-reviewed and merged.
+each confirmed false alarm or missed fault to the test set as a case. Agree on a rule change in its
+issue before you open a pull request, and follow the review and merge rules in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Status
+
+Release 0.9.0 is the current release. This repository runs the checker on its own pages, and no
+other 6529 repository has adopted it yet. The judge runs by hand: a person sends
+`6529-writer judge prompt` to a model that `6529-writer judge score` has checked, and a review bot
+that would run it on every pull request is a [proposal](docs/judge-integration.md).
+
+## License
+
 6529 Writer is licensed under the [Apache License 2.0](LICENSE).
