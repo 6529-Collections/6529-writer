@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--format", choices=("text", "github", "json"), default="text")
     c.add_argument("--json", metavar="FILE", help="also write the hits as JSON")
     c.add_argument("--summary", action="store_true", help="print the counts only")
-    c.add_argument("--ask", action="store_true", help="print each rule's question under its hits")
+    c.add_argument("--ask", action="store_true", help="print each rule's question above its hits")
 
     g = sub.add_parser("guide", help="print the guide for one voice")
     g.add_argument("--voice", required=True, choices=patterns.VOICES)
