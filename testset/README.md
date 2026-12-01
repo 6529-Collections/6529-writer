@@ -1,14 +1,14 @@
 # The test set
 
 The test set holds passages from the history of 6529's own repositories and examples from public
-style guides, each labeled pass or fail. Each is in one of the guide's six voices, such as
-curatorial or developer, and that voice's rules apply to it. The rules of the checker, `6529-writer
-check`, are measured against the set. Each rule has a precision threshold: the largest share of its
-hits allowed on passing text. The thresholds rest only on the five strong sources below, whose
-labels come from the grades of the [language judge](../judge/README.md) and from rewrites made for
-the guide's rules. `python tools/measure.py --write` measures the rules and writes
-[docs/precision.md](../docs/precision.md); CI fails when that page is stale or a rule fails its
-threshold.
+style guides, each labeled pass or fail. Each is in one of the six voices of the [6529 Writer
+guide](../guide/core.md), such as curatorial or developer, and that voice's rules apply to it. The
+rules of the checker, `6529-writer check`, are measured against the set. Each rule has a precision
+threshold: the largest share of its hits allowed on passing text. The thresholds rest only on the
+five [strong sources](#where-the-passages-come-from), whose labels come from the grades of the
+[language judge](../judge/README.md) and from rewrites made for the guide's rules. `python
+tools/measure.py --write` measures the rules and writes [docs/precision.md](../docs/precision.md);
+CI fails when that page is stale or a rule fails its threshold.
 
 The repository's owner is punk6529 on GitHub. The maintaining agent is the Claude agent that keeps
 the repository for the owner; its grades and rulings give its name as "6529 Writer", the project's
@@ -40,8 +40,9 @@ These are the five strong sources:
   names, labeled pass at 8 or above.
 - `git`: a paragraph that a commit in `6529-Collections/6529-provenance` or
   `6529-Collections/6529-provenance-app` removed (labeled fail) or added (labeled pass), in commits
-  that rewrote pages for the writing rules. A removed paragraph was not always wrong, so a few of
-  these labels can be wrong. The thresholds still rest on them, as on the other four strong sources.
+  that rewrote pages for the guide's rules. A removed paragraph was not always wrong, so a `git`
+  fail label can mark text the judge would pass. The thresholds still rest on them, as on the other
+  four strong sources.
 - `case`: four passages from `6529-Collections/6529-provenance`, labeled fail before a rewrite and
   pass after it. They are the opening of its `docs/design.md` before and after a rewrite, its README
   before the rewrite of 28 November 2026, and that README's opening and first section after it. The
@@ -68,7 +69,8 @@ pass:
 - `comments`: code comments rewritten in 6529 Stream's "complete and accurate NatSpec" commit and in
   one frontend commit. The 1,024 Solidity comments, all from Stream, are in the solidity voice. The
   other 5, three in Python from Stream and two in TypeScript from the frontend, are in the developer
-  voice. The measurement reads each one as a string, so only the rules that match words run on it.
+  voice. The measurement reads each one as a string, so the rules that read a whole page, such as
+  `opening`, skip it.
 
 Those commits followed each repository's own conventions, not the 6529 Writer guide, so a commit's
 new text can keep a fault the guide names. The precision page reports their passages under "Other
@@ -80,9 +82,10 @@ text was not worse writing.
 The Museum dedicates its own writing to the public domain under CC0 1.0, in the `RIGHTS.md` file of
 `6529-Collections/6529networkmuseum`. The 6529 Provenance repositories and the frontend and backend
 are licensed under the Apache License 2.0; 6529 Stream was under the MIT License at the commits
-used. Only passages from public repositories are in the set, and each passage keeps the license of
-the repository it comes from. For the passages from 6529 Stream, the set carries Stream's license
-notice, the same at all three commits used:
+used. Each passage from a repository keeps that repository's license. The judge's replacements are
+the judge's own text, and this repository publishes them under its Apache License 2.0. For the
+passages from 6529 Stream, the set carries Stream's license notice, the same at all three commits
+used:
 
 ```text
 MIT License
@@ -168,7 +171,7 @@ python tools/build_testset.py --reviews REVIEWS --museum MUSEUM \
 
 The builder prints each text it leaves out and why: a replacement with a `[fact: ...]` mark, a
 graded page that is missing at the commit its review names, or a page over 40,000 characters. The
-build behind release 0.9.0 left out 42 graded pages as missing.
+build behind release 0.9.0 kept 43 graded pages and left out 42 as missing.
 
 ## How a hit is counted
 
@@ -212,30 +215,29 @@ covers is listed as a gap. The maintaining agent made the map by reading the jud
 
 ## The calibration passages
 
-The maintaining agent graded the calibration passages of the language judge,
-`judge/calibration/passages.jsonl`, on rubric 1.0 for the owner. Codex and Claude agents then graded
-them a second time. [The judge's
-README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) says how often the
-second grade agreed with the first. Where they disagreed, the owner ruled on 22 passages and the
-maintaining agent on 11; `judge/calibration/rulings.jsonl` holds each ruling. No person has reviewed
-the agent's rulings, or its grades on the passages the owner did not rule on.
+`tools/measure.py` also reads the language judge's calibration passages,
+`judge/calibration/passages.jsonl`, in every voice but curatorial, whose passages already come from
+this set. It reads only the agreed ones: passages whose second grade did not dispute the first, or
+that a ruling settled. A grade under 8 counts as fail. The measurement reads a passage that is one
+interface or log string as a string, and leaves out commit messages, because it does not run the
+commit-message check. The precision page reports these passages under "Other evidence".
 
-`tools/measure.py` reads the calibration passages in every voice but curatorial, whose passages
-already come from this set. It reads only the agreed ones: passages whose second grade did not
-dispute the first, or that a ruling settled. A grade under 8 counts as fail. The measurement reads a
-passage that is one interface or log string as a string, and leaves out commit messages, because it
-does not run the commit-message check. The precision page reports these passages under "Other
-evidence".
+The maintaining agent graded these passages first, on rubric 1.0 for the owner, and Codex and Claude
+agents graded them a second time. [The judge's
+README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) says how often the two
+grades agreed. Where they disagreed, the owner ruled on 22 passages and the maintaining agent on 11;
+`judge/calibration/rulings.jsonl` holds each ruling. No person has reviewed the agent's rulings, or
+its grades on the passages the owner did not rule on.
 
 ## Measuring text from repositories that are not public
 
 The set is published, so it holds text from three kinds of source only: public repositories, public
-style guides, and the judge's reviews of text in public 6529 repositories. This repository publishes
-the judge's replacements under its Apache License 2.0. A build that writes inside this repository
-reads only the public repositories that [public-sources.json](public-sources.json) lists, and stops
-on any other clone. No test checks the source of a case added by hand to `cases.jsonl`. To measure
-the rules on other text, build its passages to a file outside any git working tree and read them
-with `--extra`. The builder creates the file's folder if it is missing.
+style guides, and the judge's reviews of text in public 6529 repositories. A build that writes
+inside this repository reads only the public repositories that
+[public-sources.json](public-sources.json) lists, and stops on any other clone. No test checks the
+source of a case added by hand to `cases.jsonl`. To measure the rules on other text, build its
+passages to a file outside any git working tree and read them with `--extra`. The builder creates
+the file's folder if it is missing.
 
 ```bash
 python tools/build_testset.py --rewrites technical=PRIVATE_REPO@COMMIT,COMMIT --out ~/private/passages.jsonl
@@ -269,8 +271,9 @@ alarm or a missed fault, make it a case:
 
 1. Check that the repository the passage comes from is public.
 2. Add one line to `cases.jsonl` with the fields the lines already there use: `id`, `source`
-   (`case`), `voice`, `kind`, `label` (`pass` or `fail`), `grade` (`null`), `text`, `note` and
-   `origin`.
+   (`case`), `voice`, `kind`, `label`, `grade` (`null`), `text`, `note` and `origin`. A false alarm
+   is passing text a rule hit, so its label is `pass`; a missed fault is failing text no rule hit,
+   so its label is `fail`.
 3. Run `python tools/measure.py --write`. It rewrites `docs/precision.md` and exits 0 when every
    rule meets its threshold. When a rule now breaks a threshold, it names the rule under `threshold
    failures:` and exits 1, and CI fails. Fix the rule in the same pull request, or change its status
