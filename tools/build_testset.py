@@ -122,9 +122,15 @@ def check_inputs(specs: list[str], reviews_dir: pathlib.Path | None, museum: pat
 def unpublished(specs: list[str], museum: pathlib.Path | None) -> list[str]:
     """The inputs a build into the repository may not read: clones whose GitHub remote is not in
     testset/public-sources.json, which lists the public repositories the test set draws on."""
-    allowed = set(json.loads(PUBLIC_SOURCES.read_text(encoding="utf-8"))["repositories"])
+    # GitHub reads owner and name without regard to case, so the comparison does too.
+    allowed = {name.casefold() for name in json.loads(PUBLIC_SOURCES.read_text(encoding="utf-8"))["repositories"]}
     repos = [parse_spec(spec)[1] for spec in specs] + ([museum] if museum is not None else [])
-    return [f"{repo} ({github_name(repo) or 'no GitHub remote'})" for repo in repos if github_name(repo) not in allowed]
+    refused = []
+    for repo in repos:
+        name = github_name(repo)
+        if name is None or name.casefold() not in allowed:
+            refused.append(f"{repo} ({name or 'no GitHub remote'})")
+    return refused
 
 
 def write_new(path: pathlib.Path, text: str) -> None:

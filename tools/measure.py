@@ -181,6 +181,8 @@ def adjudications(rows: list[dict], fired: dict[str, list[str]], checker: Checke
         r = by_id.get(x["id"])
         if r is None or r["label"] != "pass" or x["rule"] not in fired.get(x["id"], []):
             raise SystemExit(f"testset/adjudications.jsonl: {key} is not a hit on a passing passage")
+        if not str(x["line"]).isdigit():
+            raise SystemExit(f"testset/adjudications.jsonl: {key}: the line is {x['line']!r}, not a line number")
         spans = [(h["line"], h.get("end", h["line"])) for h in hits_of(r, checker) if h["rule"] == x["rule"]]
         if not any(first <= int(x["line"]) <= last for first, last in spans):
             raise SystemExit(f"testset/adjudications.jsonl: {key} cites line {x['line']}, and the rule hits "

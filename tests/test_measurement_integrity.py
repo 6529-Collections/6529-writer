@@ -85,9 +85,10 @@ class Adjudications(unittest.TestCase):
             try:
                 path.write_text(json.dumps({**ruling, "line": 3}) + "\n", encoding="utf-8")
                 self.assertEqual(measure.adjudications([passage], fired, checker), {("p1", "emdash")})
-                path.write_text(json.dumps({**ruling, "line": 1}) + "\n", encoding="utf-8")
-                with self.assertRaises(SystemExit):
-                    measure.adjudications([passage], fired, checker)
+                for line in (1, "three"):
+                    path.write_text(json.dumps({**ruling, "line": line}) + "\n", encoding="utf-8")
+                    with self.assertRaises(SystemExit):
+                        measure.adjudications([passage], fired, checker)
             finally:
                 measure.ADJUDICATIONS = saved
 
@@ -161,12 +162,20 @@ class Builder(unittest.TestCase):
             self.assertEqual(len(builder.unpublished([f"{repo}@abc"], None)), 1)
             git(repo, "remote", "set-url", "origin", "https://github.com/6529-Collections/6529seize-frontend.git")
             self.assertEqual(builder.unpublished([f"{repo}@abc"], None), [])
+            # GitHub names ignore case.
+            git(repo, "remote", "set-url", "origin", "git@github.com:6529-collections/6529SEIZE-frontend.git")
+            self.assertEqual(builder.unpublished([f"{repo}@abc"], None), [])
 
     def test_a_folder_with_a_git_entry_counts_as_a_working_tree(self):
         # PR2: a `.git` file, as in a linked worktree, settles it without asking git.
         with tempfile.TemporaryDirectory() as d:
             folder = pathlib.Path(d) / "a" / "b"
             folder.mkdir(parents=True)
+            self.assertIs(builder.in_work_tree(folder), False)
+            # A repository beside the output's folders is not above them, so it does not count.
+            sibling = pathlib.Path(d) / "sibling"
+            sibling.mkdir()
+            git(sibling, "init", "-q")
             self.assertIs(builder.in_work_tree(folder), False)
             (pathlib.Path(d) / "a" / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
             self.assertIs(builder.in_work_tree(folder), True)
