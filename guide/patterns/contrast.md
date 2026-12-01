@@ -18,6 +18,7 @@ The checker matches:
 
 - "not just", "not only", "not merely", "it's not X, it's", "not X but" and "less X than", in every voice;
 - a fronted "rather than X,", in every voice;
+- "X is not Y. It is Z", in every voice;
 - in the curatorial, editorial and interface voices also "neither X nor", "rather than" anywhere, "without implying", "as much as it records it", ", but they do not", and "X, not Y" to the end of its clause (", not a fully reconciled accounting.").
 
 A specification scopes and compares on purpose ("from the decoded calldata, not from the calls listed"), so the prose-only forms stay out of the other voices.
