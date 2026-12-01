@@ -40,13 +40,13 @@ one under its own heading.
 5. When it merges, tag the merge commit and push the tag:
 
    ```bash
-   git tag -a v0.8.0 -m "6529 Writer 0.8.0"
-   git push origin v0.8.0
+   git tag -a v0.9.0 -m "6529 Writer 0.9.0"
+   git push origin v0.9.0
    ```
 
 6. Create the GitHub release from the tag, with the changelog entry as its notes.
 7. Smoke-test the published tag from outside this checkout. Install it into a fresh environment
-   with `pip install "git+https://github.com/6529-Collections/6529-writer@v0.8.0"`, then run
+   with `pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"`, then run
    `6529-writer --version` and `6529-writer check` on a page. Run the CI workflow on `main` once
    more: it runs the action from the merged commit.
 
@@ -58,5 +58,10 @@ nothing downstream can verify a signature on it.
 ## Promoting a rule
 
 A flagged rule becomes strict when it clears the strict threshold in
-[precision.md](precision.md) and has run on real pull requests for at least one release. Change its
-pattern page's status line, regenerate the table, and name the promotion in the changelog.
+[precision.md](precision.md) and has run on real pull requests for at least one release. A rule
+with no hits clears that threshold, so it also needs evidence in the strong sources. It needs at
+least 10 hits, on passages from at least 3 different pages or pull requests, and at least 5 passing
+passages in its voices that it stays quiet on. `tools/measure.py --check` fails a strict rule below that bar.
+The rules that were strict before 0.9.0 keep their status, and the precision page lists those that
+fall short. Change the pattern page's status line, regenerate the table, and name the promotion in
+the changelog.

@@ -38,13 +38,16 @@ class Calibration(unittest.TestCase):
             self.assertRegex(r["id"], r"^c[0-9a-f]{10}$")
 
     def test_scored_passages_cover_both_sides_in_every_voice(self):
+        # A model is judged on each class apart, so each voice needs enough of both (T78).
         by_voice = collections.defaultdict(list)
         for r in judge.scored(ROOT):
             by_voice[r["voice"]].append(r["grade"])
         for voice in patterns.VOICES:
             grades = by_voice[voice]
-            self.assertGreaterEqual(len(grades), MIN_SCORED_PER_VOICE, voice)
-            self.assertTrue(any(g >= 8 for g in grades) and any(g < 8 for g in grades), voice)
+            with self.subTest(voice=voice):
+                self.assertGreaterEqual(len(grades), MIN_SCORED_PER_VOICE)
+                self.assertGreaterEqual(sum(g >= 8 for g in grades), judge.MIN_PER_CLASS)
+                self.assertGreaterEqual(sum(g < 8 for g in grades), judge.MIN_PER_CLASS)
 
     def test_examples_are_never_scored_and_every_voice_has_some(self):
         scored = {r["id"] for r in judge.scored(ROOT)}

@@ -94,6 +94,31 @@ class Adjudications(unittest.TestCase):
                 measure.ADJUDICATIONS = saved
 
 
+class Promotion(unittest.TestCase):
+    """T77: a rule becomes strict only on enough independent evidence."""
+
+    def rule(self, id_: str):
+        import types
+        return types.SimpleNamespace(id=id_, checked=True, status="strict", voices=frozenset({"technical"}))
+
+    def test_a_new_strict_rule_needs_hits_sources_and_quiet_passes(self):
+        table = {"newrule": {"all": (3, 0, 0)}, "banned": {"all": (0, 0, 0)}}
+        found = {"newrule": self.rule("newrule"), "banned": self.rule("banned")}
+        thin = {"newrule": (3, 2, 40), "banned": (0, 0, 40)}
+        problems = measure.thresholds(table, found, thin)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("`newrule` is strict on 3 hits from 2 pages", problems[0])
+        enough = {"newrule": (12, 3, 5), "banned": (0, 0, 40)}
+        self.assertEqual(measure.thresholds(table, found, enough), [])
+
+    def test_hits_from_one_page_count_as_one_source(self):
+        strong = [{**row("a"), "origin": "repo@abc docs/page.md:3"}, {**row("b"), "origin": "repo@abc docs/page.md:9"},
+                  {**row("c", label="pass"), "origin": "repo@abc docs/other.md"}]
+        fired = {"a": ["banned"], "b": ["banned"], "c": []}
+        found = {"banned": self.rule("banned")}
+        self.assertEqual(measure.evidence(strong, fired, found)["banned"], (2, 1, 1))
+
+
 class Faults(unittest.TestCase):
     def test_a_pile_of_verbs_is_not_a_noun_pile(self):
         # T08

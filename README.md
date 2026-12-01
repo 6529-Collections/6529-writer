@@ -12,7 +12,7 @@ pull request changes. The [language judge](judge/README.md) grades what no expre
 a sentence is true, whether a claim overstates, whether a label reads like a museum's. A text
 passes the judge at 8, and an untrue statement caps it at 1.
 
-Release 0.8.0 is the eighth. 6529 Writer checks its own pages with it, and no other 6529
+Release 0.9.0 is the ninth. 6529 Writer checks its own pages with it, and no other 6529
 repository runs it yet. The judge runs when a person sends its prompt to a model: no
 CI runs it yet, and the review-bot integration is a [proposal](docs/judge-integration.md).
 
@@ -65,7 +65,7 @@ also needs Git and pip.
      contents: read
    jobs:
      writing:
-       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.8.0
+       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.9.0
    ```
 
    It checks the lines the pull request changes. Strict hits fail the job and show as errors on
@@ -83,7 +83,7 @@ also needs Git and pip.
 4. Install the command where people write:
 
    ```bash
-   pip install "git+https://github.com/6529-Collections/6529-writer@v0.8.0"
+   pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"
    6529-writer check --diff origin/main
    ```
 

@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+## 0.9.0 (2026-12-01)
+
+The owner's answers to Codex's two open design questions: how much evidence a strict rule needs, and
+how many references a voice needs before a model can be called calibrated in it.
+
+### Evidence for a strict rule
+
+- A rule becomes strict only with evidence in the strong sources, as well as the precision bound:
+  at least 10 hits, on passages from at least 3 different pages or pull requests, and at least 5
+  passing passages in its voices that it stays quiet on. A rule with no hits clears the precision
+  bound alone. `tools/measure.py --check` fails a strict rule below the bar. The 19 rules strict
+  before this release keep their status, and the precision page lists the 15 below it. The owner
+  adopted this answer to Codex's T77.
+
+### Calibrating a model
+
+- `judge score` calibrates a voice only when the model passes at least 80% of its passing
+  references and fails at least 80% of its failing ones, and the voice has at least 5 scored
+  passages of each. A voice with 2 passing texts among 11 could hide a miss behind 91% same-side
+  agreement. The command names every passage the model put on the other side of 8. The owner
+  adopted this answer to Codex's T78.
+- The calibration set takes the 12 shortest pages the judge passed, up to 5,000 characters, so the
+  curatorial voice has 8 scored passing passages.
+- 16 new passing passages from public 6529 repositories give the other voices enough references:
+  commit messages, NatSpec and custom errors, setup and reference sections, interface strings, a
+  changelog entry and two repository policies. 6529 Writer graded them for the owner, and a fresh
+  Claude agent graded them again blind. It agreed within one point on all 16 and on the side of 8
+  on 14. 6529 Writer ruled on the 2 it disputed and took its grade. Each voice now has at least 5
+  scored passing passages and 10 failing ones. The set holds 149 passages, all agreed, with 124
+  scored.
+
 ## 0.8.0 (2026-12-01)
 
 The fixes from Codex's review of 0.5.0 and of pull request 14, and a blind second grade for every

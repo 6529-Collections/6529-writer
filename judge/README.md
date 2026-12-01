@@ -10,7 +10,7 @@ museum's. A text passes at 8, and an untrue statement caps it at 1.
 grades against the calibration set. It runs no model itself. A person sends the prompt to a model
 and checks the facts the answer rests on. The rubric, the prompt and the calibration set change
 only in a 6529 Writer release, so a repository that pins a release pins the judge too. Rubric 1.0
-ships with 6529 Writer 0.8.0.
+ships with 6529 Writer 0.9.0.
 
 ## Build a prompt for a text
 
@@ -36,7 +36,7 @@ fills each mark from the record.
 
 ## Check that a model grades like the judge
 
-The calibration set, `calibration/passages.jsonl`, holds 129 graded texts in the six voices. Before
+The calibration set, `calibration/passages.jsonl`, holds 149 graded texts in the six voices. Before
 a person relies on a model as the judge, check that the model gives the same grades in the voices
 that matter:
 
@@ -54,15 +54,22 @@ with:
 
 - the mean distance from the reference grades;
 - the share of passages on the same side of the pass mark;
-- how many passages the model passed that the reference fails, and how many it failed that the
-  reference passes.
+- the share of passing references the model also passes, and the share of failing references it
+  also fails.
 
-Below those lines it names each truth control the model did not grade 1, and up to ten of the
-passages furthest from their reference grade. A passage on the other side of the pass mark can be
-left out of those ten. It prints no total over all voices.
+Below those lines it names each truth control the model did not grade 1 and every passage the
+model put on the other side of 8. Then come the passages furthest from their reference grade, up
+to ten lines in all. It prints no total over all voices.
 
-A model is calibrated when, in every voice scored, the mean distance is at most 1.0 and at least
-90% of passages fall on the same side of 8, and every truth control gets 1.
+A model is calibrated when, in every voice scored:
+
+- the mean distance is at most 1.0, and at least 90% of passages fall on the same side of 8;
+- the model passes at least 80% of the passing references and fails at least 80% of the failing
+  ones, so a voice with few passing texts cannot hide a miss among many failing ones;
+- the voice has at least 5 scored passing and 5 scored failing passages; with fewer, the line ends
+  `TOO FEW REFERENCES` and the voice does not calibrate;
+
+and every truth control gets 1.
 
 The command exits 0 when the model is calibrated, and 1 when its grades are valid but miss the
 bar. A file that leaves out a scored passage gets 1: the model is not calibrated on a passage it
@@ -78,24 +85,28 @@ Run it again when you change the model or the 6529 Writer release.
 
 | Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
-| curatorial | 38 | 1 to 9 | 32 | 6 | The language judge, in its reviews of Museum pull requests on 29 November 2026; 12 by the owner's ruling, one by 6529 Writer |
-| developer | 19 | 3 to 10 | 14 | 5 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 1 by 6529 Writer's |
-| solidity | 19 | 1 to 9 | 15 | 4 | 6529 Writer, on rubric 1.0; 1 by 6529 Writer's ruling |
-| technical | 17 | 1 to 9 | 14 | 3 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 3 by 6529 Writer's |
-| interface | 19 | 2 to 9 | 15 | 4 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 1 by 6529 Writer's |
-| editorial | 17 | 3 to 9 | 14 | 3 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 2 by 6529 Writer's |
+| curatorial | 42 | 1 to 9 | 36 | 6 | The language judge, in its reviews of Museum pull requests on 29 November 2026; 12 by the owner's ruling, one by 6529 Writer |
+| developer | 23 | 3 to 10 | 18 | 5 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 1 by 6529 Writer's |
+| solidity | 22 | 1 to 9 | 18 | 4 | 6529 Writer, on rubric 1.0; 1 by 6529 Writer's ruling |
+| technical | 20 | 1 to 9 | 17 | 3 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 3 by 6529 Writer's |
+| interface | 22 | 2 to 9 | 18 | 4 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 1 by 6529 Writer's |
+| editorial | 20 | 3 to 9 | 17 | 3 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 2 by 6529 Writer's |
 
 The curatorial passages are texts the judge graded on Museum pull requests, with its reasons and
-replacements. The 91 passages of the other voices are real texts from public 6529 repositories:
+replacements. The 107 passages of the other voices are real texts from public 6529 repositories:
 commit messages, comments, errors, NatSpec, documentation, site strings, release notes and
-governance records. 6529 Writer graded them on 29 November 2026, on rubric 1.0, because the owner
-delegated the grading. The owner ruled on the 10 of them that a second opinion disputed.
+governance records. 6529 Writer graded 91 of them on 29 November 2026, on rubric 1.0, because the
+owner delegated the grading. The owner ruled on the 10 of them that a second opinion disputed. For
+0.9.0, 6529 Writer graded 16 more on 1 December 2026, all chosen to pass, so that every voice has
+at least 5 scored passing passages.
 
 On 1 December 2026 two Claude agents graded again, blind, the 82 passages 6529 Writer had graded.
 They read the rubric, the prompt, the guide and each passage with its context, and never the first
 grade. They agreed within one point on 79 and on the side of 8 on 74. 6529 Writer ruled on the 8
-they disputed, for the owner, after a second look. No person has reviewed these grades yet. Each
-passage says who graded it in its `graded_by` field.
+they disputed, for the owner, after a second look. A third agent graded the 16 passages of 0.9.0
+blind in the same way. It agreed within one point on all 16 and on the side of 8 on 14, and 6529
+Writer took its grade on the 2 it disputed. No person has reviewed these grades yet. Each passage
+says who graded it in its `graded_by` field.
 
 Each passage has a status:
 
@@ -104,12 +115,12 @@ Each passage has a status:
 - **disputed**: a second opinion, in `opinions`, differs by two or more or falls on the other side
   of 8. A disputed passage stays in the file for a person to rule on, and stays out of the score
   and out of the examples. Codex's review of release 0.2.0 gave 37 second opinions, and the blind
-  grading of 1 December 2026 gave 82.
+  gradings of 1 December 2026 gave 98.
 
 On 1 December 2026 the owner ruled on the 22 passages Codex's opinions had left disputed: Codex's
 grade won 18 of them, and 6529 Writer's first grade won 4. 6529 Writer's 8 rulings on the blind
 grading followed the blind grade on 5, the first grade on 2, and gave one a grade between the two.
-Every passage in release 0.8.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
+Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade and the evidence.
 
 A passage's `context` says where the text sits, and for some passages it also gives the fact from

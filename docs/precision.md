@@ -4,12 +4,12 @@
 rules, not this page; CI fails when it is stale. -->
 
 The test set holds 2300 passages: 612 from the strong sources the thresholds rest on, and 1688 from rewrites in other
-repositories. The measurement also reads 86 graded calibration passages and 308 examples from public style guides. In all, 1365 fail and 1329 pass.
+repositories. The measurement also reads 101 graded calibration passages and 308 examples from public style guides. In all, 1366 fail and 1343 pass.
 [testset/README.md](../testset/README.md) says where each one comes from and how it is labelled.
 
 | Source | Fail | Pass |
 | --- | --- | --- |
-| calibration | 63 | 23 |
+| calibration | 64 | 37 |
 | case | 2 | 2 |
 | comments | 464 | 565 |
 | git | 57 | 134 |
@@ -22,11 +22,11 @@ repositories. The measurement also reads 86 graded calibration passages and 308 
 
 | Voice | Fail | Pass |
 | --- | --- | --- |
-| developer | 326 | 142 |
-| solidity | 507 | 663 |
-| technical | 97 | 117 |
-| interface | 118 | 121 |
-| editorial | 59 | 65 |
+| developer | 326 | 145 |
+| solidity | 507 | 666 |
+| technical | 97 | 120 |
+| interface | 118 | 124 |
+| editorial | 60 | 67 |
 | curatorial | 258 | 221 |
 
 ## Each rule
@@ -189,7 +189,7 @@ comments from the frontend, fall in no column.
 | `filler` | - | 0.00 (8) | - | - | - | - | - |
 | `flagged` | 1.00 (9) | 0.93 (14) | 0.60 (5) | 0.43 (7) | - | 1.00 (2) | 0.55 (11) |
 | `gas-figure` | 1.00 (1) | - | - | 0.50 (12) | - | - | - |
-| `heading-shape` | 1.00 (1) | - | - | - | - | - | - |
+| `heading-shape` | 1.00 (2) | - | - | - | - | - | - |
 | `hedge` | 0.75 (12) | 0.85 (78) | 1.00 (1) | 0.42 (93) | 0.00 (1) | - | 0.58 (24) |
 | `ids` | - | 0.57 (35) | - | 0.50 (2) | - | - | - |
 | `long` | 1.00 (2) | 0.69 (114) | - | 0.45 (89) | 0.00 (1) | - | 1.00 (1) |
@@ -197,7 +197,7 @@ comments from the frontend, fall in no column.
 | `nested` | 1.00 (1) | - | - | - | - | - | - |
 | `overclaim` | 0.00 (1) | 1.00 (1) | - | 0.50 (2) | - | - | - |
 | `parallel` | 0.00 (1) | 0.45 (11) | - | - | - | - | - |
-| `passive` | 0.73 (11) | - | - | - | - | - | 0.75 (20) |
+| `passive` | 0.75 (12) | - | - | - | - | - | 0.75 (20) |
 | `permanence` | - | - | - | 0.60 (5) | - | - | - |
 | `process` | 0.00 (1) | 0.78 (27) | - | 1.00 (12) | - | - | - |
 | `refs` | - | 0.75 (4) | - | 0.50 (2) | - | - | - |
@@ -243,4 +243,27 @@ hits are wrong than right, and the voice's pattern page says the judge grades th
 
 A new rule ships flagged. It becomes strict when it clears the strict threshold on this set and has
 run on real pull requests for at least one release, in a release whose changelog names the promotion
-([releasing.md](releasing.md#promoting-a-rule)).
+([releasing.md](releasing.md#promoting-a-rule)). A rule with no hits clears that threshold, so it
+also needs evidence. It needs at least 10 hits in the strong sources, on passages from at least
+3 different pages or pull requests. It also needs at least 5 passing passages in its
+voices that it stays quiet on.
+
+The rules that were strict before 0.9.0 set that bar keep their status. These fall short of it:
+
+| Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |
+| --- | --- | --- | --- |
+| `banned` | 0 | 0 | 326 |
+| `defensive-heading` | 0 | 0 | 326 |
+| `disclaimer-pile` | 4 | 4 | 326 |
+| `emoji` | 0 | 0 | 326 |
+| `exclaim` | 0 | 0 | 326 |
+| `ids` | 2 | 2 | 325 |
+| `mind-reading` | 1 | 1 | 326 |
+| `negative-close` | 3 | 3 | 326 |
+| `opening` | 1 | 1 | 326 |
+| `opening-caveat` | 1 | 1 | 326 |
+| `pointer-ending` | 1 | 1 | 326 |
+| `process` | 0 | 0 | 326 |
+| `self-reference` | 9 | 6 | 326 |
+| `slogan-opener` | 1 | 1 | 136 |
+| `what-why` | 1 | 1 | 326 |

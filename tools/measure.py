@@ -45,6 +45,20 @@ STRICT_MAX_FP = 0.10
 # once it has this many hits in that voice.
 FLAGGED_MIN_PRECISION = 0.5
 FLAGGED_MIN_HITS = 5
+# A rule becomes strict only on enough independent evidence in the strong sources: this many hits,
+# on passages from this many different pages or pull requests, and this many passing passages in
+# its voices that it stays quiet on. A zero-hit rule clears the precision bound, so the bound alone
+# says nothing about a rule nobody has tested.
+PROMOTION_MIN_HITS = 10
+PROMOTION_MIN_SOURCES = 3
+PROMOTION_MIN_QUIET = 5
+# The rules that were strict when 0.9.0 set that bar. They keep their status; the precision page
+# lists those with less evidence than the bar asks.
+STRICT_BEFORE_THE_BAR = frozenset({
+    "banned", "defensive-heading", "disclaimer-pile", "emdash", "emoji", "exclaim", "glossary", "ids",
+    "mind-reading", "negative-close", "opening", "opening-caveat", "opt-out", "pointer-ending", "process",
+    "self-reference", "slogan-opener", "unreadable", "what-why",
+})
 # Rules that need the whole page: measured on whole pages only, never on a passage cut from one.
 # Rules no passage in the set can exercise: they need a repository's config, a commit message, an
 # opt-out comment or an unreadable file. The table says so instead of reporting zero hits.
@@ -278,7 +292,7 @@ def allowed_fp(hits: int) -> int:
     return math.floor(STRICT_MAX_FP * hits)
 
 
-def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
+def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -> str:
     counts = collections.Counter((r["source"], r["label"]) for r in rows)
     voices = collections.Counter((r["voice"], r["label"]) for r in rows)
     lines = [
@@ -421,15 +435,50 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
         "",
         "A new rule ships flagged. It becomes strict when it clears the strict threshold on this set and has",
         "run on real pull requests for at least one release, in a release whose changelog names the promotion",
-        "([releasing.md](releasing.md#promoting-a-rule)).",
+        "([releasing.md](releasing.md#promoting-a-rule)). A rule with no hits clears that threshold, so it",
+        f"also needs evidence. It needs at least {PROMOTION_MIN_HITS} hits in the strong sources, on passages from at least",
+        f"{PROMOTION_MIN_SOURCES} different pages or pull requests. It also needs at least {PROMOTION_MIN_QUIET} passing passages in its",
+        "voices that it stays quiet on.",
         "",
     ]
+    thin = sorted((i, e) for i, e in (ev or {}).items() if i in STRICT_BEFORE_THE_BAR and below_the_bar(e))
+    if thin:
+        lines += [
+            "The rules that were strict before 0.9.0 set that bar keep their status. These fall short of it:",
+            "",
+            "| Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |",
+            "| --- | --- | --- | --- |",
+        ] + [f"| `{i}` | {h} | {src} | {q} |" for i, (h, src, q) in thin] + [""]
     if problems:
         lines += ["## Rules that fail a threshold", ""] + [f"- {p}" for p in problems] + [""]
     return "\n".join(lines)
 
 
-def thresholds(table, found) -> list[str]:
+def source_of(r: dict) -> str:
+    """The page or pull request a passage comes from: its origin without a line number. Passages
+    from one page are not independent evidence."""
+    return re.sub(r":[0-9]+$", "", r["origin"])
+
+
+def evidence(strong: list[dict], fired: dict[str, list[str]], found) -> dict[str, tuple[int, int, int]]:
+    """For each measured strict rule: its hits on the strong sources, the pages or pull requests
+    those hits come from, and the passing passages in its voices it stays quiet on."""
+    out = {}
+    for p in found.values():
+        if not p.checked or p.status != "strict" or p.id in NOT_MEASURED:
+            continue
+        hit = [r for r in strong if p.id in fired[r["id"]]]
+        quiet = sum(1 for r in strong if r["label"] == "pass" and r["voice"] in p.voices and p.id not in fired[r["id"]])
+        out[p.id] = (len(hit), len({source_of(r) for r in hit}), quiet)
+    return out
+
+
+def below_the_bar(e: tuple[int, int, int]) -> bool:
+    hits, sources, quiet = e
+    return hits < PROMOTION_MIN_HITS or sources < PROMOTION_MIN_SOURCES or quiet < PROMOTION_MIN_QUIET
+
+
+def thresholds(table, found, ev: dict[str, tuple[int, int, int]] | None = None) -> list[str]:
     problems = []
     for p in found.values():
         if not p.checked:
@@ -437,6 +486,11 @@ def thresholds(table, found) -> list[str]:
         tp, fp, _ = table[p.id]["all"]
         if p.status == "strict" and fp > allowed_fp(tp + fp):
             problems.append(f"`{p.id}` is strict with {fp} false hits of {tp + fp}; at most {allowed_fp(tp + fp)} are allowed")
+        e = (ev or {}).get(p.id)
+        if p.status == "strict" and e and below_the_bar(e) and p.id not in STRICT_BEFORE_THE_BAR:
+            problems.append(f"`{p.id}` is strict on {e[0]} hits from {e[1]} pages or pull requests, quiet on {e[2]} "
+                            f"passing passages; becoming strict needs {PROMOTION_MIN_HITS} hits from "
+                            f"{PROMOTION_MIN_SOURCES} and {PROMOTION_MIN_QUIET} quiet")
         if p.status == "flagged":
             for voice in sorted(p.voices):
                 tp_v, fp_v, _ = table[p.id][voice]
@@ -515,10 +569,11 @@ def main(argv: list[str]) -> int:
         i = 0 if r["label"] == "fail" else 2
         cell[i] += 1
         cell[i + 1] += bool(fired[r["id"]])
-    problems = thresholds(table, found)
+    ev = evidence(strong, fired, found)
+    problems = thresholds(table, found, ev)
     faults, named = named_faults(rows, found)
     text = render(rows, table, found, problems, render_recall(faults, named, fired, len(unmatched_reasons(rows, faults)),
-                                                           sum(r['source'] == 'review' and r['label'] == 'fail' for r in rows)), (calibration, rewrites, guides, coverage))
+                                                           sum(r['source'] == 'review' and r['label'] == 'fail' for r in rows)), (calibration, rewrites, guides, coverage), ev)
     if a.false:
         by_id = {r["id"]: r for r in rows}
         for i in false_hits.get(a.false, []):
