@@ -10,9 +10,9 @@ holds where they do not override it.
 
 ## Describe only what the work shows, and check it against the media
 
-Every sentence about what a photograph, a video or a generative work shows (direction, colour,
-people, what happens and for how long) is checked against the work itself, at the exact token or
-edition, not only against other texts. A description the media contradicts is untrue, and an
+Every sentence about what a photograph, a video or a generative work shows is checked against the
+work itself, at the exact token or edition, not only against other texts. That covers direction,
+colour, people, what happens and for how long. A description the media contradicts is untrue, and an
 untrue statement caps the text at 1. Close looking is selective: name the formal relations that
 drive the work, not an inventory. For a time-based work, describe its behavior over time.
 
@@ -66,10 +66,13 @@ to follow a text. Research metadata (version, status, research cutoff) goes unde
 
 ## Strings and their order
 
-- Tombstone, each on its own line: the artist, with nationality and dates where known; the
-  *Title* in italics and the date of the work; the medium at the level of the artwork, material
-  first, then the token; the edition; the object number; the credit line, ending with the year
-  the Museum acquired the work.
+- Tombstone, each on its own line:
+  - the artist, with nationality and dates where known;
+  - the *Title* in italics, and the date of the work;
+  - the medium at the level of the artwork, material first, then the token;
+  - the edition;
+  - the object number;
+  - the credit line, ending with the year the Museum acquired the work.
 - Caption: artist, *Title*, date. Credit and copyright go on a second, smaller line.
 - Status words for works and acquisitions: In the Collection, Coming, Proposed. For decisions:
   Adopted, Not adopted, Open. Nothing else, and never a sentence.

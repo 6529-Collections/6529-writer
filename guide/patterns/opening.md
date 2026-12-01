@@ -14,4 +14,9 @@ Ask: What is the first fact about the subject that this reader needs?
 
 The Flag and Better rows are the design page of 6529 Provenance before and after its rewrite.
 
-The checker matches: In the first paragraph after the H1: "this page", "this document", "below", "the following" or "here you"; a first sentence that starts with Why, How, What, Which or Who, or ends with a question mark; a first sentence of six content words or fewer that repeats the title; or a paragraph whose link text is 40% or more of its words.
+The checker matches, in the first paragraph after the H1:
+
+- "this page", "this document", "below", "the following" or "here you";
+- a first sentence that starts with Why, How, What, Which or Who, or ends with a question mark;
+- a first sentence of six content words or fewer that repeats the title;
+- link text that is 40% or more of the paragraph's words.

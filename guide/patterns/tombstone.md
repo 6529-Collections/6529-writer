@@ -2,7 +2,16 @@
 
 > Rule `tombstone` · judge only · curatorial
 
-A tombstone gives, each on its own line: the artist with nationality and dates where known; the title in italics with the work's date; the medium at the level of the artwork, material first, then the token; the edition; the object number; the credit line ending with the year the Museum acquired the work. A caption is artist, *Title*, date, with credit and copyright on a second, smaller line.
+A tombstone gives, each on its own line:
+
+- the artist, with nationality and dates where known;
+- the title in italics, with the work's date;
+- the medium at the level of the artwork, material first, then the token;
+- the edition;
+- the object number;
+- the credit line, ending with the year the Museum acquired the work.
+
+A caption is artist, *Title*, date, with credit and copyright on a second, smaller line.
 
 Ask: Is every line in its place, and is every line true?
 

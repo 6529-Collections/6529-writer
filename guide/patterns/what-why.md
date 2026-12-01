@@ -13,4 +13,4 @@ Ask: What is the one fact about the system that the sentence was built to avoid 
 
 Examples are illustrative.
 
-The checker matches: A verb such as "says", "gives", "lists" or "explains" with "what" or "how" on one side of a semicolon and "why" or "reasons" on the other.
+The checker matches a sentence split by a semicolon, with a verb such as "says", "gives", "lists" or "explains". One side holds "what" or "how", and the other "why" or "reasons".

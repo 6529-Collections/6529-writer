@@ -1,7 +1,7 @@
 # Interface
 
-Strings in an app are read in passing, often once, by someone in the middle of a task: a button, a
-heading, a status, an error, an empty state, alt text, a page title, a meta description. Each one
+Strings in an app are read in passing, often once, by someone in the middle of a task. They are
+buttons, headings, statuses, errors, empty states, alt text, page titles and meta descriptions. Each one
 has a job and a shape, and the judge grades them string by string. The core guide holds where it
 fits a string; the sentence-length and paragraph rules do not apply to a two-word label.
 

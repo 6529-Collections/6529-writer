@@ -14,4 +14,4 @@ Ask: What specific thing does the phrase stand in for?
 
 Examples are illustrative.
 
-The checker matches: The phrases above and their close variants; "stands as a"; "through the lens of"; "in an age of"; "multifaceted"; "a beacon of".
+The checker matches the phrases above and their close variants, and "stands as a", "through the lens of", "in an age of", "multifaceted" and "a beacon of".

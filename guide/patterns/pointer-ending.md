@@ -14,4 +14,4 @@ Ask: What fact would end the paragraph if the link were not there?
 
 The Flag row is from the checker's tests in 6529 Provenance.
 
-The checker matches: Two or more paragraphs in one section whose last sentence starts "Read", "See" or "Go to" a link, or names a link and then "lists", "gives", "explains" or "covers".
+The checker matches two or more paragraphs in one section whose last sentence points elsewhere. That sentence starts "Read", "See" or "Go to" before a link, or names a link and then "lists", "gives", "explains" or "covers".

@@ -17,8 +17,8 @@ The Bad and Good rows above are illustrations: the events in them did not happen
 ## A proposal states the decision, the cost and the vote
 
 A governance proposal says what will be decided, the options and the criterion that separates
-them, what each costs and who pays, who votes, how, and when the vote closes, with a date and a
-time in UTC. Name who proposes it. A proposal does not argue against objections nobody raised; it
+them, and what each costs and who pays. It says who votes, how, and when the vote closes, with a
+date and a time in UTC. Name who proposes it. A proposal does not argue against objections nobody raised; it
 states each known risk once, beside the decision it changes.
 
 ## Release notes say what a reader can do now

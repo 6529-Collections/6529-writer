@@ -137,7 +137,7 @@ bot's GitHub App needs the `statuses: write` permission for it, added to the man
 | An untrue statement | failure | "1/10: untrue statement (8 before the cap)" |
 | A source or media file a text names is missing | error | "missing source: <path>" |
 | Over the budget cap | error | "over the budget: not graded" |
-| The pass could not run | error | the reason, in one line |
+| The pass did not run | error | the reason, in one line |
 
 The status is for one snapshot: the head commit, with the title and description as they were
 when the pass started. The pass makes one call per voice, so a snapshot has one validated answer

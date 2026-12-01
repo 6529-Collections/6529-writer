@@ -14,6 +14,10 @@ Ask: What is known, said plainly?
 
 The Flag and Better rows are from the Museum's language rubric.
 
-The checker matches: "does not claim", "does not infer", "makes no claim", "without claiming", "does not imply", "without treating", and the same with "do not" and "did not"; what a decision or record says it does not do: "does not itself accept, acquire or accession", "does not constitute", "does not alter", "does not govern", "does not limit", "makes no assertion", "creates no obligation", "No CC0 dedication asserted", "without asserting", "is not represented as"; and a status given as what it is not: "not a completed", "not a newly authenticated", "not a fully reconciled".
+The checker matches:
+
+- "does not claim", "does not infer", "makes no claim", "without claiming", "does not imply" and "without treating", and the same with "do not" and "did not";
+- what a decision or record says it does not do: "does not itself accept, acquire or accession", "does not constitute", "does not alter", "does not govern", "does not limit", "makes no assertion", "creates no obligation", "No CC0 dedication asserted", "without asserting" and "is not represented as";
+- a status given as what it is not: "not a completed", "not a newly authenticated", "not a fully reconciled".
 
 A rule that states what the Museum does not do, such as its exclusion of Meme Cards until 2027, states a fact, and the checker passes it.

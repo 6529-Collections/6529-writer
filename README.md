@@ -149,7 +149,7 @@ rules catch in the technical, interface, editorial and developer voices.
 as passing, and how many of the faults the judge named it catches. Five rules need a repository's
 config, a commit message or a whole file, which the set does not hold, and the table marks them
 "not measured". The numbers measure agreement with each passage's label, not whether each hit is
-right. A strict rule may put at most 10% of its hits on text that passes, and a new rule ships
+right. A strict rule is allowed at most 10% of its hits on text that passes, and a new rule ships
 flagged until it clears that bar. The page explains both thresholds.
 
 ## Layout

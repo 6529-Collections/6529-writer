@@ -14,4 +14,4 @@ Ask: What does the reader need to know about this design before a comparison mea
 
 The Flag and Better rows are from the provenance writing guide.
 
-The checker matches: A heading with "why not", "alternatives", "comparison", "compared with", "vs", "versus", "instead of", "unlike" or "other systems", before the last third of the page's H2 sections, or in any section heading of a README. A page's title is not read. "Comparison" counts only alone or with "with", "to", "of" or "between", so "Comparison operators" passes.
+The checker matches a heading with "why not", "alternatives", "comparison", "compared with", "vs", "versus", "instead of", "unlike" or "other systems". It counts before the last third of a page's H2 sections, and in any section heading of a README. A page's title is not read. "Comparison" counts only alone or with "with", "to", "of" or "between", so "Comparison operators" passes.

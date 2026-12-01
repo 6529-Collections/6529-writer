@@ -14,4 +14,15 @@ Ask: What does the number stand for, said in words?
 
 The Flag and Better rows are from the provenance writing guides. The Keep row is from the Museum's essay on museum standards.
 
-The checker matches: `D` with two or three digits, `P` with one to three, `Q` with one or two, `DEV-` and `BUG-` numbers, a section sign before a digit, `rc.` with a number and "hook" with a number. A P or Q number within 80 characters of "Wikidata", "property", "item", ULAN, AAT, TGN or Getty is a Wikidata ID and is skipped. A section sign right after a named document a reader can open ("ADR 0001 §8", "RFC 2119 §3", "EIP 712 §4") is skipped, and so is `rc.` inside a version number a user installs ("0.1.0-rc.2").
+The checker matches:
+
+- `D` with two or three digits, `P` with one to three and `Q` with one or two;
+- `DEV-` and `BUG-` numbers;
+- a section sign before a digit;
+- `rc.` with a number, and "hook" with a number.
+
+It skips:
+
+- a P or Q number within 80 characters of "Wikidata", "property", "item", ULAN, AAT, TGN or Getty, which is a Wikidata ID;
+- a section sign right after a named document a reader can open ("ADR 0001 §8", "RFC 2119 §3", "EIP 712 §4");
+- `rc.` inside a version number a user installs ("0.1.0-rc.2").

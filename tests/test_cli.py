@@ -268,6 +268,19 @@ class Repository(unittest.TestCase):
         out = run(ROOT, "check")
         self.assertEqual(out.returncode, 0, out.stdout[-3000:])
 
+    def test_the_guide_keeps_its_own_sentence_rules(self):
+        # The guide quotes the words it retires, so it skips the word rules; its own sentences
+        # still answer to the length and semicolon rules, and the precision page is checked whole.
+        from writer6529 import config
+        cfg = config.load(ROOT)
+        for pattern in ("guide/**", "judge/prompt.md", "skills/**"):
+            with self.subTest(pattern=pattern):
+                skipped = cfg.word_lists[pattern]
+                self.assertIsInstance(skipped, list)
+                self.assertNotIn("long", skipped)
+                self.assertNotIn("semicolons", skipped)
+        self.assertNotIn("docs/precision.md", cfg.frozen)
+
 
 if __name__ == "__main__":
     unittest.main()

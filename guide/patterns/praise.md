@@ -14,4 +14,10 @@ Ask: What evidence would let the reader reach this judgment on their own?
 
 The Better row is illustrative; it is not a real exhibition history.
 
-The checker matches: "important", "seminal", "iconic", "pioneering", "striking", "compelling", "remarkable", "masterful", "stunning", "profound", "influential", "celebrated", "acclaimed", "renowned", "visionary", "innovative", "landmark", "breathtaking", "extraordinary", "exceptional", "brilliant", "captivating", "evocative", "poignant", "haunting". The flagged list already covers "significant" and "powerful".
+The checker matches these words:
+
+- "important", "seminal", "iconic", "pioneering", "striking", "compelling", "remarkable", "masterful";
+- "stunning", "profound", "influential", "celebrated", "acclaimed", "renowned", "visionary", "innovative";
+- "landmark", "breathtaking", "extraordinary", "exceptional", "brilliant", "captivating", "evocative", "poignant", "haunting".
+
+The flagged list already covers "significant" and "powerful".
