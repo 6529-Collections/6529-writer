@@ -1,4 +1,4 @@
-# Language review in the 6529 review bot
+# Proposal: language review in the 6529 review bot
 
 The 6529 review bot, `6529-Collections/6529reviewbot`, posts reviews on pull requests as 6529bot.
 A new review kind, `language`, would have the bot grade the language of a pull request with 6529
@@ -73,7 +73,11 @@ The pass fetches these files from `6529-Collections/6529-writer` at the pinned t
 GitHub's contents API, and caches them by tag:
 
 - `judge/prompt.md`, `judge/rubric.md`
-- `guide/core.md`, `guide/voices/<voice>.md` for each voice in play
+- `guide/core.md`
+- `guide/voices/developer.md` on every pass: the title and description are in the developer voice,
+  and `6529-writer judge prompt` puts the developer page before the solidity page in a prompt for
+  the solidity voice
+- `guide/voices/<voice>.md` for each other voice in play
 - `judge/calibration/passages.jsonl`
 
 The bot's operator approves each release for use and records the release's commit in the central
@@ -100,15 +104,17 @@ The pass reads the pull request's diff and keeps:
 - Markdown files the config includes and does not freeze, with each file's voice;
 - JSON files the config names under `json`, with the changed string fields and their voices;
 - the pull request's title and description, each as one text with the ID `pr:title` or
-  `pr:body`.
+  `pr:body`, in the developer voice, whose page covers commit messages and pull request
+  descriptions.
 
 When the pull request changes a file under `sources` or `media`, the pass also keeps each text it
 would send that file with: a text that names the file or sits beside it. It keeps the text even
 when the text itself is unchanged, because a changed record can make an unchanged label untrue.
 
 Each text has a stable ID: its path, its path and JSON pointer, `pr:title` or `pr:body`. The pass
-grades each text whole, unchanged lines included. The review lists only the texts the pull request
-changed, and the texts whose sources or media it changed.
+grades each text whole, unchanged lines included. It sends the model every text it keeps, and
+the model's answer grades each one. The review therefore lists the texts the pull request changed,
+the texts whose sources or media it changed, and the title and description.
 
 ## Grading
 
@@ -130,9 +136,10 @@ calibration result with the model ID and the release.
 
 ## The review comment
 
-The comment is the judge's Markdown answer, under the bot's marker. It goes through `buildComment`,
-so its marker carries the same metadata as every other kind, and `extractReviewHistory` finds it.
-The language kind adds three fields to that metadata, `writer`, `grade` and `texts`:
+The comment is the bot's marker and heading, then the judge's Markdown answer. It goes through
+`buildComment`, so its marker carries the same metadata as every other kind, and
+`extractReviewHistory` finds it. The language kind adds three fields to that metadata, `writer`,
+`grade` and `texts`:
 
 ```text
 <!-- 6529-review-bot:{"version":1,"marker":"...","kind":"language","lane":"...","headSha":"<sha>",...,"writer":"v0.9.0","grade":6,"texts":["docs/a.md","pr:title"]} -->
@@ -142,10 +149,12 @@ The language kind adds three fields to that metadata, `writer`, `grade` and `tex
 
 The comment follows the review rules in `judge/prompt.md`. For every line that fails, it quotes
 the line exactly and gives finished replacement text that keeps every fact and adds none, with
-each missing fact marked `[fact: ...]`. The bot splits a comment over 60,000 characters into
-parts. On a follow-up push the pass grades every text it finds again. An earlier grade carries
-over only when the push leaves no text to grade, as [Cost and admission](#cost-and-admission)
-describes. The bot leaves an earlier language comment in place and marks it outdated.
+each missing fact marked `[fact: ...]`. The pass splits a comment over 60,000 characters into
+parts.
+
+On a follow-up push the pass grades every text it finds again, the title and description
+included, because [the rubric](../judge/rubric.md#grading-a-change) gives a text no credit from an
+earlier pass. The pass leaves an earlier language comment in place and marks it outdated.
 
 ## The commit status
 
@@ -159,7 +168,6 @@ its current permissions on that account, and the pass cannot set the status ther
 | Outcome | State | Description |
 | --- | --- | --- |
 | Every text 8 or above | success | "8/10: passes" |
-| No text to grade, and an earlier pass graded the title and description 8 or above | success | "no text to grade" |
 | A text below 8 | failure | "6/10: fails (pass mark 8)" |
 | An untrue statement | failure | "1/10: untrue statement (8 before the cap)" |
 | A source or media file a text names is missing | error | "missing source: <path>" |
@@ -183,13 +191,10 @@ failure, so an outage of the model cannot let text through ungraded.
 
 ## Cost and admission
 
-The pass uses the bot's existing budget caps and admission policy. Some pull requests change no
-text the config includes and no file under `sources` or `media`. When an earlier pass graded the
-current title and description of such a pull request at 8 or above, the push leaves no text to
-grade. The pass then calls no model and posts nothing, and sets the status to success with the
-description "no text to grade". When either earlier grade is below 8, the pass grades the title
-and description again. A draft pull request is graded only on a comment command,
-`/6529bot language`.
+The pass uses the bot's existing budget caps and admission policy. A pull request that changes no
+text the config includes and no file under `sources` or `media` still has its title and
+description to grade. Every pass therefore makes at least one call to the model, in the developer
+voice. A draft pull request is graded only on a comment command, `/6529bot language`.
 
 ## Edits and approvals
 

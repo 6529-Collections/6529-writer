@@ -180,7 +180,7 @@ numbers measure agreement with each passage's label, not whether each hit is rig
 a repository's config, a commit message or a whole file, which the set does not hold, and the table
 marks them "not measured".
 
-A strict rule is allowed at most 10% of its hits on text that passes. A new rule ships flagged. To
+A strict rule is allowed at most 10% of its hits counted as false. A new rule ships flagged. To
 become strict it also needs at least 10 hits in the strong sources, on passages from at least 3
 different pages or pull requests. It must stay quiet on at least 5 passing passages in its voices,
 and run on real pull requests for a release

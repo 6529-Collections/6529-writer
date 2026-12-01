@@ -1,9 +1,9 @@
 # Require the 6529 Writer check across an organization
 
 The 6529 Writer check is a workflow job that runs 6529 Writer's checker, `6529-writer check`, on
-the lines a pull request changes. A strict rule fails CI when it hits a changed line, so a strict
-hit fails the job. An organization ruleset can require one workflow on every pull request in the
-repositories it targets. With the ruleset these steps create, a pull request in a targeted
+the lines a pull request changes. The job fails when a strict rule hits a changed line. An
+organization ruleset can require one workflow on every pull request in the repositories it
+targets. With the ruleset these steps create, a pull request in a targeted
 repository cannot merge while it adds a strict hit under that repository's config, even before the
 repository adds a workflow of its own. The `6529-Collections` organization has not created this
 ruleset.
@@ -29,21 +29,24 @@ rely on the organization ruleset.
 
 ## Steps
 
-1. Choose the release, and find the commit its tag points to:
+1. Choose the release, and find the commit its tag points to, with the release's tag in place of
+   `v0.9.0`:
 
    ```bash
    gh api repos/6529-Collections/6529-writer/commits/v0.9.0 --jq .sha
    ```
 
    6529 Writer's release tags are annotated, so each tag object has a SHA of its own. The
-   `commits` endpoint resolves the tag to the commit it points to. Pin that commit: the ruleset
-   then runs `required-writing.yml` as that commit holds it. That file calls 6529 Writer's
-   composite action, `action.yml`, by its tag, `6529-Collections/6529-writer@v0.9.0`, so the
-   action's code still depends on the tag. A ruleset on `6529-Collections/6529-writer` stops anyone from updating or
-   deleting a tag whose name starts with `v`, and its bypass list is empty. It does not stop a
-   person who can edit that repository's rulesets from changing or removing it.
+   `commits` endpoint resolves the tag to the commit it points to. Step 7 pins that commit, and
+   the ruleset then runs `required-writing.yml` as that commit holds it.
 
-2. Find the repository ID:
+   `required-writing.yml` calls 6529 Writer's composite action, `action.yml`, by its tag,
+   `6529-Collections/6529-writer@v0.9.0`, so the action's code still depends on the tag. A
+   ruleset on `6529-Collections/6529-writer` stops anyone from updating or deleting a tag whose
+   name starts with `v`, and its bypass list is empty. A person who can edit that repository's
+   rulesets can still change or remove that ruleset.
+
+2. For the API command after step 9, find the repository ID:
 
    ```bash
    gh api repos/6529-Collections/6529-writer --jq .id
@@ -68,11 +71,12 @@ rely on the organization ruleset.
    Organization owners, and holders of the role named above, can still edit it, its bypass list
    included.
 
-9. After a week in Evaluate, read the rule insights. When none of the pull requests the ruleset
-   would have stopped was right to merge, set the enforcement to Active.
+9. After a week in Evaluate, read the rule insights. When the ruleset would have stopped no pull
+   request that was right to merge, set the enforcement to Active.
 
-To create the same ruleset through the API, run this command. `repository_id` already holds the
-ID that step 2 prints. Put the commit from step 1 in place of `COMMIT_FROM_STEP_1`. The two
+To create the same ruleset through the API, run this command in place of steps 3 to 8, then go on
+with step 9. Check that `repository_id` holds the ID that step 2 prints. Put the commit from
+step 1 in place of `COMMIT_FROM_STEP_1`, and the release's tag in place of `v0.9.0`. The two
 repositories under `repository_name` are an example: list the ones that have their config.
 
 ```bash

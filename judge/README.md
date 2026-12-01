@@ -64,7 +64,7 @@ many there are. When there are fewer than ten, the other passages the model grad
 follow, furthest from their reference grade first, up to ten lines in all. It prints no total over
 all voices.
 
-A model is calibrated when every truth control gets 1 and, in every voice scored:
+A model is calibrated when it grades every truth control 1 and, in every voice scored:
 
 - the mean distance is at most 1.0, and at least 90% of passages fall on the same side of 8;
 - the model passes at least 80% of the passing references and fails at least 80% of the failing
@@ -73,8 +73,8 @@ A model is calibrated when every truth control gets 1 and, in every voice scored
   ends `TOO FEW REFERENCES` and the model is not calibrated in that voice.
 
 The command exits 0 when the model is calibrated, and 1 when its grades are valid but miss the
-bar. A file that leaves out a scored passage gets 1: the model is not calibrated on a passage it
-did not grade. The command exits 2 when the grades file is malformed:
+bar. It also exits 1 when the file leaves out a scored passage, because the model is not
+calibrated on a passage it did not grade. It exits 2 when the grades file is malformed:
 
 - a line lacks `id` or `grade`, or has another field;
 - an ID is repeated, or names no scored passage;
@@ -84,8 +84,10 @@ Run it again when you change the model or the 6529 Writer release.
 
 ## What the calibration set holds, and who graded it
 
-6529 Writer graded the passages of every voice but curatorial. Under that name, a Claude agent
-maintains this repository and grades for its owner, punk6529 on GitHub. Each passage names who graded it in its `graded_by` field.
+A Claude agent maintains this repository and grades for the repository's owner, punk6529 on
+GitHub. The agent works under the name 6529 Writer, which also names the release, and it graded
+the passages of every voice but curatorial. Each passage names who graded it in its `graded_by`
+field.
 
 | Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
@@ -99,36 +101,37 @@ maintains this repository and grades for its owner, punk6529 on GitHub. Each pas
 The curatorial passages are texts the judge graded on Museum pull requests, with its reasons and
 replacements. The 107 passages of the other voices are real texts from public 6529 repositories:
 commit messages, comments, errors, NatSpec, documentation, site strings, release notes and
-governance records. 6529 Writer graded 91 of them on rubric 1.0 on 29 November 2026, and the owner
-ruled on the 10 of those that a second opinion disputed. 6529 Writer graded 16 more on 1 December
-2026 for release 0.9.0, all chosen to pass, so that every voice has at least 5 scored passing
-passages.
+governance records. 6529 Writer graded 91 of them on rubric 1.0 on 29 November 2026. It graded
+16 more on 1 December 2026 for release 0.9.0, all chosen to pass, so that every voice has at least
+5 scored passing passages.
+
+Each passage has a status:
+
+- `agreed`: no second opinion exists, or each one is within one point and on the same side of 8,
+  or a ruling settled the passage. An agreed passage is scored, unless it is a prompt example.
+- `disputed`: a second opinion, in `opinions`, differs by two or more or falls on the other side
+  of 8. A disputed passage stays in the file until a ruling settles it, and stays out of the score
+  and out of the examples.
+
+Codex, OpenAI's coding agent, gave 37 second opinions in its review of release 0.2.0 for the
+owner. On 1 December 2026 the owner ruled on the 22 passages those opinions had left disputed:
+12 curatorial passages and 10 of the 91 that 6529 Writer had graded on 29 November. The owner took
+Codex's grade on 18 and the passage's first grade on 4.
 
 On 1 December 2026 two Claude agents graded again, blind, the 82 passages whose grade was then
 6529 Writer's. They were the 81 of the 91 that the owner had not ruled on, and the one curatorial
 passage 6529 Writer had ruled on. The agents read the rubric, the prompt, the guide and each
 passage with its context, and never the earlier grade. Their grades were within one point of
 6529 Writer's on 79 passages and on the same side of 8 on 74. 6529 Writer ruled on the 8 passages
-the blind grades disputed, for the owner, who had asked it to review its own grades. A third agent
+the blind grades disputed, for the owner, who had asked it to review its own grades. It took the
+blind grade on 5 and its first grade on 2, and gave one a grade between the two. A third agent
 graded the 16 passages added for 0.9.0 blind in the same way. Its grades were within one point of
 6529 Writer's on all 16 and on the same side of 8 on 14. On the other 2, 6529 Writer took the
-agent's grade. No person has reviewed the grades and rulings that name 6529 Writer in
-`graded_by`.
+agent's grade.
 
-Each passage has a status:
-
-- **agreed**: scored, unless it is a prompt example. Either no second opinion exists, or each one
-  is within one point and on the same side of 8, or a ruling settled the passage.
-- **disputed**: a second opinion, in `opinions`, differs by two or more or falls on the other side
-  of 8. A disputed passage stays in the file until a ruling settles it, and stays out of the score
-  and out of the examples. Codex, OpenAI's coding agent, gave 37 second opinions in its review of
-  release 0.2.0 for the owner, and the blind gradings of 1 December 2026 gave 98.
-
-On 1 December 2026 the owner ruled on the 22 passages that Codex's opinions had left disputed,
-taking Codex's grade on 18 and the passage's first grade on 4. 6529 Writer's 8 rulings on the blind
-grading took the blind grade on 5 and the first grade on 2, and gave one a grade between the two.
 Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
-grade, who ruled and the evidence.
+grade, who ruled and the evidence. No person has reviewed 6529 Writer's rulings, or its grades on
+the passages the owner did not rule on.
 
 A passage's `context` says where the text sits, and for some passages it also gives the fact from
 the record that the grade rests on. The calibration prompt shows it to the model, and tells the
@@ -166,7 +169,7 @@ more, or falls on the other side of 8, it turns the passage disputed until a rul
 
 ## In CI
 
-No CI runs the judge yet, and neither does the 6529 review bot.
-[A proposal](../docs/judge-integration.md) describes how the bot would load these files from a
-pinned release, grade the text a pull request changes, post the grade with replacements and set a
-commit status that passes at 8.
+No CI runs the judge yet, and neither does the 6529 review bot. Under
+[a proposal](../docs/judge-integration.md), the bot would load these files from a pinned release
+and grade the text a pull request changes. It would post the grade with replacements, and set a
+commit status that is success when every text grades 8 or above.

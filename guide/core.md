@@ -310,7 +310,7 @@ a hit for a person to read. To keep a line a rule hits, say why in an HTML comme
 just before the block:
 
 ```markdown
-<!-- writing: allow defensive-heading, the page exists to compare the two designs -->
+<!-- writing: allow defensive-heading: the page exists to compare the two designs -->
 ```
 
 An opt-out says why the rule is wrong for that line. It does not keep a fault because fixing it

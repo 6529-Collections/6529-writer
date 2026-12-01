@@ -47,7 +47,7 @@ model, grades the rest. An untrue statement fails a text outright.
 `--diff` reports only the hits on lines changed since the merge base with `origin/main`; give the
 repository's default branch in its place. Fix every strict hit. Read each flagged hit, and fix it
 or keep it for a reason you can state. Opt out of a strict rule only when the rule is wrong for
-that line: `<!-- writing: allow <rule>, <reason> -->`.
+that line: `<!-- writing: allow <rule>: <reason> -->`.
 
 Report the check's output in your hand-over. Do not claim the text passes the language judge: only
 the judge grades it, from the prompt a person builds with `6529-writer judge prompt` and sends to a

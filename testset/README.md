@@ -1,8 +1,8 @@
 # The test set
 
 The checker's rules are measured against labeled passages from the history of 6529's own
-repositories, so a rule's status rests on text written for 6529's own pages. Five rules need input
-the passages do not hold, and the measurement lists them as not measured.
+repositories, so a rule's precision threshold is checked on text written for 6529's own pages. Five
+rules need input the passages do not hold, and the measurement lists them as not measured.
 `python tools/measure.py --write` measures the rules and writes [docs/precision.md](../docs/precision.md);
 CI fails when that page is stale or a rule fails its threshold.
 
@@ -152,19 +152,20 @@ pages missing at the commit their review names (42) or over 40,000 characters.
 
 ## How a hit is counted
 
-A rule hits a passage or it does not. A hit on a failing passage counts as true, whether or not the
-rule found the fault the passage failed for. A hit on a passing passage counts as false, unless
-`adjudications.jsonl` holds a ruling that the fault the rule names is there. An em dash on a page
-the judge graded 8 as a whole is one such case. Page rules that read a page's opening run on whole
-pages only, never on a passage cut from the middle of one. Each passage keeps the path of its file,
-so a rule that treats a README differently sees the name.
+A rule counts once per passage: it hits the passage or it does not. A hit on a failing passage
+counts as true, whether or not the rule found the fault the passage failed for. A hit on a passing
+passage counts as false, unless `adjudications.jsonl` holds a ruling that the fault the rule names
+is there. An em dash on a page the judge graded 8 as a whole is one such case. Page rules that read
+a page's opening run on whole pages only, never on a passage cut from the middle of one. Each
+passage keeps the path of its file, so a rule that treats a README differently sees the name.
 
-6529 Writer made the four rulings in `adjudications.jsonl`. Under that name, a Claude agent
-maintains this repository and grades for its owner, punk6529 on GitHub, who delegated these
-rulings to it. Codex, OpenAI's coding agent, checked the text of the first three again in its
-review of release 0.2.0. No person has ruled on them yet, and each ruling says so.
-`tools/measure.py` counts a ruling only when it names a passing passage, a rule that hits it, the
-verdict "fault", who ruled, the date, the line and the reason.
+A Claude agent maintains this repository and grades for the repository's owner, punk6529 on
+GitHub. The agent works under the name 6529 Writer, which also names the release. It made the four
+rulings in `adjudications.jsonl` for the owner, who delegated them to it. Codex, OpenAI's coding
+agent, checked the text of the first three again in its review of release 0.2.0. No person has
+ruled on them yet, and each ruling says so. `tools/measure.py` counts a ruling only when it names
+a passing passage, a rule that hits it, the verdict "fault", who ruled, the date, the line and the
+reason.
 
 ## The faults the judge named
 
@@ -200,10 +201,11 @@ person can correct it like any other file in this repository.
 voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
 that is one interface or log string is read as a string; commit messages are left out, because the
 measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
-for the owner, and Claude agents graded each of them again, blind, except the ones the owner had
-ruled on. The disputed ones have rulings, by the owner or by 6529 Writer for the owner, and no
-person has reviewed the other grades yet. The precision page reports them under "Other evidence",
-apart from the thresholds.
+for the owner. On 1 December 2026 Claude agents graded each of them again, blind, except the ones
+the owner had ruled on. Every passage a second opinion disputed has a ruling, by the owner or by
+6529 Writer for the owner. No person has reviewed 6529 Writer's rulings, or its grades on the
+passages the owner did not rule on. The precision page reports these passages under "Other
+evidence", apart from the thresholds.
 
 ## Measuring text from repositories that are not public
 
@@ -238,7 +240,10 @@ are recorded nowhere in this repository.
 
 ## Adding a passage
 
-A confirmed false alarm or a missed fault becomes a case: add it to `cases.jsonl` with its origin,
-its voice and its label, run `python tools/measure.py --write`, and commit `cases.jsonl` with the
-rewritten `docs/precision.md`. The false-alarm and missed-fault issue templates ask for the passage
-and a link to where it lives, and the false-alarm template also asks for its voice.
+The false-alarm and missed-fault issue templates ask for the passage and a link to where it lives,
+and the false-alarm template also asks for its voice. A confirmed false alarm or a missed fault
+becomes a case:
+
+1. Add it to `cases.jsonl` with its origin, its voice and its label.
+2. Run `python tools/measure.py --write`.
+3. Commit `cases.jsonl` with the rewritten `docs/precision.md`.
