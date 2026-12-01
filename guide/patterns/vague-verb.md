@@ -12,6 +12,6 @@ Ask: What does the work actually do to its subject?
 | Better | "For one frame in every twelve, the face is gone." |
 | Keep | "A conservator examined the token's media against the contract on 3 May 2026." |
 
-The Flag and Better rows come from the research catalog the owner supplied; they assume a documented twelve-frame loop and are illustrative.
+The Flag and Better rows are illustrative. The Better row describes an imagined work, a loop of twelve frames, to show the operation a sentence can name.
 
 The checker matches: "explores", "engages with", "interrogates", "reflects on", "speaks to", "grapples with", "delves into", "navigates", "questions the", "probes", in any tense. "Examines" and "investigates" are left out: a conservation or provenance text uses them with their object and method.

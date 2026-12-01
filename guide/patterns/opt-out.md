@@ -20,4 +20,5 @@ reason, still works. A comment on lines of its own covers the block after it; a 
 block covers that block.
 
 The checker matches: a `writing: allow` comment that names no known rule, names a rule close to a
-known one but misspelled, gives no reason, or does not close.
+known one but misspelled, gives no reason, or does not close. An empty entry in its rule list
+(`banned,, flagged`) is malformed too.

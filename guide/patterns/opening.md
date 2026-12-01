@@ -19,4 +19,4 @@ The checker matches, in the first paragraph after the H1:
 - "this page", "this document", "below", "the following" or "here you";
 - a first sentence that starts with Why, How, What, Which or Who, or ends with a question mark;
 - a first sentence of six content words or fewer that repeats the title;
-- link text that is 40% or more of the paragraph's words.
+- two or more links to other pages or sections whose text is 40% or more of the paragraph's words. One link alone does not count: the fault is an opening that lists other pages, and one link is not a list.

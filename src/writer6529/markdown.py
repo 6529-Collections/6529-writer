@@ -26,10 +26,14 @@ COMMENT = re.compile(r"<!--.*?-->", re.S)
 INLINE_COMMENT = re.compile(r"<!--(?:(?!\n[ \t]*\n).)*?-->", re.S)
 # A code span opens and closes with backtick runs of the same length: `a`, ``a`b``.
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
+# The same, across the line breaks of one paragraph: a span that opens on one line and closes on
+# a later one.
+CODE_SPAN_LINES = re.compile(CODE_SPAN.pattern, re.S)
 FOOTNOTE_REF = re.compile(r"\[\^[^\]\s]+\](?!:)")
 FOOTNOTE_DEF = re.compile(r"^\[\^[^\]\s]+\]:\s*")
 QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”")
-# An italic span: *Title* or _Title_, not a bold ** or a list marker.
+# An italic span: *Title* or _Title_, not a bold ** or a list marker. A title is short: a span of
+# more than 1,000 characters is emphasis, such as a paragraph set in italics, and the rules read it.
 ITALIC = re.compile(r"(?<![*\w])\*(?!\s|\*)([^*\n]{1,1000}?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s|_)([^_\n]{1,1000}?)(?<!\s)_(?![_\w])")
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
 LIST_ITEM = re.compile(r"^([-*+]|[0-9]+[.)]) ")
@@ -237,11 +241,28 @@ def unquoted(text: str) -> str:
     return QUOTED.sub(lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 2) + m.group(0)[-1], text)
 
 
+def code_by_line(lines: list[str]) -> list[str]:
+    """The lines of one block, with each code span that crosses a line break cut into an empty
+    span on every line it touches. `prose` reads a line at a time and blanks a span only when it
+    closes on the same line, so without this a rule reads the words of a span that wraps."""
+    text = "\n".join(lines)
+    if len(lines) < 2 or text.count("`") < 2:
+        return lines
+    out, pos = [], 0
+    for m in CODE_SPAN_LINES.finditer(text):
+        if "\n" in m.group(0):
+            out += [text[pos:m.start()], "\n".join("``" for _ in m.group(0).split("\n"))]
+            pos = m.end()
+    if not out:
+        return lines
+    return ("".join(out) + text[pos:]).split("\n")
+
+
 def joined(block: Block, fn: Callable[[str], str] = prose) -> tuple[str, list[int]]:
     """One text per block, with the line each character came from, so a phrase that wraps onto
     the next line is still found."""
     text, where = "", []
-    for n, line in block:
+    for (n, _), line in zip(block, code_by_line([line for _, line in block])):
         part = fn(line) + " "
         text += part
         where += [n] * len(part)

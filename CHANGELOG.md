@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+### Rules
+
+Fixes from Codex's review of 0.5.0 on what the rules match. No rule changes status or voices.
+
+- A code span that wraps onto the next line is code on both lines, so no word rule reads it.
+- `commit-subject` finds flags and keycaps, as `emoji` does.
+- `contrast` reads "rather than" outside prose only at the start of a sentence, and reads
+  "X, not Y" in prose when an exclamation mark, a question mark or the end of the text closes it.
+- `drafting` reads "compiled by" only where it opens a sentence or a list item, as a credit line.
+- `exclaim` skips a mark after an underscore and finds one before an emoji.
+- `false-claim` ends a clause at "and" or "or" before a verb or a subject, so the "no" of "It has
+  no lid and is audited" does not cover the claim.
+- `heading-shape` reads a third-person verb between a subject and its object ("The hand turns the
+  wheel"), and passes a heading that opens with an instruction ("Measure what the kiln holds").
+- `ids` skips a section of a versioned standard ("WCAG 2.2 §3"), and takes "property" or "item"
+  as Wikidata context only right before the ID.
+- `non-claim` reads "does not extend to" only after a decision, a record, a text or "this".
+- `opening-fragment` reads the plural in an opening that counts ("Four copper pots on a shelf.")
+  as a noun, not a verb.
+- `passive` knows 40 more irregular participles and "infrared", and does not take "by noon" for an
+  actor.
+- `process` passes a coordinator in the solidity voice unless the text makes it a person ("Our
+  coordinator approved the cleanup").
+- `record-vocabulary` finds a block number of any length, commas included ("block 400").
+- `refs` finds a reference after the separator: "(shelf 3, §4)".
+- `reveal-colon` passes a plain clause that asks a real question after its colon. It finds the
+  bare fragment "The result:" and openers with "Our" or "My", and it knows "conclusion" and
+  "finding".
+- `section-opening` reads sections under headings of every level, not only H2.
+- `self-reference`, `section-opening` and `opening` skip italic titles in the curatorial and
+  editorial voices, headings included.
+- `vague-error` takes an instruction after the message as its next step, in either case ("Permission
+  denied: sign in."). It no longer takes a "Try again" sentence as one.
+- `what-why` finds the document as the sentence's subject: "The guide explains what ...".
+- A `rebuttal` hit lists the lines that hold its matches in a `lines` field.
+- Pattern pages now say what the checker matches where it differed. Among them: the two links
+  `opening` needs, the sentences `slogan-opener` needs, the networks `gas-figure` counts, the
+  emdash attribution line and the 1,000-character limit of an italic title. The `vague-action`
+  page says how to keep a real page named "Explore". The `string-shape` page gives alt text for
+  links, buttons and decoration.
+
 ### Running the checker
 
 - A change that only removes lines counts as a change to the line before the gap and the line

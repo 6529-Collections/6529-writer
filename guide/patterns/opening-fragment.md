@@ -16,4 +16,4 @@ Ask: What does the subject do?
 
 Examples are illustrative.
 
-The checker matches: A first sentence after the title in which no finite verb is found in the main clause.
+The checker matches: A first sentence after the title in which no finite verb is found in the main clause. A word that ends in "s" after a noun can be a verb: "The registry stores a hash". In a sentence that opens with a number or a quantity, it can also mark a plural: in "Four copper pots on a shelf." the noun group ends at "pots", and no verb follows.

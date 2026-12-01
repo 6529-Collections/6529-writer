@@ -15,8 +15,8 @@ The Better row is from the 6529 Provenance writing guide.
 
 The checker matches a paragraph with a number next to "gas", on a page that names none of these anywhere:
 
-- a hardfork: Osaka, Prague, Pectra, Cancun, Fusaka, Glamsterdam and others;
-- a tool: Anvil, Forge, Foundry, Hardhat, `eth_estimateGas`, `eth_simulateV1`;
-- a network.
+- a hardfork: Osaka, Prague, Pectra, Cancun, Dencun, Shanghai, Fusaka, Glamsterdam, London, Berlin, Istanbul or Paris;
+- a tool: Anvil, Forge, Foundry, Hardhat, Tenderly, `eth_estimateGas`, `eth_simulateV1`, a gas report or a snapshot;
+- a test network or a fork: Sepolia, Holesky, Hoodi or a mainnet fork.
 
-A page that states its conditions once, for every figure on it, passes. The word "measured" alone is not a condition.
+A page that states its conditions once, for every figure on it, passes. The word "measured" alone is not a condition. Neither is "mainnet" alone: a status line names it ("not deployed on mainnet") as often as a measurement does, so name the hardfork or the tool as well.
