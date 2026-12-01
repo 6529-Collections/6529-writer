@@ -28,6 +28,44 @@
 - The action compares a new branch with the default branch as a fetch returns it. When the fetch
   fails, it compares with the checkout's copy and names that commit in a warning.
 
+### Measurement
+
+- A passage ID that two inputs share stops `tools/measure.py`, which keys every hit by ID: a style
+  guide row with a review row's ID could replace its hits and move a strict rule's threshold. A
+  row with a missing or unknown voice, kind or label stops the run too.
+- `--extra` keys each row by its file and line, so two rows with one ID keep their own hits, and a
+  problem names the file, line and field, never the passage.
+- An adjudication must cite a line its rule hits.
+- Each column under "Other evidence" reads one source in one voice; the frontend's five code
+  comments in the developer voice no longer count as developer rewrites.
+- The recall table says how many failing review passages give a reason no fault expression
+  matches (22 of 221), and that a hit anywhere in a passage credits its named fault. "A pile of
+  seven verbs" no longer counts as a noun pile.
+- The release test now also reads the README's release line and the `writer:` pin in the judge
+  integration spec.
+
+### Building the test set
+
+- A build that writes inside the repository reads only the public repositories in
+  `testset/public-sources.json`; any other clone stops it. Text from another repository goes
+  through a partial build to a file outside any git working tree, read with `--extra`.
+- A partial build counts a folder as inside a working tree when it or a folder above it holds
+  `.git`, and stops when git cannot tell.
+- The builder writes through a new file, so an output path that shares a tracked file's contents
+  never changes it.
+- A missing review folder, clone or commit stops the build, where it used to give a smaller set.
+- The string reader reads English message catalogs only (`.en-US.json`), and gives the curatorial
+  voice to keys whose first segment is `museum`. The rebuilt string rows are byte for byte the same.
+
+### Judge
+
+- `tools/build_calibration.py` applies rulings in the order of the file and keeps each earlier
+  grade in the history, so a second ruling keeps the first. A ruling may name the grade it replaces
+  (`prior`) and the opinions it settles (`opinions`); a later opinion can dispute the passage
+  again. A ruling or an opinion on an unknown passage stops the build.
+- The fourth test-set adjudication no longer says Codex's 0.2.0 review checked it again; that
+  review checked the first three.
+
 ## 0.7.0 (2026-12-01)
 
 The owner's rulings on the 22 calibration passages that Codex's second opinions left disputed.

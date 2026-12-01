@@ -17,7 +17,11 @@ Sources, all in the repository:
   for the owner, who delegated the grading.
 - judge/calibration/opinions.jsonl: second opinions on passages, with who gave them.
 - judge/calibration/rulings.jsonl: grades that supersede an earlier one, with the evidence. The
-  earlier grade stays in the passage's history.
+  rulings apply in the order of the file, and each earlier grade stays in the passage's history,
+  so a second ruling on a passage keeps the first. A ruling may give `prior`, the grade it
+  replaces; the build stops if the passage holds another grade by then. It may give `opinions`,
+  the number of opinions on the passage it settles; a later opinion can dispute the passage
+  again. A ruling or an opinion on an ID the set does not hold stops the build.
 
 A passage is "disputed" when a second opinion differs by two or more, or falls on the other side
 of the pass mark, and no ruling settles it. Disputed passages stay in the file and out of the score.
@@ -90,22 +94,44 @@ def build() -> str:
         v = {k: v[k] for k in ("voice", "kind", "grade", "why", "text", "replacement", "context", "example",
                                "origin", "graded_by")}
         chosen.append(v)
+    for c in chosen:
+        c["id"] = pid(c["voice"], c["origin"], c["text"])
+    ids = {c["id"] for c in chosen}
     opinions: dict[str, list[dict]] = collections.defaultdict(list)
     for o in load(CAL / "opinions.jsonl"):
         opinions[o["id"]].append({"grader": o["grader"], "grade": o["grade"], "reason": o["reason"]})
-    rulings = {r["id"]: r for r in load(CAL / "rulings.jsonl")}
+    rulings: dict[str, list[dict]] = collections.defaultdict(list)
+    for r in load(CAL / "rulings.jsonl"):
+        missing = [f for f in ("id", "grade", "graded_by", "why") if not r.get(f)]
+        if missing:
+            raise SystemExit(f"judge/calibration/rulings.jsonl: a ruling on {r.get('id')!r} lacks {', '.join(missing)}")
+        rulings[r["id"]].append(r)
+    for name, found in (("opinions", opinions), ("rulings", rulings)):
+        unknown = sorted(set(found) - ids)
+        if unknown:
+            raise SystemExit(f"judge/calibration/{name}.jsonl names passages the set does not hold: {', '.join(unknown)}")
     out = []
     for c in chosen:
-        c["id"] = pid(c["voice"], c["origin"], c["text"])
         c["history"] = []
         c["opinions"] = opinions.get(c["id"], [])
-        ruling = rulings.get(c["id"])
-        if ruling:
+        for ruling in rulings.get(c["id"], []):
+            if "prior" in ruling and ruling["prior"] != c["grade"]:
+                raise SystemExit(f"judge/calibration/rulings.jsonl: a ruling on {c['id']} replaces grade "
+                                 f"{ruling['prior']}, and the passage holds {c['grade']}")
             c["history"].append({"grade": c["grade"], "graded_by": c["graded_by"], "why": c["why"]})
             c["grade"], c["graded_by"], c["why"] = ruling["grade"], ruling["graded_by"], ruling["why"]
             c["context"] = ruling.get("context", c["context"])
+        # A ruling settles the opinions it saw. `opinions` in the latest ruling counts them, in file
+        # order; an opinion added after it can dispute the passage again. A ruling without the
+        # count, as before 0.8.0, settles every opinion on its passage.
+        latest = rulings[c["id"]][-1] if rulings.get(c["id"]) else None
+        settled = 0 if latest is None else latest.get("opinions", len(c["opinions"]))
+        if isinstance(settled, bool) or not isinstance(settled, int) or not 0 <= settled <= len(c["opinions"]):
+            # A count above the opinions there are would also settle the ones added later.
+            raise SystemExit(f"judge/calibration/rulings.jsonl: a ruling on {c['id']} settles {settled!r} opinions, "
+                             f"and the passage has {len(c['opinions'])}")
         disputed = any(abs(o["grade"] - c["grade"]) >= 2 or (o["grade"] >= 8) != (c["grade"] >= 8)
-                       for o in c["opinions"]) and not ruling
+                       for o in c["opinions"][settled:])
         c["status"] = "disputed" if disputed else "agreed"
         c["control"] = c["grade"] == 1 and bool(c["context"]) and c["status"] == "agreed"
         if c["control"] or c["status"] == "disputed":
