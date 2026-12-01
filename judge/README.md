@@ -10,7 +10,7 @@ museum's. A text passes at 8, and an untrue statement caps it at 1.
 grades against the calibration set. It runs no model itself. A person sends the prompt to a model
 and checks the facts the answer rests on. The rubric, the prompt and the calibration set change
 only in a 6529 Writer release, so a repository that pins a release pins the judge too. Rubric 1.0
-ships with 6529 Writer 0.7.0.
+ships with 6529 Writer 0.8.0.
 
 ## Build a prompt for a text
 
@@ -79,18 +79,23 @@ Run it again when you change the model or the 6529 Writer release.
 | Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
 | curatorial | 38 | 1 to 9 | 32 | 6 | The language judge, in its reviews of Museum pull requests on 29 November 2026; 12 by the owner's ruling, one by 6529 Writer |
-| developer | 19 | 3 to 10 | 14 | 5 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling |
-| solidity | 19 | 1 to 9 | 15 | 4 | 6529 Writer, on rubric 1.0 |
-| technical | 17 | 1 to 9 | 14 | 3 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling |
-| interface | 19 | 2 to 9 | 15 | 4 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling |
-| editorial | 17 | 3 to 9 | 14 | 3 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling |
+| developer | 19 | 3 to 10 | 14 | 5 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 1 by 6529 Writer's |
+| solidity | 19 | 1 to 9 | 15 | 4 | 6529 Writer, on rubric 1.0; 1 by 6529 Writer's ruling |
+| technical | 17 | 1 to 9 | 14 | 3 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 3 by 6529 Writer's |
+| interface | 19 | 2 to 9 | 15 | 4 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 1 by 6529 Writer's |
+| editorial | 17 | 3 to 9 | 14 | 3 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 2 by 6529 Writer's |
 
 The curatorial passages are texts the judge graded on Museum pull requests, with its reasons and
 replacements. The 91 passages of the other voices are real texts from public 6529 repositories:
 commit messages, comments, errors, NatSpec, documentation, site strings, release notes and
 governance records. 6529 Writer graded them on 29 November 2026, on rubric 1.0, because the owner
-delegated the grading. The owner ruled on the 10 of them that a second opinion disputed; no person
-has reviewed the other grades yet. Each passage says who graded it in its `graded_by` field.
+delegated the grading. The owner ruled on the 10 of them that a second opinion disputed.
+
+On 1 December 2026 two Claude agents graded again, blind, the 82 passages 6529 Writer had graded.
+They read the rubric, the prompt, the guide and each passage with its context, and never the first
+grade. They agreed within one point on 79 and on the side of 8 on 74. 6529 Writer ruled on the 8
+they disputed, for the owner, after a second look. No person has reviewed these grades yet. Each
+passage says who graded it in its `graded_by` field.
 
 Each passage has a status:
 
@@ -98,11 +103,14 @@ Each passage has a status:
   is within one point and on the same side of 8, or a ruling settled the passage.
 - **disputed**: a second opinion, in `opinions`, differs by two or more or falls on the other side
   of 8. A disputed passage stays in the file for a person to rule on, and stays out of the score
-  and out of the examples. The 37 second opinions come from Codex's review of release 0.2.0.
+  and out of the examples. Codex's review of release 0.2.0 gave 37 second opinions, and the blind
+  grading of 1 December 2026 gave 82.
 
-On 1 December 2026 the owner ruled on the 22 passages those opinions had left disputed, so every
-passage in release 0.7.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the grade and
-the evidence. Codex's grade won 18 of them, and 6529 Writer's first grade won 4.
+On 1 December 2026 the owner ruled on the 22 passages Codex's opinions had left disputed: Codex's
+grade won 18 of them, and 6529 Writer's first grade won 4. 6529 Writer's 8 rulings on the blind
+grading followed the blind grade on 5, the first grade on 2, and gave one a grade between the two.
+Every passage in release 0.8.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
+grade and the evidence.
 
 A passage's `context` says where the text sits, and for some passages it also gives the fact from
 the record that the grade rests on. The calibration prompt shows it to the model, and tells the
@@ -131,7 +139,8 @@ a passage its prompt already showed it.
 A grade in the set is never edited in place. A person who disagrees with one adds a ruling to
 `calibration/rulings.jsonl`, with the new grade, who ruled and the evidence, in a pull request.
 `tools/build_calibration.py` applies it in the next release, and the passage keeps the earlier
-grade, grader and reason in its `history`. A second opinion goes to `calibration/opinions.jsonl`
+grade, grader and reason in its `history`. A ruling says how many of the passage's opinions it
+settles, in `opinions`, and can name the grade it replaces, in `prior`. A second opinion goes to `calibration/opinions.jsonl`
 the same way. When it differs by two or more, or falls on the other side of 8, it turns the passage
 disputed until a ruling settles it.
 

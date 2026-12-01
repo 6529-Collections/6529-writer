@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.8.0 (2026-12-01)
+
+The fixes from Codex's review of 0.5.0 and of pull request 14, and a blind second grade for every
+calibration passage 6529 Writer graded.
+
 ### Rules
 
 Fixes from Codex's review of 0.5.0 on what the rules match. No rule changes status or voices.
@@ -101,14 +106,24 @@ Fixes from Codex's review of 0.5.0 on what the rules match. No rule changes stat
 ### Judge
 
 - `tools/build_calibration.py` applies rulings in the order of the file and keeps each earlier
-  grade in the history, so a second ruling keeps the first. A ruling may name the grade it replaces
-  (`prior`) and the opinions it settles (`opinions`); a later opinion can dispute the passage
-  again. A ruling or an opinion on an unknown passage stops the build.
+  grade in the history, so a second ruling keeps the first. Every ruling says how many opinions it
+  settles (`opinions`), and may name the grade it replaces (`prior`); a later opinion can dispute
+  the passage again. A ruling or an opinion on an unknown passage stops the build.
+- Two Claude agents graded again, blind, the 82 calibration passages 6529 Writer graded for the
+  owner: they never saw the first grade. They agree within one point on 79 and on the side of 8 on
+  74. Their grades are second opinions in `judge/calibration/opinions.jsonl`. 6529 Writer ruled on
+  the 8 they disputed, for the owner: the blind grade won 5, the first grade 2, and one took a
+  grade between them. All 129 passages stay agreed. No person has reviewed these grades.
+- The prompt's merge status says a replacement with a `[fact: ...]` mark gets the text to 8 only
+  once the mark is filled from the record.
 - The fourth test-set adjudication no longer says Codex's 0.2.0 review checked it again; that
   review checked the first three.
 
 ### Documentation
 
+- The editorial voice asks for who a change affects and when only where either changes what a
+  reader does, and the developer voice describes its reader as the one its texts are written for.
+  `AGENTS.md` allows an adjudication the owner delegated, when the row says so.
 - The pages say what the code and the data do where Codex's review of 0.5.0 found them claiming
   more. The README separates what the checker needs from what installing it needs, puts each
   rule's question above its hits, lists every exit path, describes every source in the test set

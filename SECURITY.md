@@ -5,7 +5,7 @@ it finds. It writes only what it is asked to: a JSON report with `--json FILE`, 
 the file `GITHUB_STEP_SUMMARY` names when it runs in GitHub Actions. The command `6529-writer judge
 prompt` prints a prompt; a person or a separate program sends it to a model. What the checker can
 get wrong is a verdict: a CI check that passes text the guide fails, or fails text the guide
-passes. Release 0.7.0 is the current release.
+passes. Release 0.8.0 is the current release.
 
 The composite action does more than the checker. It sets up Python with `actions/setup-python`,
 and in a shallow checkout it fetches the commit it compares with from the repository's own remote.

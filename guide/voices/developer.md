@@ -1,8 +1,9 @@
 # Developer
 
 Code comments, error and log messages, commit messages, pull request descriptions, the READMEs in
-code folders and an agent's hand-over report are read by the next person to change the code. They
-read with the code open, check what a claim says against it, and act on it if it holds. The core guide holds; these rules add to it.
+code folders and an agent's hand-over report are written for the next person to change the code.
+That reader has the code open, checks a claim against it, and acts on it if it holds. The core
+guide holds; these rules add to it.
 
 ## Comments say why
 

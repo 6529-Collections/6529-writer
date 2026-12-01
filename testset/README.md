@@ -190,8 +190,9 @@ a person can correct it like any other file here.
 voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
 that is one interface or log string is read as a string; commit messages are left out, because the
 measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
-for the owner. The owner ruled on the 8 of them that a second opinion disputed, and no person has
-reviewed the other grades yet. The precision page reports them under
+for the owner, and Claude agents graded them again blind. The disputed ones have rulings, by the
+owner or by 6529 Writer for the owner, and no person has reviewed the other grades yet. The
+precision page reports them under
 "Other evidence", apart from the thresholds.
 
 ## Measuring text from repositories that are not public

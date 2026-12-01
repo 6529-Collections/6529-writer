@@ -6,8 +6,9 @@ person's voice should survive the edit. The core guide holds; these rules add to
 
 ## Lead with the news
 
-The first sentence says what changed or what is proposed, who it affects and when. "We are
-thrilled to announce" and "After months of hard work" spend the reader's first line on the writer.
+The first sentence says what changed or what is proposed. It says who it affects and when, where
+either one changes what a reader does. "We are thrilled to announce" and "After months of hard
+work" spend the reader's first line on the writer.
 
 - Bad: "Due to overwhelming enthusiasm, we're excited to share that registration has concluded."
 - Good: "We closed registration when the room filled. There is no waitlist for this session."

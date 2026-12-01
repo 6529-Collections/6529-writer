@@ -154,8 +154,9 @@ in the map matches, so they count in no row.
 ## Other evidence
 
 Three sources reach the voices the strong set barely covers, and none counts toward a threshold.
-The calibration passages were graded by 6529 Writer for the owner, on rubric 1.0. The owner ruled on
-those a second opinion disputed, and no person has reviewed the others yet. The rewrites come from
+The calibration passages were graded by 6529 Writer for the owner, on rubric 1.0, and graded again
+blind by Claude agents. The disputed ones have rulings, by the owner or by 6529 Writer for the owner,
+and no person has reviewed the others yet. The rewrites come from
 commits in other public 6529 repositories whose subject says they improved the writing: README and
 docs paragraphs, interface strings in the frontend's message files, and NatSpec. A removed
 paragraph counts as failing and an added one as
