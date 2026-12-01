@@ -61,13 +61,22 @@ runs:
             # A push compares with the commit the branch pointed to before it, force-pushes included.
             need "$PUSH_BEFORE"; args+=(--since "$PUSH_BEFORE")
           elif [ "$EVENT" = "push" ] && [ -n "$DEFAULT_BRANCH" ]; then
-            # A new branch compares with the default branch.
-            git fetch --no-tags origin "$DEFAULT_BRANCH" 2>/dev/null || true
-            if ! git rev-parse --verify -q "origin/$DEFAULT_BRANCH^{commit}" >/dev/null; then
+            # A new branch compares with the default branch as the fetch returns it. A private
+            # repository whose checkout kept no credentials cannot fetch; the check then uses the
+            # copy the checkout fetched and names that commit in a warning.
+            if git fetch --no-tags origin "$DEFAULT_BRANCH" 2>/dev/null; then
+              default=$(git rev-parse --verify -q "FETCH_HEAD^{commit}") || default=""
+            else
+              default=$(git rev-parse --verify -q "origin/$DEFAULT_BRANCH^{commit}") || default=""
+              if [ -n "$default" ]; then
+                echo "::warning title=6529 Writer::could not fetch $DEFAULT_BRANCH; comparing with origin/$DEFAULT_BRANCH as the checkout fetched it, commit $default"
+              fi
+            fi
+            if [ -z "$default" ]; then
               echo "::error title=6529 Writer::could not fetch origin/$DEFAULT_BRANCH to compare this new branch with"
               exit 2
             fi
-            args+=(--diff "origin/$DEFAULT_BRANCH")
+            args+=(--diff "$default")
           else
             echo "::notice title=6529 Writer::no base commit for a $EVENT event; checking every file the config names"
           fi
