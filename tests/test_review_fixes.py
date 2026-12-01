@@ -409,6 +409,61 @@ class StyleGuides(unittest.TestCase):
                                                r"Public domain|CC0|free of copyright")
 
 
+class PrivateText(unittest.TestCase):
+    """Private repositories' text is measured locally and never reaches the repository."""
+
+    def run_tool(self, *args):
+        return subprocess.run([sys.executable, *args], cwd=ROOT, env=ENV, capture_output=True, text=True, encoding="utf-8")
+
+    def test_a_partial_build_never_writes_inside_the_repository(self):
+        out = self.run_tool(str(ROOT / "tools" / "build_testset.py"), "--out", str(ROOT / "testset" / "private.jsonl"))
+        self.assertEqual(out.returncode, 2, out.stderr)
+        self.assertIn("outside the repository", out.stderr)
+        self.assertFalse((ROOT / "testset" / "private.jsonl").exists())
+
+    def test_extra_passages_print_counts_and_write_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            extra = pathlib.Path(d) / "private.jsonl"
+            extra.write_text(json.dumps({"id": "p1", "source": "rewrites", "voice": "technical", "kind": "passage",
+                                         "label": "fail", "text": "A robust and seamless private sentence here."}) + "\n",
+                             encoding="utf-8")
+            measure = str(ROOT / "tools" / "measure.py")
+            out = self.run_tool(measure, "--extra", str(extra))
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("Extra passages: 1", out.stdout)
+            self.assertNotIn("seamless private sentence", out.stdout)
+            for flags in (["--write"], ["--check"], ["--false", "banned"]):
+                with self.subTest(flags=flags):
+                    self.assertEqual(self.run_tool(measure, "--extra", str(extra), *flags).returncode, 2)
+            missing = self.run_tool(measure, "--extra", str(extra), "--extra", str(pathlib.Path(d) / "missing.jsonl"))
+            self.assertEqual(missing.returncode, 2, missing.stdout)
+            self.assertIn("no such file", missing.stderr)
+            empty = pathlib.Path(d) / "empty.jsonl"
+            empty.write_text("", encoding="utf-8")
+            self.assertEqual(self.run_tool(measure, "--extra", str(empty)).returncode, 0)
+
+    def test_a_partial_build_creates_its_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d) / "new" / "folder" / "passages.jsonl"
+            done = self.run_tool(str(ROOT / "tools" / "build_testset.py"), "--out", str(out))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertTrue(out.is_file())
+
+    def test_a_build_takes_both_inputs_or_neither(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = self.run_tool(str(ROOT / "tools" / "build_testset.py"), "--reviews", d, "--out",
+                                str(pathlib.Path(d) / "x.jsonl"))
+        self.assertEqual(out.returncode, 2, out.stderr)
+        self.assertIn("both --reviews and --museum", out.stderr)
+
+    def test_a_partial_build_never_writes_inside_any_git_working_tree(self):
+        with tempfile.TemporaryDirectory() as d:
+            git(pathlib.Path(d), "init", "-q")
+            out = self.run_tool(str(ROOT / "tools" / "build_testset.py"), "--out", str(pathlib.Path(d) / "sub" / "x.jsonl"))
+        self.assertEqual(out.returncode, 2, out.stderr)
+        self.assertIn("git working tree", out.stderr)
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 

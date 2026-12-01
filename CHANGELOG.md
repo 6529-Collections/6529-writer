@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Measurement
+
+- `tools/measure.py --extra FILE` measures passages kept outside the repository, such as a private
+  repository's text, and prints counts only; it refuses to write or check the precision page.
+  `tools/build_testset.py` can build such a file without the judge's reviews, but only to a path
+  outside the repository.
+
 ## 0.5.0 (2026-11-30)
 
 Test passages for the voices beyond the Museum's, from 6529's other repositories and from public

@@ -373,15 +373,31 @@ def comments(spec: str) -> list[dict]:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--reviews", type=pathlib.Path, required=True)
-    ap.add_argument("--museum", type=pathlib.Path, required=True)
+    ap.add_argument("--reviews", type=pathlib.Path)
+    ap.add_argument("--museum", type=pathlib.Path)
     ap.add_argument("--git", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--rewrites", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--strings", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--comments", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent / "testset" / "passages.jsonl")
     a = ap.parse_args(argv)
-    rows = reviews(a.reviews) + pages(a.reviews, a.museum)
+    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    if (a.reviews is None) != (a.museum is None):
+        ap.error("give both --reviews and --museum for a full build, or neither for a partial one")
+    if a.reviews is None:
+        # A build without the judge's reviews is partial, such as one of private repositories'
+        # text for measure.py --extra. It never replaces the test set, and never lands in a git
+        # working tree, where it could be committed: checked on the path as given and on the
+        # path its links resolve to.
+        for out in (a.out.absolute(), a.out.resolve()):
+            if out == repo_root or repo_root in out.parents:
+                ap.error("without --reviews and --museum, --out must name a file outside the repository")
+            folder = next((p for p in [out.parent, *out.parent.parents] if p.exists()), None)
+            if folder is not None and git(folder, "rev-parse", "--is-inside-work-tree") is not None:
+                ap.error(f"without --reviews and --museum, --out must not be inside a git working tree: {folder}")
+        rows = []
+    else:
+        rows = reviews(a.reviews) + pages(a.reviews, a.museum)
     for spec in a.git:
         rows += history(spec)
     for spec in a.rewrites:
@@ -398,6 +414,7 @@ def main(argv: list[str]) -> int:
         seen.add(key)
         unique.append(r)
     unique.sort(key=lambda r: (r["source"], r["origin"], r["id"]))
+    a.out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in unique))
     counts: dict[tuple[str, str], int] = {}
