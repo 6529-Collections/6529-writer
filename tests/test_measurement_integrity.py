@@ -45,6 +45,7 @@ class Inputs(unittest.TestCase):
     def test_a_row_with_an_unknown_voice_or_label_stops_the_run(self):
         self.assertEqual(measure.problems_in(row("a", voice="technicla")), ["voice"])
         self.assertEqual(measure.problems_in({**row("a"), "label": "maybe"}), ["label"])
+        self.assertEqual(measure.problems_in({**row("a"), "kind": [], "label": {}}), ["kind", "label"])
         with self.assertRaises(SystemExit):
             measure.validate([row("a", voice="technicla")])
 
@@ -85,7 +86,7 @@ class Adjudications(unittest.TestCase):
             try:
                 path.write_text(json.dumps({**ruling, "line": 3}) + "\n", encoding="utf-8")
                 self.assertEqual(measure.adjudications([passage], fired, checker), {("p1", "emdash")})
-                for line in (1, "three"):
+                for line in (1, "three", 3.9, True):
                     path.write_text(json.dumps({**ruling, "line": line}) + "\n", encoding="utf-8")
                     with self.assertRaises(SystemExit):
                         measure.adjudications([passage], fired, checker)
@@ -136,6 +137,13 @@ class Rulings(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.build_with([{"id": target["id"], "grade": 5, "graded_by": "a person", "why": "x",
                               "prior": (target["grade"] % 10) + 1}])
+
+    def test_a_ruling_cannot_settle_more_opinions_than_there_are(self):
+        target = next(r for r in self.build_with([]) if len(r["opinions"]) == 1)
+        for count in (2, -1, True, "1"):
+            with self.subTest(count=count), self.assertRaises(SystemExit):
+                self.build_with([{"id": target["id"], "grade": target["grade"], "graded_by": "a person", "why": "x",
+                                  "opinions": count}])
 
     def test_a_later_opinion_can_dispute_a_ruled_passage(self):
         # T12: a ruling that counted one opinion settles that one, and no opinion added after it.
@@ -203,6 +211,11 @@ class Builder(unittest.TestCase):
             self.assertTrue(any("no review files" in p for p in problems), problems)
             self.assertTrue(any("no commit 0123456789ab" in p for p in problems), problems)
             self.assertTrue(builder.check_inputs([f"{repo / 'nothing'}@abc"], None, None))
+            # A commit whose parent the clone does not hold, as at a shallow clone's edge.
+            git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "root")
+            head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            problems = builder.check_inputs([f"{repo}@{head}"], None, None)
+            self.assertTrue(any("no parent" in p for p in problems), problems)
 
     def test_string_reader_reads_english_catalogs_and_the_museum_segment(self):
         # T06

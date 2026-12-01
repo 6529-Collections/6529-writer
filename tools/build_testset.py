@@ -116,6 +116,10 @@ def check_inputs(specs: list[str], reviews_dir: pathlib.Path | None, museum: pat
         for c in commits:
             if git(repo, "rev-parse", "--verify", "--quiet", f"{c}^{{commit}}") is None:
                 problems.append(f"{repo}: no commit {c}")
+            elif git(repo, "rev-parse", "--verify", "--quiet", f"{c}^^{{commit}}") is None:
+                # Every reader compares a commit with its parent. A shallow clone stops at a commit
+                # whose parent it does not hold, and the comparison would read as no change.
+                problems.append(f"{repo}: no parent of commit {c}; fetch more history")
     return problems
 
 

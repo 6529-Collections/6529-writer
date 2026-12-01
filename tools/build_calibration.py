@@ -126,6 +126,10 @@ def build() -> str:
         # count, as before 0.8.0, settles every opinion on its passage.
         latest = rulings[c["id"]][-1] if rulings.get(c["id"]) else None
         settled = 0 if latest is None else latest.get("opinions", len(c["opinions"]))
+        if isinstance(settled, bool) or not isinstance(settled, int) or not 0 <= settled <= len(c["opinions"]):
+            # A count above the opinions there are would also settle the ones added later.
+            raise SystemExit(f"judge/calibration/rulings.jsonl: a ruling on {c['id']} settles {settled!r} opinions, "
+                             f"and the passage has {len(c['opinions'])}")
         disputed = any(abs(o["grade"] - c["grade"]) >= 2 or (o["grade"] >= 8) != (c["grade"] >= 8)
                        for o in c["opinions"][settled:])
         c["status"] = "disputed" if disputed else "agreed"

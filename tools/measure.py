@@ -74,12 +74,10 @@ def problems_in(row: object) -> list[str]:
     if not isinstance(row, dict):
         return ["the row is not an object"]
     out = [f for f in ("id", "text") if not isinstance(row.get(f), str) or not row.get(f)]
-    if row.get("voice") not in patterns.VOICES:
-        out.append("voice")
-    if row.get("kind") not in KINDS:
-        out.append("kind")
-    if row.get("label") not in LABELS:
-        out.append("label")
+    # A list or an object cannot be looked up in a set, so each value must be a string first.
+    for field, allowed in (("voice", patterns.VOICES), ("kind", KINDS), ("label", LABELS)):
+        if not isinstance(row.get(field), str) or row[field] not in allowed:
+            out.append(field)
     return out
 
 
