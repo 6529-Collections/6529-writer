@@ -13,4 +13,4 @@ Ask: What do the references say, in a clause the reader can follow?
 
 Examples are illustrative.
 
-The checker matches: Parentheses holding a section sign, a `D` number or a `P` number and a comma or semicolon.
+The checker matches: Parentheses holding a section sign, a `D` number or a `P` number, and a comma or semicolon before or after it: "(D61, P40)", "(shelf 3, §4)".

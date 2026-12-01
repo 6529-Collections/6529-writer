@@ -12,6 +12,6 @@ Ask: What fact would make the reader react without the mark?
 | Better | "Release 2 is on Sepolia: 589 records, sealed at block 7,245,118." |
 | Keep | "A title or a quotation that has one: *Take the Key!*" |
 
-Examples are illustrative.
+Examples are illustrative. Only the curatorial and editorial voices read italics as a title, so the Keep row passes there. Elsewhere, put a title that has the mark in double quotes.
 
-The checker matches: One or more exclamation marks after a letter or digit and before a space or the end of the line, outside quotes, code and (in the curatorial and editorial voices) italic titles.
+The checker matches one or more exclamation marks after a letter or a digit, not an underscore. The mark comes before a space, a closing mark, an emoji or the end of the line ("Saved!" with a smile after it). It skips quotes, code and, in the curatorial and editorial voices, italic titles.

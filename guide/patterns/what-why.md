@@ -13,4 +13,4 @@ Ask: What is the one fact about the system that the sentence was built to avoid 
 
 Examples are illustrative.
 
-The checker matches a sentence split by a semicolon, with a verb such as "says", "gives", "lists" or "explains". One side holds "what" or "how", and the other "why" or "reasons".
+The checker matches a sentence split by a semicolon, with a verb such as "says", "gives", "lists" or "explains". One side holds "what" or "how", and the other "why" or "reasons". The sentence must name a document, such as a specification, a page, a guide or a record, before the verb or after it. A mirrored pair about instruments passes: "the sensor shows how; the alarm shows why".

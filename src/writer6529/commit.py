@@ -5,13 +5,16 @@ from __future__ import annotations
 
 import re
 
+from . import rules
+
 SUBJECT = re.compile(r"^[A-Za-z0-9][\w./{}@ -]*: \S")
 SLOP = re.compile(
     r"^(update|updates|updated|fix|fixes|fixed|refactor|refactored|improve|improved|improvements?|change|changes|"
     r"misc|wip|cleanup|clean up|tweak|tweaks|minor|stuff)( (the )?(files?|code|stuff|things|docs|tests|changes|"
     r"fixes|readme|it))?\.?$", re.I)
 SKIP = re.compile(r"^(Merge |Revert \"|fixup! |squash! |amend! )")
-EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅❌]|:[a-z_]+:")
+# The emoji the `emoji` rule finds, flags and keycaps included, and emoji codes such as ":sparkles:".
+EMOJI = re.compile(rules.EMOJI.pattern + "|:[a-z_]+:")
 MAX = 72
 
 

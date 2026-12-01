@@ -36,8 +36,11 @@ What the change is compared with depends on the event:
 | `pull_request` | the merge base of the pull request's base commit and the checked-out commit, which by default is GitHub's merge of the pull request into its base | `--diff BASE` |
 | `merge_group` | the queue's base commit itself | `--since BASE` |
 | `push` | the commit the branch pointed to before the push, force-pushes included | `--since BEFORE` |
-| `push` of a new branch | the merge base with the default branch | `--diff origin/DEFAULT` |
+| `push` of a new branch | the merge base with the default branch, as a fetch returns it | `--diff` with the fetched commit |
 | any other event, such as `workflow_dispatch` | nothing: every file the config names is checked, and a notice says so | |
+
+A private repository whose checkout kept no credentials cannot fetch its default branch. The check
+then compares with the copy the checkout fetched, and a warning names that commit.
 
 The `base` input replaces the event's commit, with a merge-base comparison. `--diff` needs the
 history back to the merge base: check out with `fetch-depth: 0`, or the check stops with exit
@@ -47,8 +50,10 @@ A hit spans the lines its match spans: a word, or a phrase or claim across a lin
 `long` hit spans its sentence, `disclaimer-pile` and `negative-close` their paragraph,
 and `rebuttal` the lines from its first contributing phrase to its last. The other page rules,
 such as `opening` or `pointer-ending`, mark one line. The hit counts as changed when any line in
-its span changed. A
-change to the lines around a hit, without one inside its span, does not report it.
+its span changed. Where a change only removes lines, the line before the gap and the line after it
+count as changed, because they now meet. A JSON file that loses its closing brace is therefore
+reported. Any other change to the lines around a hit, without one inside its span, does not report
+it.
 
 A repository that wants every page clean runs `mode: all` in a second job, as 6529 Writer does on
 itself.
@@ -104,12 +109,11 @@ repos:
       - id: 6529-writer-commit-msg
 ```
 
-The first runs `6529-writer check --selected` on the text files a commit stages. `--selected`
-reads a named file only if the config selects it: a page outside `include`, or a frozen one, is
-skipped. Unlike a full check, it does not ask git whether the file is listed, so a file git
-ignores is read when it is named. It checks every line of each staged file, where CI checks only
-the changed lines. To report only the lines changed since the last commit, as CI does, give the
-hook `args: [--diff, HEAD]`.
+The first runs `6529-writer check --selected` on the text files a commit stages. `--selected` reads
+a named file only if a full check would read it. It skips a file git does not list, such as an
+ignored one, a page outside `include`, and a frozen page. It checks every line of each staged file,
+where CI checks only the changed lines. To report only the lines changed since the last commit, as
+CI does, give the hook `args: [--diff, HEAD]`.
 
 The second hook runs `6529-writer commit-msg` on the commit message; install it with
 `pre-commit install --hook-type commit-msg`, beside the ordinary `pre-commit install`. It fails a

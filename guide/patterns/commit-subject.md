@@ -19,5 +19,6 @@ The checker matches, run by `6529-writer commit-msg`, a first line that:
 - is over 72 characters;
 - has no "area: " at its start;
 - says only "update", "fix", "refactor" or the like;
-- holds an emoji or an emoji code;
+- holds an emoji, as the [emoji](emoji.md) rule finds them, flags and keycaps included, or an
+  emoji code such as ":sparkles:";
 - ends with a period.

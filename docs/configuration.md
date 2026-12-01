@@ -8,15 +8,13 @@ The check stops with exit status 2, and names the key, when the config holds any
 typo cannot turn a rule off:
 
 - an unknown key, voice or rule ID;
-- a value of the wrong type, in a key the check reads (it does not read `writer`, `$schema` or
-  `comment`);
+- a value of the wrong type (`writer` and `$schema` must be strings, and `comment` is not read);
 - a pattern that does not compile;
 - a `glossary` that is missing or outside the repository;
-- a config file given with `--config` that does not exist.
+- a config file given with `--config` that does not exist;
+- a config file inside the repository that is a link out of it.
 
-`6529-writer scope` reads the same config and stops on the same keys, voices, types and patterns.
-It does not check rule IDs or the glossary, so a config that `scope` accepts can still stop the
-check.
+`6529-writer scope` stops on the same errors as `check`.
 
 Without a `.6529-writer.json` at the root, the defaults below apply.
 

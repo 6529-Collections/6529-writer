@@ -4,11 +4,11 @@ runs in and the question a finding asks; this module holds only how each rule fi
 
 Word rules read every paragraph, list item, table row and footnote. They skip code, link targets,
 HTML comments and text inside double quotes, so a page can quote a fault, a label or a source.
-In the curatorial and editorial voices they also skip italic spans, which hold titles, and block
-quotes, which hold other people's words.
+In the curatorial and editorial voices they also skip italic spans of up to 1,000 characters,
+which hold titles, and block quotes, which hold other people's words.
 
 Page rules read the page's structure: its opening, its headings, how its paragraphs begin and end.
-They skip block quotes and footnotes too.
+They skip block quotes and footnotes too, and in the curatorial and editorial voices italic titles.
 """
 
 from __future__ import annotations
@@ -24,6 +24,14 @@ from .markdown import (
 
 I = re.IGNORECASE
 Hit = dict
+# Emoji, regional-indicator pairs (flags) and keycap sequences. The commit-message check uses it too.
+EMOJI_CHAR = "[\U0001F300-\U0001FAFF☀-➿⭐⬆✅❌]"
+EMOJI = re.compile(EMOJI_CHAR + "|[\U0001F1E6-\U0001F1FF]{2}|[0-9#*]️?⃣")
+# The words with which a sentence names its own point before a colon: "The result is ...:".
+REVEAL_POINT = (
+    r"(?:result|ask|answer|point|lesson|differences?|distinctions?|question|reason|truth|key|catch|twist|irony|"
+    r"paradox|upshot|effect|contribution|responsibility|development|implication|consequence|matters|takeaway|"
+    r"verdict|conclusion|finding)")
 
 # ---------------------------------------------------------------------------------------------
 # Word rules: (rule, pattern). Several entries may share a rule.
@@ -69,20 +77,23 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"reflecting|fostering|paving the way)\b", I)),
     ("contrast", re.compile(
         r"\bnot (just|only|merely) |\bit.?s not [^.]{1,40}, it.?s|"
-        # "X, not Y": the correction that follows a claim, to the end of its clause. "Not least" and
-        # "not yet" are not corrections.
-        r", not (?!least\b|yet\b|only\b|just\b|merely\b|to be confused\b)[^.;:!?,]{1,60}[.;:,]|"
+        # "X, not Y": the correction that follows a claim, to the end of its clause or of the text,
+        # whatever mark closes it: "Use the receipt, not the box!". "Not least" and "not yet" are
+        # not corrections.
+        r", not (?!least\b|yet\b|only\b|just\b|merely\b|to be confused\b)[^.;:!?,]{1,60}(?:[.;:,!?]|\s*$)|"
         r"\bnot [^.,;:]{1,40},? but\b|\bneither\b[^.;:]{1,80}\bnor\b|\bwithout implying\b|"
         r", but (it|they|this|that|these|those) (do|does|did|is|are|was|were|can|could)(n.t| not)\b|"
         r"\b(is|was|are|were) not [^.;:]{1,60}\. (it|this|they|that|the work) (is|was|are|were)\b|"
         r"\bless [^.,;:]{1,30} than\b|\brather than\b|\bas much as (it|they|she|he) \w+", I)),
     ("nested", re.compile(r"\([^()]*\([^()]*\)[^()]*\)")),
     ("semicolons", re.compile(r"([^;.!?]*;){3,}")),
-    ("refs", re.compile(r"\([^()]*(§|\bD[0-9]{2,3}\b|\bP[0-9]{1,3}\b)[^()]*[,;][^()]*\)")),
+    # A reference and a separator anywhere inside one pair of brackets: "(D61, §3.2)", "(shelf 3, §4)".
+    ("refs", re.compile(r"\((?=[^()]*(§|\bD[0-9]{2,3}\b|\bP[0-9]{1,3}\b))(?=[^()]*[,;])[^()]*\)")),
     ("emdash", re.compile("—")),
-    ("exclaim", re.compile(r"\w!+(?=[\s*_)\"”’\]]|$)")),
-    # Emoji, regional-indicator pairs (flags) and keycap sequences.
-    ("emoji", re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅❌]|[\U0001F1E6-\U0001F1FF]{2}|[0-9#*]️?⃣")),
+    # After a letter or a digit, not an underscore ("the prefix _!"), and before a space, a closing
+    # mark, an emoji ("Saved!" and a smile) or the end.
+    ("exclaim", re.compile(r"[^\W_]!+(?=[\s*_)\"”’\]]|$|" + EMOJI_CHAR + "|[\U0001F1E6-\U0001F1FF])")),
+    ("emoji", EMOJI),
     ("hedge-pile", re.compile(
         r"\b(may|might|could|can) (perhaps|possibly|potentially|arguably|conceivably)\b|"
         r"\b(perhaps|possibly|potentially|arguably) (may|might|could|suggest\w*|indicat\w*)\b|"
@@ -114,22 +125,27 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("reveal-colon", re.compile(
         # A sentence that announces its point, then gives it after a colon: "The result is a clean
         # provenance: ...", "The ask was: ...", "This distinction matters: ...". A colon that
-        # introduces a list or a quotation after a plain clause is not one.
-        r"(?:^|(?<=[.!?] ))(?:The|These|This|Its|Their|One|What)\b[^.:;!?\n]{0,50}?\b(?:result|ask|answer|point|"
-        r"lesson|differences?|distinctions?|question|reason|truth|key|catch|twist|irony|paradox|upshot|effect|"
-        r"contribution|responsibility|development|implication|consequence|matters|takeaway|verdict)\b"
-        r"[^.:;!?\n]{0,40}:(?= +\S)")),
+        # introduces a list or a quotation after a plain clause is not one. A colon that ends the
+        # text is the bare fragment "The result:".
+        r"(?:^|(?<=[.!?] ))(?:The|These|This|Its|Their|One|What|Our|My)\b[^.:;!?\n]{0,50}?\b" + REVEAL_POINT +
+        r"\b[^.:;!?\n]{0,40}:(?= +\S|\s*$)")),
     ("passive", re.compile(
         # A form of "be" and a participle with no "by" before the next comma, colon, semicolon or
         # full stop: the clause does
         # not say who acted. "The request form must be submitted", "New regulations were proposed".
-        # Words that end in "ed" but are not participles ("is indeed", "is red") are left out.
+        # Words that end in "ed" but are not participles ("is indeed", "is red", "is infrared") are
+        # left out. A "by" before a time names no actor: "The wall was painted by noon."
         r"\b(is|are|was|were|been|being|be)\s+(\w+ly\s+)?(?!(indeed|need|seed|feed|speed|deed|creed|greed|breed|bleed|"
-        r"proceed|exceed|succeed|red|bed|shed|wed|embed|hundred|kindred|naked|wicked|sacred|rugged|ragged|crooked|"
-        r"beloved|aged|learned|mixed|detailed|advanced|renowned|talented|skilled|sophisticated|experienced|"
+        r"proceed|exceed|succeed|red|infrared|bed|shed|wed|embed|hundred|kindred|naked|wicked|sacred|rugged|ragged|"
+        r"crooked|beloved|aged|learned|mixed|detailed|advanced|renowned|talented|skilled|sophisticated|experienced|"
         r"varied|interested|excited|pleased)\b)(\w+ed|given|taken|made|done|seen|known|shown|sent|built|"
         r"held|kept|paid|sold|told|written|chosen|found|left|lost|meant|put|read|run|set|spent|won|brought|bought|"
-        r"caught|taught|thought)\b(?![^.;:,]*\bby\b)", I)),
+        r"caught|taught|thought|shut|cut|cast|hit|hurt|spread|struck|broken|drawn|driven|thrown|torn|worn|"
+        r"hidden|stolen|frozen|forgotten|withdrawn|sworn|shaken|spoken|laid|led|lent|lit|met|said|sought|"
+        r"shot|stuck|swept|fed|felt|dug|hung|understood|upheld)\b"
+        r"(?![^.;:,]*\bby\b(?!\s+(noon|midnight|now|then|dawn|dusk|today|tonight|tomorrow|the (end|time|start|close)\b|"
+        r"(mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|"
+        r"september|october|november|december|[0-9])))", I)),
     ("praise", re.compile(
         r"\b(important|seminal|iconic|pioneering|striking|compelling|remarkable|masterful|stunning|profound|"
         r"influential|celebrated|acclaimed|renowned|visionary|innovative|landmark|breathtaking|"
@@ -148,8 +164,11 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"``|\b[a-z]+_[a-z0-9_]+\b|\b[A-Za-z0-9_-]+\.(json|md|yml|yaml|ts|py)\b|\b(OUT|OBJ|AGENT|DEC|POL)-[0-9A-Z]|"
         r"\b6529NM-[A-Z]+-[0-9]+\b|\bunminted\b|\bCAIP-(2|10|19)\b|\b(projections?|evidence class(es)?|source class(es)?|"
         r"record types?|entity|entities|data model|schema|payload|manifest|commit (hash|SHA)|frontmatter)\b|"
-        # Chain data written out in prose, and the record's own terms for the layers it keeps.
-        r"\b0x[0-9a-f]{8,}|\beip155:[0-9]+|\bblock [0-9]{6,}\b|\b[a-z]+\[[0-9]+\]\.[a-z]+\b|"
+        # Chain data written out in prose, and the record's own terms for the layers it keeps. A
+        # block height may be short or grouped: "block 400", "block 12,345,678"; "a block of clay"
+        # has no number.
+        r"\b0x[0-9a-f]{8,}|\beip155:[0-9]+|\bblock (number |height )?#?[0-9]+(,[0-9]{3})*\b|"
+        r"\b[a-z]+\[[0-9]+\]\.[a-z]+\b|"
         r"\b(chain identity|evidence register|verification boundary|manifestations?)\b", I)),
     ("vague-action", re.compile(
         r"^\W*(learn more|explore|discover|dive in|read more|see more|find out more|get started|click here|"
@@ -202,11 +221,15 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"\bnot (a |an )?(completed|complete|full|final|newly \w+|fully reconciled)\b", I)),
 ]
 
-# Words that mark a P or Q number as a Wikidata ID, and a quarter of a year: "Q4 2026".
-WIKIDATA = re.compile(r"wikidata|\bpropert(y|ies)\b|\bitems?\b|\bULAN\b|\bAAT\b|\bTGN\b|\bGetty\b", I)
+# Words that mark a P or Q number as a Wikidata ID, and a quarter of a year: "Q4 2026". "Property"
+# and "item" count only right before the ID ("property P245 and item Q372899"): an item in a queue
+# is not a Wikidata item.
+WIKIDATA = re.compile(r"wikidata|\bULAN\b|\bAAT\b|\bTGN\b|\bGetty\b", I)
+WIKIDATA_NOUN = re.compile(r"\b(propert(y|ies)|items?)\s+([PQ][0-9]+(,\s*|\s+and\s+|\s+or\s+))*$", I)
 QUARTER = re.compile(r"Q[1-4]\s+(FY)?\d{2,4}\b")
-# A document a reader can open by its name, before a section sign: "ADR 0001 §8", "RFC 2119 §3".
-NAMED_DOCUMENT = re.compile(r"\b(ADR|RFC|EIP|ERC|BIP|CAIP|ISO|IETF|W3C)[ -]?[0-9]{1,5}\s*$")
+# A document a reader can open by its name and version, before a section sign: "ADR 0001 §8",
+# "RFC 2119 §3", "WCAG 2.2 §3".
+NAMED_DOCUMENT = re.compile(r"\b(ADR|RFC|EIP|ERC|BIP|CAIP|ISO|IETF|W3C|WCAG)[ -]?[0-9]{1,5}(\.[0-9]+)*\s*$")
 GAS_NUM = re.compile(r"\b\d[\d,]*(\.\d+)?\s*(k|m|million|thousand)?\s*gas\b|\bgas\b[^.]{0,40}?\b\d[\d,]{2,}\b", I)
 GAS_CONTEXT = re.compile(
     r"\b(osaka|prague|pectra|cancun|dencun|shanghai|fusaka|glamsterdam|london|berlin|istanbul|paris|"
@@ -216,7 +239,11 @@ GAS_CONTEXT = re.compile(
 NEGATION = re.compile(
     r"\b(not|no|never|nor|without|neither|none|nobody|nothing|isn.t|aren.t|wasn.t|weren.t|hasn.t|haven.t|"
     r"won.t|cannot|can.t|doesn.t|don.t|didn.t|yet to|before)\b", I)
-CLAUSE = re.compile(r"[;:,]|\b(but|while|whereas|although|though)\b", I)
+# Where a clause ends. "And" or "or" before a verb or a subject starts a predicate of its own: in
+# "It has no lid and is audited" the "no" belongs to the lid.
+CLAUSE = re.compile(
+    r"[;:,]|\b(but|while|whereas|although|though)\b|"
+    r"\b(and|or)\s+(?=(is|are|was|were|has|have|had|does|do|did|can|will|it|they|this|that)\b)", I)
 
 PAGE_VOICES = {"developer", "solidity", "technical", "editorial", "curatorial"}
 PROSE_VOICES = {"curatorial", "editorial", "interface"}
@@ -228,6 +255,13 @@ HEADING_VERB = re.compile(
     # Third-person forms only: "live", "show" and "hold" are also adjectives and nouns.
     r"\b(is|are|was|were|has|have|had|does|did|cannot|will|must|requires?|outlives|keeps|makes|shows|holds|"
     r"becomes|stays|remains|needs|means|belongs|lives|matters)\b", I)
+# Any other third-person verb between a subject and its object: "The hand turns the wheel". The
+# letter before the final "s" may not be s, u or i, which leaves out most plural nouns and words such
+# as "glass", "status" and "axis"; it also misses "goes" and "does", and passes "lens". The heading
+# test is rough, which is why the rule is flagged.
+HEADING_CLAIM = re.compile(
+    r"^\W*(the|a|an|each|every|this|that|its|their|our|one)\s+[\w'-]+\s+[a-z]+[^sui\W]s\s+"
+    r"(the|a|an|its|their|his|her|our|every|each|no|all|one|two|three)\b", I)
 HEADING_TASK = re.compile(r"^\W*([0-9]+\.\s*)?(what|how|why|when|where|who|which|whether)\b", I)
 HEADING_DATE = re.compile(r"\b(19|20)[0-9]{2}-[0-9]{2}-[0-9]{2}\b|\([^)]*\b[0-9]{1,2} [A-Z][a-z]{2,8} [0-9]{4}\b[^)]*\)")
 HEADING_ASIDE = re.compile(r"\((?=[^)]*([0-9]|\w+ \w+ \w+))[^)]{3,}\)")
@@ -313,9 +347,14 @@ class Context:
     def on(self, rule: str) -> bool:
         return rule not in self.skip and self._active(rule)
 
-    def hit(self, line: int, rule: str, text: str, end: int | None = None) -> None:
-        self.hits.append({"file": self.rel, "line": line, "end": end or line, "rule": rule,
-                          "text": " ".join(text.split())[:100], "voice": self.voice})
+    def hit(self, line: int, rule: str, text: str, end: int | None = None, lines: list[int] | None = None) -> None:
+        """Records a hit from `line` to `end`. A hit that counts matches spread over a page also
+        names the lines that hold them, in `lines`."""
+        h = {"file": self.rel, "line": line, "end": end or line, "rule": rule,
+             "text": " ".join(text.split())[:100], "voice": self.voice}
+        if lines:
+            h["lines"] = sorted(set(lines))
+        self.hits.append(h)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -337,6 +376,28 @@ def _sentence_start(text: str, pos: int) -> bool:
     return not before or before[-1] in ".!?:|"
 
 
+def _sentence_begins(text: str, pos: int) -> int:
+    """Where the sentence that holds `pos` begins."""
+    return max(text.rfind(mark, 0, pos) for mark in (". ", "! ", "? ", "\n")) + 1
+
+
+def _next_step(after: str) -> bool:
+    """True when the text after a vague error message gives a detail, the cause or the next step:
+    a colon and three words or more ("Invalid input: enter a whole number from 1 to 7"), an
+    instruction in either case ("Use another account.", ": sign in", ". ask your administrator"),
+    or a next sentence of four words or more. The checker counts the words; it cannot tell
+    whether a sentence names a cause, so a person reads it. "Please try again" is no next step."""
+    m = re.match(r"\s*[:—-]\s*(\S[^\n]*)", after) or re.match(r"\.\s+(\S[^.!?]*)", after)
+    if not m:
+        return False
+    words = [w.lower().strip("*_\"“”'’") for w in m.group(1).split()]
+    if words and words[0] == "please":
+        words = words[1:]
+    if not words or words[:2] == ["try", "again"]:
+        return False
+    return words[0] in NEXT_STEP or len(words) >= (3 if m.group(0).lstrip().startswith((":", "—", "-")) else 4)
+
+
 def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
     """False for a match that the rule's pattern page names as fine."""
     word = m.group(0).strip()
@@ -347,18 +408,14 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
         # A capital in mid-sentence marks a name, a title or a month: "Lightweight Information
         # Describing Objects", "Safe{Wallet}", "in May". A word in capitals is not a name.
         return False
-    if rule == "what-why" and not DOCUMENT.search(m.group(0)):
+    if rule == "what-why" and not DOCUMENT.search(text[_sentence_begins(text, m.start()):m.end()]):
         # Mirrored instruments ("the sensor shows how; the alarm shows why") are not documents.
+        # The document can be the subject, before the verb: "The guide explains what ...".
         return False
     if rule == "relative-time" and word.lower() == "soon" and re.search(r"\bas\s+$", text[max(0, m.start() - 4):m.start()], I):
         # "as soon as" is a condition, not a date.
         return False
-    if rule == "vague-error" and re.match(r"\s*[:—-]\s*\S+(\s+\S+){2,}", text[m.end():]):
-        # "Invalid input: enter a whole number from 1 to 7" says what to do.
-        return False
-    if rule == "vague-error" and re.match(r"\.?\s+(?!(?i:please try again))[A-Z][^.!?]*(\s+\S+){3,}", text[m.end():]):
-        # The next sentence gives the cause or the next step: "Permission denied. Only users in
-        # the editors group have access." A bare "Please try again" is not one.
+    if rule == "vague-error" and _next_step(text[m.end():]):
         return False
     if rule == "flagged" and word.lower() == "private" and PRIVATE_TERM.match(text, m.end()):
         return False
@@ -367,10 +424,11 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
         return False
     if rule == "ids" and word[:1] in "PQ" and word[1:].isdigit():
         around = text[max(0, m.start() - 80):m.end() + 80]
-        if WIKIDATA.search(around) or QUARTER.match(text, m.start()):
+        if (WIKIDATA.search(around) or WIKIDATA_NOUN.search(text[max(0, m.start() - 60):m.start()])
+                or QUARTER.match(text, m.start())):
             return False
     if rule == "ids" and word.startswith("§") and NAMED_DOCUMENT.search(text[max(0, m.start() - 30):m.start()]):
-        # A section of a named document a reader can open: "ADR 0001 §8", "RFC 2119 §3".
+        # A section of a named document a reader can open: "ADR 0001 §8", "RFC 2119 §3", "WCAG 2.2 §3".
         return False
     if rule == "ids" and word.lower().startswith("rc.") and re.search(r"[0-9]+\.[0-9]+\.[0-9]+-$", text[max(0, m.start() - 24):m.start()]):
         # A release candidate inside a version a user installs: "0.1.0-rc.2".
@@ -397,16 +455,48 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
             # from the calls listed", "neither the owner nor the publisher can". The judge named
             # these forms in prose; the checker reads them there only.
             return False
-        if lower == "rather than" and not re.match(r"[^.,;:]{1,40}, ", text[m.end():]):
+        if lower == "rather than" and not (_sentence_start(text, m.start())
+                                           and re.match(r"[^.,;:]{1,40}, ", text[m.end():])):
             # Outside prose, only the fronted form counts: "Rather than X, the registry does Y".
+            # "Use ash rather than oak, then close the lid" compares in mid-sentence.
             return False
     if rule == "process" and word.lower().rstrip("s") in ctx.terms:
         # A word the repository's glossary defines is its own term, not talk about process.
         return False
-    if rule == "process" and word.lower().startswith("coordinator") and (
-            ctx.voice == "solidity" or re.search(r"\b(VRF|Chainlink)\s+$", text[max(0, m.start() - 12):m.start()], I)):
-        # A VRF coordinator is a contract: "the coordinator later calls rawFulfillRandomWords".
+    if rule == "process" and word.lower().startswith("coordinator"):
+        if re.search(r"\b(VRF|Chainlink)\s+$", text[max(0, m.start() - 12):m.start()], I):
+            # A VRF coordinator is a contract: "the coordinator later calls rawFulfillRandomWords".
+            return False
+        if ctx.voice == "solidity" and not (
+                re.search(r"\b(our|my|your)\s+$", text[max(0, m.start() - 6):m.start()], I)
+                or re.match(r"s?\s+(approved|decided|agreed|reviewed|signed off|asked for|wants|chose)\b", text[m.end():], I)):
+            # In a contract's comments "the coordinator" is the contract that delivers randomness:
+            # "The coordinator returned a zero request ID." A person keeps the hit: "Our
+            # coordinator approved the cleanup."
+            return False
+    if rule == "drafting" and word.lower() == "compiled by" and not (
+            _sentence_start(text, m.start()) or re.match(r"\s*([-*+]|[0-9]+[.)])\s+[*_]*$", text[:m.start()])):
+        # The draft's credit line opens with it: "Compiled by sonoflasg, 6 November 2026". In
+        # mid-sentence it is history: "The 1842 catalogue was compiled by Ada."
         return False
+    if rule == "non-claim" and word.lower().endswith("extend to") and not re.search(
+            r"\b(this|decision|record|entry|label|text|essay|page|proposal|statement|grouping|document|"
+            r"resolution|vote|attribution)\s+(itself\s+)?$", text[max(0, m.start() - 40):m.start()], I):
+        # What a decision or a record says it does not cover is the non-claim: "The decision does
+        # not extend to XCOPY's other works". A policy's scope is a fact: "The exemption does not
+        # extend to gifts made after June."
+        return False
+    if rule == "reveal-colon":
+        after = text[m.end():]
+        if re.match(r"[^.!?]*\?", after) and not re.match(r"\W*\w+\s+(\w+\s+)?" + REVEAL_POINT + r"\b", word, I):
+            # A plain clause that asks a real question: "The exam asks one question: who signed
+            # the slip?" A setup whose subject is the question keeps its hit: "The question is
+            # simple: who owns it?"
+            return False
+        if not after.strip() and len(word.split()) > 3:
+            # A clause that ends its paragraph on a colon introduces what follows, such as a list.
+            # The bare fragment keeps its hit: "The result:".
+            return False
     if rule == "process" and ctx.voice in PROSE_VOICES and word.lower() in PROCESS_WORDS:
         # On a public page a coordinator, a judge or a milestone is usually a person or an event.
         return False
@@ -437,7 +527,9 @@ def _heading_shape(text: str, where: list[int], ctx: Context) -> None:
         ctx.hit(line, "heading-shape", f"a date in the heading: {heading}")
     elif HEADING_ASIDE.search(heading):
         ctx.hit(line, "heading-shape", f"an aside in brackets: {heading}")
-    elif len(words) >= 4 and HEADING_VERB.search(heading) and not HEADING_TASK.match(heading):
+    elif (len(words) >= 4 and (HEADING_VERB.search(heading) or HEADING_CLAIM.match(heading))
+          and not HEADING_TASK.match(heading) and words[0].strip("*_").lower() not in HEADING_IMPERATIVE):
+        # A heading that opens with an instruction names a task: "Measure what the kiln holds".
         ctx.hit(line, "heading-shape", f"a sentence, not a name: {heading}")
 
 
@@ -539,14 +631,15 @@ def check_page(lines: list[str], ctx: Context) -> None:
         break
 
     if ctx.on("section-opening"):
-        for i in h2:
+        # Every section below the title: an H3 that opens "The following ..." points ahead too.
+        for i in [i for i, level, _, _ in headings if level >= 2]:
             for k, block in seq[i + 1:]:
                 if k in ("heading", "table"):
                     break
                 if k != "prose":
                     continue
                 text, where = joined(block)
-                text = unquoted(text)
+                text = _titles_out(unquoted(text), ctx)
                 first = next(sentences(text), None)
                 if first:
                     m = SECTION_SELF.search(first[1])
@@ -560,17 +653,18 @@ def check_page(lines: list[str], ctx: Context) -> None:
             continue
         if k == "heading":
             _, text = heading_text(block[0][1])
+            plain = _titles_out(unquoted(text), ctx)
             for rule, pattern in phrases:
-                plain = unquoted(text)
                 for m in pattern.finditer(plain):
                     if _keep(rule, m, plain, ctx):
                         ctx.hit(block[0][0], rule, m.group(0))
             continue
         text, where = joined(block)
         text = unquoted(text)
+        seen = _titles_out(text, ctx)
         for rule, pattern in phrases:
-            for m in pattern.finditer(text):
-                if _keep(rule, m, text, ctx):
+            for m in pattern.finditer(seen):
+                if _keep(rule, m, seen, ctx):
                     ctx.hit(where[m.start()], rule, m.group(0), where[max(m.end() - 1, m.start())])
         if k == "table":
             continue
@@ -590,8 +684,16 @@ def check_page(lines: list[str], ctx: Context) -> None:
                     ctx.hit(where[off], "parallel", s)
     _rhythm(seq, ctx)
     if ctx.on("rebuttal") and len(rebuttals) >= 3 and len(rebuttals) * 1000 > REBUTTAL_PER_1000 * max(words, 1):
+        # The hit also lists the lines that hold a rebuttal, apart from the lines between them, for
+        # a run that reports only the lines a change touches.
         ctx.hit(rebuttals[0], "rebuttal", f"{len(rebuttals)} of 'why not', 'instead of', 'rather than', 'unlike' "
-                f"in {words} words (lines {', '.join(map(str, rebuttals))})", rebuttals[-1])
+                f"in {words} words (lines {', '.join(map(str, rebuttals))})", rebuttals[-1], lines=rebuttals)
+
+
+def _titles_out(text: str, ctx: Context) -> str:
+    """The text with italic titles blanked, in the voices where italics mark a title, so a phrase
+    rule does not read a work called *This Page Is a Mirror* as the page talking about itself."""
+    return strip_titles(text) if ctx.voice in TITLE_VOICES else text
 
 
 def check_phrases(text: str, where: list[int], ctx: Context) -> None:
@@ -611,7 +713,8 @@ def _opening(text: str, where: list[int], raw: str, title: str, ctx: Context, qu
     sentence = first[1].strip().lstrip("*_ ").strip()
     # The verb test reads the words inside quotes too: "\"Explores\" says nothing" has a verb.
     spoken = next(sentences(quoted or text), (0, text))[1].strip().lstrip("*_ ").strip()
-    m = PAGE.search(text) or SECTION_SELF.search(first[1])
+    seen = _titles_out(text, ctx)
+    m = PAGE.search(seen) or SECTION_SELF.search(seen, first[0], first[0] + len(first[1]))
     if m:
         if ctx.on("opening"):
             ctx.hit(where[m.start()], "opening", f"describes the page: {m.group(0)} ... {sentence}")
@@ -646,6 +749,10 @@ IMPERATIVE = set("thank use run read see deploy publish install follow check cal
                  "describe say name state list mark quote attribute begin cut split link spell replace grade "
                  "write pin sign send create make verify keep give take find choose copy clone report contact "
                  "email look put note skip try ask tell let".split())
+# A heading that opens with one of these names a task: "Measure what the kiln holds".
+HEADING_IMPERATIVE = IMPERATIVE - {"thank", "let"} | {"measure", "compare", "configure"}
+# An instruction after an error message is its next step: "Permission denied. Use another account."
+NEXT_STEP = IMPERATIVE - {"thank", "try", "let", "describe", "grade", "quote", "attribute", "spell", "say"} | {"enter"}
 PRONOUN = set("you we they it i he she".split())
 IRREGULAR = set("made kept held put set gave took ran wrote built found got left lost became began brought bought "
                 "chose came did drew fell felt grew had heard knew led meant met paid said sent sold spent stood "
@@ -676,11 +783,14 @@ def has_verb(sentence: str, mask: str | None = None) -> bool:
     words = [w.lower() for w in re.findall(WORD, sentence)]
     if not words or words[0] in IMPERATIVE:
         return True
+    noun = _counted_noun(sentence, words)
     end = CLAUSE_END.search(mask if mask is not None and len(mask) == len(sentence) else sentence, 1)
     head = [w.lower() for w in re.findall(WORD, sentence if end is None else sentence[:end.start()])]
     for i, w in enumerate(head):
         prev = head[i - 1] if i else ""
         plural = len(prev) > 3 and prev.endswith("s") and not prev.endswith("ss")
+        if i == noun:
+            continue
         if w in AUX or (prev in PRONOUN and w not in FUNCTION):
             return True
         if i and w in IRREGULAR and _subject_before(head, i) and _object_after(head, i):
@@ -696,10 +806,31 @@ def has_verb(sentence: str, mask: str | None = None) -> bool:
     # these words makes another product the reference point."
     for i, w in enumerate(words[1:], 1):
         prev = words[i - 1]
-        if (len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")) and prev not in FUNCTION
+        if (i != noun and len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")) and prev not in FUNCTION
                 and not (len(prev) > 3 and prev.endswith("s") and not prev.endswith("ss"))):
             return True
     return any(w in AUX for w in words)
+
+
+QUANTITY = re.compile(
+    r"\W*([0-9][0-9,.]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|"
+    r"fifty|hundreds?|thousands?|dozens?|many|several|few|some|all|both|most)\b", I)
+
+
+def _counted_noun(sentence: str, words: list[str]) -> int:
+    """The index in `words` of the noun a sentence opens by counting, or -1. In "Four copper pots
+    on a shelf." the "s" of "pots" marks a plural, not a verb. The noun group ends there: a word
+    in "s" with an object after it is a verb ("6529 Writer holds the guide")."""
+    m = QUANTITY.match(sentence)
+    if not m:
+        return -1
+    rest = [w.lower() for w in re.findall(WORD, sentence[m.end():])]
+    offset = len(words) - len(rest)
+    for j, w in enumerate(rest[:3]):
+        if len(w) > 2 and w.endswith("s") and not w.endswith("ss"):
+            after = rest[j + 1] if j + 1 < len(rest) else ""
+            return offset + j if not after or after in FUNCTION - DET else -1
+    return -1
 
 
 VERB_LIKE = re.compile(r"^[a-z]+s$")

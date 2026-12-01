@@ -17,9 +17,10 @@ The checker matches:
 - "contributor manuscript", "manuscript for review", "redraft" and "handoff";
 - "for review", "pending review", "for Museum review", "Museum review pending", "review feedback" and "review round";
 - "version 1 of this";
-- "compiled by", "submitted here", "submitted for" and "approved by Shelby for submission";
+- "compiled by" at the start of a sentence or a list item, the draft's credit line;
+- "submitted here", "submitted for" and "approved by Shelby for submission";
 - "promotion tasks" and "editorial tasks";
 - a word count in brackets, "(~130 words)";
 - "capitalized ... throughout" and "not a Museum-issued".
 
-It leaves "manuscript" alone, which can be an object. It also leaves a research cutoff or a pull request cited as a source, which the Museum's sources pages give on purpose. The strict [process](process.md) rule covers the same fault in the words of software projects: lanes, review rounds, test counts.
+It leaves "manuscript" alone, which can be an object. It also leaves a research cutoff or a pull request cited as a source, which the Museum's sources pages give on purpose. "Compiled by" in mid-sentence is history and passes: "The 1842 catalogue was compiled by Ada." The strict [process](process.md) rule covers the same fault in the words of software projects: lanes, review rounds, test counts.

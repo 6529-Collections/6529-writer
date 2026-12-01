@@ -103,7 +103,7 @@ To move to a later release, change the tag in the workflow, the install line and
 6529-writer check [FILE...]            every page the config names, or these files
 6529-writer check --diff origin/main   only the lines changed since the merge base
 6529-writer check --since COMMIT       only the lines changed since COMMIT itself
-6529-writer check --selected FILE...   these files, if the config selects them (the pre-commit hook)
+6529-writer check --selected FILE...   these files, if a full check would read them (the pre-commit hook)
 6529-writer check --ask                each rule's question above its hits
 6529-writer scope [FILE...]            files a full check selects, with the voice or JSON fields
 6529-writer guide --voice VOICE        the core guide, one voice and its patterns
@@ -117,7 +117,7 @@ To move to a later release, change the tag in the workflow, the install line and
 The check exits 0 when no strict rule hits and 1 when one does. A malformed opt-out comment gives a
 strict `opt-out` hit. A file over 1 MB, or a selected JSON file with invalid syntax, gives a strict
 `unreadable` hit. The check exits 2 for a usage, config or git error, and for a named file that is
-missing. It reads bytes that are not UTF-8 as replacement characters and checks the rest.
+missing, that the system refuses to read, or that links out of the repository. It reads bytes that are not UTF-8 as replacement characters and checks the rest.
 
 ## What the checker enforces
 

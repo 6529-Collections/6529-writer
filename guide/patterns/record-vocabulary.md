@@ -19,7 +19,8 @@ The checker matches:
 - a code span, a snake_case word, and a file name ending `.json`, `.md`, `.yml` or `.py`;
 - IDs such as `OUT-` and `OBJ-`, `6529NM-` record IDs and CAIP numbers;
 - the words "projection", "evidence class", "source class", "record type", "entity", "data model", "schema", "payload", "manifest" and "commit hash";
-- chain data written out in prose: a hash or address from `0x` and eight hex digits on, an `eip155:` chain ID, a block number, and a field path such as `parts[1].content`;
+- chain data written out in prose: a hash or address from `0x` and eight hex digits on, an `eip155:` chain ID, and a field path such as `parts[1].content`;
+- a block number of any length after "block": "block 400", "block 12,345,678";
 - the record's names for its own layers: "chain identity", "evidence register", "verification boundary" and "manifestation".
 
 It leaves "API" alone, which the Museum's sources pages name when they say how a fact was read.
