@@ -62,10 +62,10 @@ observation date and publication date are different events.
 
 ## Internal data belongs in the Record section
 
-Internal statuses, field names, file names, IDs as headings, evidence classes and chain data in
-prose belong to the Record section at the foot of the page. A visitor never needs the repository
-to follow a text. Research metadata (version, status, research cutoff) goes under the essay:
-"Published 29 November 2026. Research to 1 September 2026."
+Internal statuses, field names, file names, IDs, evidence classes and chain data go in the Record
+section at the foot of the page, never in the prose above it. An ID is never a heading. A visitor
+never needs the repository to follow a text. Research metadata (version, status, research cutoff)
+goes under the essay: "Published 29 November 2026. Research to 1 September 2026."
 
 ## Strings and their order
 
@@ -79,7 +79,7 @@ to follow a text. Research metadata (version, status, research cutoff) goes unde
 - Caption: artist, *Title*, date. Credit and copyright go on a second, smaller line.
 - Status words for works and acquisitions: In the Collection, Coming, Proposed. For decisions:
   Adopted, Not adopted, Open. Nothing else, and never a sentence.
-- Buttons name the destination: "All works", "Casey Reas", "Read the essay".
+- Buttons name the destination or the action: "All works", "Casey Reas", "Read the essay".
 - Browser title: *Title, Artist · 6529 Network Museum* for a work.
 - Alt text: what a sighted visitor sees, starting with the kind of image, with no interpretation.
 
@@ -102,9 +102,9 @@ in this invented example:
 > On 6 November 2026 the 6529 Network voted for the gift; the Museum accepted it on
 > 29 November 2026, when the works arrived.
 
-The Wave, the network's voting forum on 6529.io, TDH (Total Days Held, the voting weight the network
-gives for holding its cards over time) and the vote mechanics come after that opening, each
-explained once.
+The Wave where the network voted, TDH and the vote mechanics come after that opening, each explained
+once. A Wave is a discussion and voting forum on 6529.io. TDH (Total Days Held) is the voting weight
+the network gives for holding its cards over time.
 
 ## Spelling, dates and numbers
 

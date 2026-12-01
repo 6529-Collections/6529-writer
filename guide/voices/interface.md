@@ -20,9 +20,11 @@ A screen has up to three layers, and each has its own words.
 
 ## Say it once
 
-One reassurance per screen. A subtitle adds information or goes. Under the heading "Safety
-checks", the subtitle "Automatic safety checks confirm the transfer is safe" repeats the heading
-and adds nothing. An empty state is one sentence about what to do.
+A screen carries at most one reassurance, and only one that gives the user a fact: "Your chats stay
+on this device." For interface strings this narrows the core guide's "do not reassure". A subtitle
+adds information or goes. Under the heading "Safety checks", the subtitle "Automatic safety checks
+confirm the transfer is safe" repeats the heading and adds nothing. An empty state is one sentence
+about what to do.
 
 ## Buttons and links name the action or the destination
 

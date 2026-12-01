@@ -172,7 +172,7 @@ in other public 6529 repositories whose subject says they improved the writing. 
 docs paragraphs, interface strings in the frontend's message files, and code comments. The old text
 counts as failing and the new text as passing. Those commits followed each repository's own
 conventions, so the new text can keep a fault the 6529 Writer guide names. A low number in these
-columns is a question for a person, not a verdict on the rule.
+columns is a question for a person to answer. It does not settle the rule's status.
 
 Each column reads these passages:
 

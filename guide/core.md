@@ -1,10 +1,10 @@
 # The core guide
 
-Every text in a 6529 repository follows these rules: READMEs, documentation, code comments, error
-messages, commit messages, interface strings, posts, proposals, Museum labels and essays. They
-apply to people and to AI agents alike. A voice page adds the rules for one kind of text, and each
-pattern page explains one fault and the question to ask about it, with examples where a sentence
-can show it.
+These rules apply to every text in a repository that adopts 6529 Writer: READMEs, documentation,
+code comments, error messages, commit messages, interface strings, posts, proposals, and the 6529
+Network Museum's labels and essays. They hold for people and AI agents alike. A voice page, such as
+[technical](voices/technical.md), adds the rules for one kind of text. Each pattern page explains
+one fault and the question to ask about it, with examples where a sentence can show it.
 
 Readers come to 6529 texts to check them: what a contract stores, what a signer is about to
 approve, what a work shows, when a vote closes. A sentence that does not survive a reader who
@@ -66,9 +66,10 @@ choice, or none.
 
 ### 4. A security or permanence claim names the threat, the mechanism and the limit
 
-Never write "secure", "safe", "private", "verified", "immutable", "permanent", "guaranteed" or
-"trustless" on their own. Say what an attacker cannot do, what stops them, and what the mechanism
-does not cover, in the same paragraph. List every known limit in SECURITY.md.
+Never write "secure", "safe", "private", "verified", "immutable", "permanent" or "guaranteed" on
+their own, and never write "trustless", a [banned word](#banned-and-flagged-words). Say what an
+attacker cannot do, what stops them, and what the mechanism does not cover, in the same paragraph.
+List every known limit in SECURITY.md.
 
 - Bad: "Verified content is authentic."
 - Good: "A match shows that the fetched bytes hash to the digest the registry holds for that
@@ -98,9 +99,9 @@ identifier a reader can look up, such as a Wikidata item, is fine with its name.
 
 ### 8. Use the glossary's words, one name per idea
 
-Each repository keeps a glossary: one term for each idea, and the words it does not use, with the
-reason. Use its terms. If the code and a page name one thing differently, say both once, then keep
-to one.
+A repository that adopts 6529 Writer keeps a glossary: one term for each idea, and the words it does
+not use, with the reason. Use its terms. If the code and a page name one thing differently, say both
+once, then keep to one.
 
 Spell in American English, unless a voice page sets another spelling rule. Write dates as
 "29 November 2026" in prose and "2026-11-29" in tables and logs. Write times in UTC. Write amounts
@@ -202,8 +203,8 @@ code that runs."
 ### 20. Do not answer objections nobody raised
 
 Do not guess what the reader thinks ("a reviewer is likely to ask", "you might wonder"), and do not
-reassure. State each limit plainly, once, where it belongs. Give the status in one line
-([disclaimer-pile](patterns/disclaimer-pile.md)).
+reassure. State each limit plainly, once, where it belongs. Give a project's status, such as whether
+it is audited or deployed, in one line ([disclaimer-pile](patterns/disclaimer-pile.md)).
 
 ### 21. No navigation prose
 
@@ -213,15 +214,16 @@ does navigation.
 
 ## Patterns common in machine-written text
 
-Text written without attention, by a person or a model, puts words and shapes where a fact should
-be. Studies of large corpora measure their spread. Kobak and colleagues study the excess vocabulary
-in more than 15 million PubMed abstracts. They estimate that at least 13.5% of those from 2024 were
-processed with a language model ([arXiv preprint](https://arxiv.org/abs/2406.07016), published in
-Science Advances in 2025). Juzek and Ward find 21 words whose rise in scientific abstracts is likely
-the result of such use ([COLING 2025](https://aclanthology.org/2025.coling-main.426/)). Those
-studies describe populations. One word in one text says nothing about who wrote it, and a precise
-"intricate" in a description of a drawing can be right. The rules here are about what the reader
-loses, and the pattern pages say when a sentence that matches is right.
+Text written without attention, by a person or a model, puts stock words and sentence shapes where a
+fact should be. Studies of large corpora measure how far some of those words have spread. Kobak and
+colleagues study the excess vocabulary in more than 15 million PubMed abstracts. They estimate that
+at least 13.5% of those from 2024 were processed with a language model ([arXiv
+preprint](https://arxiv.org/abs/2406.07016), published in Science Advances in 2025). Juzek and Ward
+find 21 words whose rise in scientific abstracts is likely the result of such use ([COLING
+2025](https://aclanthology.org/2025.coling-main.426/)). Those studies describe populations. One word
+in one text says nothing about who wrote it, and a precise "intricate" in a description of a drawing
+can be right. The rules here are about what the reader loses, and the pattern pages say when a
+sentence that matches is right.
 
 | Pattern | Looks like | Write instead | Page |
 | --- | --- | --- | --- |
@@ -284,9 +286,9 @@ These words are flagged, and each one needs a reason:
   isolated;
 - hedges and promises: may, might, could, should, generally, typically, will.
 
-A word inside a name, a code name, a quoted label, a cited title or a technical term is fine. That
-covers "Safe" for the multisig wallet, "private" in "private key" or "private vulnerability
-reporting", "may" that means "is allowed to", and a work titled *Journey*.
+A word inside a name, an identifier in code, a quoted label, a cited title or a technical term is
+fine. That covers "Safe" for the multisig wallet, "private" in "private key" or "private
+vulnerability reporting", "may" that means "is allowed to", and a work titled *Journey*.
 
 ## What to keep
 
@@ -313,10 +315,10 @@ just before the block:
 <!-- writing: allow defensive-heading: the page exists to compare the two designs -->
 ```
 
-An opt-out says why the rule is wrong for that line. It does not keep a fault because fixing it
-takes work.
+An opt-out says why the rule is wrong for that line. Do not opt out of a rule to avoid the work of
+fixing the line.
 
 The checker cannot tell whether a sentence is true, whether a claim overstates, or whether a label
-reads like a museum's. The [language judge](../judge/README.md) grades those, and a text passes
-at 8. A person runs the judge with `6529-writer judge prompt`, which builds the grading prompt for
-a model.
+reads like a museum's. The [language judge](../judge/README.md) grades those on a scale of 1 to 10,
+and a text passes at 8. A person runs the judge with `6529-writer judge prompt`, which builds the
+grading prompt for a model.

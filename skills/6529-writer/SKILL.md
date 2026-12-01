@@ -5,9 +5,9 @@ description: Write or edit any text in a 6529 repository (docs, READMEs, comment
 
 # 6529 Writer
 
-Every text in this repository follows 6529 Writer, the writing guide that 6529 repositories share.
-Its checker finds the faults a regular expression can find, and its language judge, a language
-model, grades the rest. An untrue statement fails a text outright.
+6529 Writer, the writing guide that 6529 repositories share, applies to every text in this
+repository. Its checker finds the faults a regular expression can find, and its language judge, a
+language model, grades the rest. An untrue statement fails a text outright.
 
 ## Before you write
 
@@ -24,7 +24,10 @@ model, grades the rest. An untrue statement fails a text outright.
    If the command is missing, find the release the repository pins. In a workflow under
    `.github/workflows/`, the tag follows the `@` in the `uses:` line that names
    `6529-Collections/6529-writer`, such as `v0.9.0`. A repository that runs only the pre-commit
-   hooks gives the tag as `rev:` in `.pre-commit-config.yaml`. Install that release:
+   hooks gives the tag as `rev:` in `.pre-commit-config.yaml`. A repository that pins no release can
+   use the latest one on the [releases
+   page](https://github.com/6529-Collections/6529-writer/releases). The install needs Python 3.10 or
+   later, git and pip. Install that release:
 
    ```bash
    pip install "git+https://github.com/6529-Collections/6529-writer@<tag>"
@@ -32,9 +35,9 @@ model, grades the rest. An untrue statement fails a text outright.
 
 ## While you write
 
-- Say only what is true, and check each fact against its source: code, chain, record, media.
-  Never invent a fact to make a sentence specific; write `[fact: what is missing]` and say so in
-  your hand-over.
+- Say only what is true, and check each fact against its record: the code, the chain, the accession
+  file, the vote, the media. Never invent a fact to make a sentence specific; write `[fact: what is
+  missing]` and say so in your hand-over.
 - Run every command you write down. Give numbers with the conditions they came from.
 - Open on a fact about the subject. No em dashes, no exclamation marks, no emoji.
 
