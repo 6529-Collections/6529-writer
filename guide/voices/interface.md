@@ -1,8 +1,8 @@
 # Interface
 
 Strings in an app are read in passing, often once, by someone in the middle of a task. They are
-buttons, headings, statuses, errors, empty states, alt text, page titles and meta descriptions.
-Each one has a job and a shape, and the [language judge](../../judge/README.md) grades each string
+buttons, headings, statuses, errors, empty states, alt text, page titles and meta descriptions. Each
+kind of string has its own rules, and the [language judge](../../judge/README.md) grades each string
 as hard as an essay. The core guide holds where it fits a string; the sentence-length and paragraph
 rules do not apply to a two-word label.
 
@@ -15,8 +15,8 @@ A screen has up to three layers, and each has its own words.
    "nonce", "payload", "deterministic" or "canonical".
 2. Mechanism: hints, disclosures and the details behind a summary. They may name the check, in a
    sentence a careful non-engineer can follow.
-3. Bytes: expert disclosures, exports and verification data. Full precision: hashes, selectors,
-   ISO timestamps. Never simplified, never translated.
+3. Bytes: expert disclosures, exports and verification data. They show hashes, selectors and ISO
+   timestamps at full precision, and nothing in them is simplified or translated.
 
 ## Say it once
 

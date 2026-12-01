@@ -1,8 +1,8 @@
 # Configuration
 
 A repository configures 6529 Writer in `.6529-writer.json` at its root. Every key is optional;
-without the file, the check reads every Markdown page git lists in the technical voice. The format
-is JSON because Python's standard library reads it, and the checker installs nothing else.
+without the file, the check reads every Markdown page that git lists, in the technical voice. The
+format is JSON because Python's standard library reads it, and the checker installs nothing else.
 
 The check stops with exit status 2, and names the key, when the config holds any of these, so a
 typo cannot turn a rule off:
@@ -31,9 +31,9 @@ local copy. The schema does not check that a regular expression compiles in Pyth
 
 | Key | Value | Default |
 | --- | --- | --- |
-| `$schema` | The schema file an editor reads, as above. The check ignores it. | none |
+| `$schema` | The schema file an editor reads, as above. The check reads only its type, which must be a string. | none |
 | `comment` | A note for readers. The check ignores it. | none |
-| `writer` | The 6529 Writer release the config was written for, such as `"0.1"`. The check ignores it. | none |
+| `writer` | The 6529 Writer release the config was written for, such as `"0.1"`. The check reads only its type, which must be a string. | none |
 | `default_voice` | The voice of a page no `voices` pattern matches. | `"technical"` |
 | `voices` | Path pattern to voice, first match wins. | none |
 | `include` | Path patterns of the pages to read. | `["**/*.md"]` |
@@ -42,7 +42,7 @@ local copy. The schema does not check that a regular expression compiles in Pyth
 | `glossary` | The glossary page, inside the repository. Its "Words we do not use" table feeds the `glossary` rule, and the terms it defines are exempt from `process`. | none |
 | `glossary_patterns` | Regular expressions the `glossary` rule matches, together with the glossary page's terms. Either one is enough to run the rule. | none |
 | `proper_nouns` | Words that are names here. `flagged`, `banned` and `praise` skip a word spelled exactly as listed, capitals included. `"Safe"` is always one. | `["Safe"]` |
-| `strict` | The full list of strict rules, instead of each pattern's status. Most repositories leave it out. `opt-out` and `unreadable` stay strict. | each pattern's status |
+| `strict` | The full list of strict rules, instead of each pattern's status. To change one rule, use `raise` or `relax`. `opt-out` and `unreadable` stay strict. | each pattern's status |
 | `raise` | Rules to make strict in this repository. | none |
 | `relax` | Rule to the reason it is only flagged here. `opt-out` and `unreadable` stay strict even when listed. | none |
 | `json` | JSON files and the voice of each string field; see below. | none |

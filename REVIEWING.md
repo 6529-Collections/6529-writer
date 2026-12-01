@@ -2,10 +2,9 @@
 
 In a repository that adopts 6529 Writer, its strict rules decide which text can merge. A reviewer
 of 6529 Writer checks three things: that the guide says what the rules do, that each rule finds
-what its page says it finds, and that no strict rule fails text that passes. Read the files below
-in order. Each row names the file that holds a fact.
+what its page says it finds, and that no strict rule fails text that passes.
 
-| Read | Then check |
+| Read, in this order | What it holds |
 | --- | --- |
 | [README.md](README.md) | What 6529 Writer does, its status, and how a repository adopts it |
 | [guide/core.md](guide/core.md) and [guide/voices/](guide/voices/) | The rules for every text, and what each voice adds or overrides |
@@ -20,12 +19,19 @@ in order. Each row names the file that holds a fact.
 
 ## Run it
 
+From the root of a clone, with Python 3.10 or later and git:
+
 ```bash
 python -m unittest discover -s tests
 python tools/measure.py --check
 PYTHONPATH=src python -m writer6529 check
 PYTHONPATH=src python -m writer6529 guide --voice curatorial
 ```
+
+The tests pass when the last line reads `OK`. `measure.py --check` exits 0 when every threshold
+holds and `docs/precision.md` matches what it generates, and prints what failed otherwise. The check
+ends on a count line, `0 hits in 0 of 100 files` when the pages pass. The last command prints the
+core guide, the curatorial voice and every pattern that runs in it as one Markdown text.
 
 ## Report what you find
 

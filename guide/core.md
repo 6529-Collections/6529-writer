@@ -17,8 +17,8 @@ Seven faults stop a text, whatever else it does well:
 1. An untrue statement: a claim the record contradicts, or that its cited source shows false. The
    language judge, a language model that grades texts on [the rubric](../judge/rubric.md), caps
    the grade at 1 ([untrue](patterns/untrue.md)).
-2. A claim nobody checked: a command never run, a flag `--help` does not list, a function the code
-   does not have, a number nobody measured ([unchecked](patterns/unchecked.md),
+2. A claim nobody checked: a command never run, a flag nobody looked up in `--help`, a function
+   nobody looked up in the code, a number nobody measured ([unchecked](patterns/unchecked.md),
    [unmeasured](patterns/unmeasured.md)).
 3. A security, privacy or permanence claim without its limit
    ([security-claim](patterns/security-claim.md)).
@@ -127,10 +127,10 @@ word a reason you can state. Filler that adds nothing goes too.
 Check every sentence over 25 words, and split any over 35 that is not a list. No more than two
 semicolons in a sentence, and no parentheses inside parentheses. Steps are a numbered list.
 
-A clause hung on the end to sound thoughtful (", ensuring every record is checked") goes: say it
-as its own sentence, or cut it. A sentence that announces the section goes: the heading already
-says it. Vary the length for the sense, not for the sound. A page where every sentence has 15
-words reads like a machine, and so does a page that alternates short and long by rule.
+A clause hung on the end to sound thoughtful (", ensuring every record is checked") goes: say it as
+its own sentence, or cut it. A sentence that announces the section goes: the heading already says
+it. Let the sense set the length of each sentence. A page where every sentence has 15 words reads
+like a machine, and so does a page that alternates short and long by rule.
 
 ### 12. Cut facts, keep the small words
 
@@ -211,15 +211,15 @@ A page does not describe itself ("this page", "this section", "below you find") 
 or close by pointing at other pages. Link inline, where the reader needs the fact; an index page
 does navigation.
 
-## Patterns that mark machine-written text
+## Patterns common in machine-written text
 
-Text written on autopilot has tells: words and shapes that stand where a fact should be. Studies of
-large corpora measure their spread. Kobak and colleagues study the excess vocabulary in more than
-15 million PubMed abstracts. They estimate that at least 13.5% of those from 2024 were processed
-with a language model ([arXiv preprint](https://arxiv.org/abs/2406.07016), published in Science
-Advances in 2025). Juzek and Ward find 21 words whose rise in scientific abstracts is likely the
-result of such use ([COLING 2025](https://aclanthology.org/2025.coling-main.426/)). Those studies
-describe populations. One word in one text says nothing about who wrote it, and a precise
+Text written without attention, by a person or a model, puts words and shapes where a fact should
+be. Studies of large corpora measure their spread. Kobak and colleagues study the excess vocabulary
+in more than 15 million PubMed abstracts. They estimate that at least 13.5% of those from 2024 were
+processed with a language model ([arXiv preprint](https://arxiv.org/abs/2406.07016), published in
+Science Advances in 2025). Juzek and Ward find 21 words whose rise in scientific abstracts is likely
+the result of such use ([COLING 2025](https://aclanthology.org/2025.coling-main.426/)). Those
+studies describe populations. One word in one text says nothing about who wrote it, and a precise
 "intricate" in a description of a drawing can be right. The rules here are about what the reader
 loses, and the pattern pages say when a sentence that matches is right.
 

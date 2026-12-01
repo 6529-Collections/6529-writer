@@ -18,7 +18,8 @@ change to a rule comes with the evidence for it.
 
 - One focused change, branched from `main`.
 - The description says what changed and why, which checks you ran with their output, and which
-  repositories' results the change moves: a rule that hits more, or fails more, says so.
+  repositories' results the change moves. If the change makes a rule hit more text or fail more
+  pull requests, the description says so.
 - A change to a rule updates its pattern page, its tests and the precision table in the same pull
   request: run `python tools/measure.py --write`.
 - A new rule ships flagged. It becomes strict only in a later release, once it meets the
@@ -74,13 +75,13 @@ or commits by bots, so reviewers read the sign-off on those.
   maintainers team bypass it through a pull request: a maintainer can then merge without the
   approval, with conversations unresolved and after a later push. The first ruleset has no bypass,
   so the required checks still decide. GitHub lists each bypass in the repository's rule insights.
-  Maintainers use the bypass only while the team has one active reviewer, and resolve each review
-  conversation before they merge.
+  Maintainers use the bypass only while the team has a single active reviewer, who cannot approve
+  their own pull requests, and resolve each review conversation before they merge.
 
 ## Writing
 
-Pages, comments and commit messages here follow the guide they define. A commit's first line names
-the area and what changed, in at most 72 characters.
+Pages, comments and commit messages here follow the guide this repository defines. A commit's first
+line names the area and what changed, in at most 72 characters.
 
 ## Security
 

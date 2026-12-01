@@ -1,8 +1,9 @@
 # Editorial
 
-Wave posts, announcements, governance proposals and release notes for collectors are read by a
-community that acts on them: its members vote, mint and object. Many are signed by a person, and an
-edit keeps that person's voice. The core guide holds; these rules add to it.
+Wave posts (a Wave is a discussion and voting forum on 6529.io), announcements, governance proposals
+and release notes for collectors are read by a community that acts on them: its members vote, mint
+and object. Many are signed by a person, and an edit keeps that person's voice. The core guide
+holds; these rules add to it.
 
 ## Lead with the news
 
@@ -38,10 +39,10 @@ who spoke and how they were asked.
 ## Keep the writer's voice
 
 A signed post is the writer's, and "I" is fine in it. An edit fixes facts, clarity and the patterns
-in the core guide; it does not sand away the writer's diction, local terms or humor. Community
-language is fine when the speaker owns it, and wrong when it is pasted onto an outage notice.
+in the core guide, and keeps the writer's diction, local terms and humor. Community language is fine
+in the speaker's own words, and wrong when someone adds it to an outage notice.
 
-## No hype, no urgency nobody set
+## Hype words and deadlines
 
 No "huge", "massive", "game-changing", "last chance" or "don't miss out". A deadline or a supply
 limit is stated exactly, and only when it is real. Words such as "soon" and "recently" become

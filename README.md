@@ -1,9 +1,9 @@
 # 6529 Writer
 
-6529 Writer checks the writing in a 6529 repository before it merges. It finds the words that claim
-nothing, the process talk that belongs in a changelog, and the internal IDs a reader cannot open.
-Given a page with the line "Our robust installer makes setup seamless. Run it as described in D148,
-then restart.", the check prints each rule's question and its hits, and fails:
+6529 Writer checks the writing in a 6529 repository before it merges. Its rules find faults such as
+words that claim nothing, process talk that belongs in a changelog and internal IDs a reader cannot
+open. Given a page with the line "Our robust installer makes setup seamless. Run it as described in
+D148, then restart.", the check prints each rule's question and its hits, and fails:
 
 ```console
 $ 6529-writer check --ask docs/setup.md
@@ -18,17 +18,18 @@ docs/setup.md:3: ids (strict): D148
 3 hits in 1 of 1 files
 ```
 
-It has three parts:
+6529 Writer holds a writing guide, a checker and a language judge.
 
-- **The guide:** the [core rules](guide/core.md) and six voices, one for each kind of text 6529
+- The guide holds the [core rules](guide/core.md) and six voices, one for each kind of text 6529
   writes, from interface strings and NatSpec to Museum labels. Each fault has a page that says what
   it costs the reader and the question to ask.
-- **The checker**, `6529-writer check`: the faults a pattern can find. A strict rule fails the pull
-  request on a line it changes, and a flagged rule prints a note for the author.
-- **The [language judge](judge/README.md):** a prompt that has a model grade a whole text from 1 to
-  10. It grades what no pattern can see: whether a sentence is true, whether a claim overstates,
-  whether a page leads with what its reader needs. A text passes at 8, and an untrue statement caps
-  it at 1.
+- The checker, `6529-writer check`, finds the faults a regular expression can find. A strict rule
+  fails a pull request on a line the pull request changes, and a flagged rule prints a note for the
+  author.
+- The [language judge](judge/README.md) is the grading prompt that `6529-writer judge prompt` builds
+  for a language model, which grades a whole text from 1 to 10. It grades what no regular expression
+  can find, such as whether a sentence is true, whether a claim overstates or whether a page leads
+  with what its reader needs. A text passes at 8, and an untrue statement caps it at 1.
 
 A repository pins one release, so its CI, its writers and its agents work to the same rules.
 
@@ -51,8 +52,8 @@ in it as one Markdown text, for a person or an agent to read.
 
 ## Adopt it in a repository
 
-The checker needs Python 3.10 or later and no other package. Installing it from GitHub, in step 4,
-also needs Git and pip.
+The checker needs Python 3.10 or later, and git to find the lines a change made. It installs no
+other package. Installing it from GitHub, in step 4, also needs pip.
 
 1. Add `.6529-writer.json` at the repository root. It maps folders to voices and names the
    glossary, the pages the check skips and the claims that are untrue for the repository:
@@ -127,6 +128,7 @@ To move to a later release, change the tag in the workflow, the install line and
 6529-writer rules [--voice VOICE]      each rule, its status, what it reads and its voices
 6529-writer commit-msg FILE            a commit message's first line and body
 6529-writer judge prompt ...           the judge's grading prompt for a text
+6529-writer judge calibration          the calibration test, to check a model before you use it
 6529-writer judge score GRADES         a model's grades against the calibration set
 6529-writer schema                     settings, rules and voices for a JSON editor
 ```
@@ -151,8 +153,8 @@ next block:
 <!-- writing: allow defensive-heading: the page exists to compare the two designs -->
 ```
 
-Name several rules with commas before the colon. The older form, with a comma before the reason,
-still works. An opt-out without a reason, naming a rule that does not exist, or left without its
+Name several rules with commas before the colon. A comma before the reason, in place of the colon,
+also works. An opt-out without a reason, naming a rule that does not exist, or left without its
 closing `-->` fails every run.
 
 ## How the rules are measured
@@ -173,13 +175,15 @@ in the technical, interface, editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
 labeled as passing. For each fault the judge named, it counts the failing passages that name the
-fault and how many of them one of its mapped rules hits. The numbers measure agreement with each
-passage's label, not whether each hit is right. Five rules need a repository's config, a commit
-message or a whole file, which the set does not hold, and the table marks them "not measured".
+fault, and how many of those passages at least one of the rules mapped to that fault hits. The
+numbers measure agreement with each passage's label, not whether each hit is right. Five rules need
+a repository's config, a commit message or a whole file, which the set does not hold, and the table
+marks them "not measured".
 
 A strict rule is allowed at most 10% of its hits on text that passes. A new rule ships flagged. To
-become strict it also needs at least 10 hits in the strong sources, from at least 3 different pages
-or pull requests, and a release of use on real pull requests
+become strict it also needs at least 10 hits in the strong sources, on passages from at least 3
+different pages or pull requests. It must stay quiet on at least 5 passing passages in its voices,
+and run on real pull requests for a release
 ([docs/releasing.md](docs/releasing.md#promoting-a-rule)).
 
 ## Layout
@@ -204,9 +208,9 @@ issue before you open a pull request, and follow the review and merge rules in
 ## Status
 
 Release 0.9.0 is the current release. This repository runs the checker on its own pages, and no
-other 6529 repository has adopted it yet. The judge runs by hand: a person sends
-`6529-writer judge prompt` to a model that `6529-writer judge score` has checked, and a review bot
-that would run it on every pull request is a [proposal](docs/judge-integration.md).
+other 6529 repository has adopted it yet. The judge runs by hand: a person sends the prompt that
+`6529-writer judge prompt` prints to a model that `6529-writer judge score` has checked. A review
+bot that would run the judge on every pull request is a [proposal](docs/judge-integration.md).
 
 ## License
 

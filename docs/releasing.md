@@ -35,20 +35,25 @@ one under its own heading.
    - If a rule, the test set or the calibration set changed, run
      `python tools/measure.py --write`.
 4. Grade this repository's own pages with the language judge. The checker finds only what a
-   pattern can, and a page can pass it and still fail its reader. Score the model first:
-   `6529-writer judge calibration --voice technical` builds the test, and
-   `6529-writer judge score GRADES --voice technical` must print `calibrated`. Then build the
-   grading prompt for the pages a reader meets, and send it to that model:
+   pattern can, and a page can pass it and still fail its reader.
 
-   ```bash
-   6529-writer judge prompt --voice technical README.md REVIEWING.md CONTRIBUTING.md SECURITY.md \
-     docs/*.md judge/README.md testset/README.md guide/core.md guide/voices/*.md \
-     skills/6529-writer/SKILL.md
-   ```
+   1. `6529-writer judge calibration --voice technical > calibration.md` writes the calibration
+      test. Send it to the model, and save its answer, one `{"id": ..., "grade": N}` line per
+      passage, as `grades.jsonl`.
+   2. `6529-writer judge score grades.jsonl --voice technical` must print `calibrated`. When it
+      prints `not calibrated`, it exits 1 and names the passages the model missed; use another
+      model.
+   3. Build the grading prompt for the pages a reader meets, and send it to that model:
 
-   Every page must grade 8 or more. Fix each page below 8 and grade it again. Put the grades in the
-   pull request's description, with the model that gave them.
-5. Open a pull request. Its required checks are `checks`, `python 3.10`, `package` and `DCO`.
+      ```bash
+      6529-writer judge prompt --voice technical README.md REVIEWING.md CONTRIBUTING.md SECURITY.md \
+        docs/*.md judge/README.md testset/README.md guide/core.md guide/voices/*.md \
+        skills/6529-writer/SKILL.md
+      ```
+
+   4. Fix each page below 8 and grade it again, until every page grades 8 or more.
+5. Open a pull request, with the grades from step 4 and the model that gave them in its
+   description. Its required checks are `checks`, `python 3.10`, `package` and `DCO`.
    The `checks` job runs the action from the candidate checkout; `python 3.10` runs the tests, and
    `package` installs the package and runs the command from outside the checkout. The
    `Writing (required)` workflow skips this repository: it calls the action at the new tag, which

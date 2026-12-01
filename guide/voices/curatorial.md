@@ -21,10 +21,10 @@ drive the work, and leave out the rest. For a time-based work, describe its beha
 
 ## Begin with the subject
 
-Open on a work, an observed formal problem, an event or a material fact. Do not open on the
-Museum's process, a statement of importance, or what the page "explores". An object entry lets the
-visitor meet the object before the record around it; an acquisition narrative states what entered
-the collection and what the group makes possible.
+Open on a work, an observed formal problem, an event or a material fact. Do not open on the Museum's
+process, a statement of importance, or what the page "explores". An object entry lets the visitor
+meet the object before the record around it; an acquisition narrative states what entered the
+collection and what the acquisition makes possible for the public.
 
 ## Build paragraphs around claims
 
@@ -40,14 +40,14 @@ sentence names how. Prefer the operation: cuts, samples, reorders, repeats, with
 records, accumulates, fails. An evaluative word ("important", "pioneering") comes with the
 evidence that earns it: the exhibition, the collection, the later practice it changed.
 
-## Keep voices apart
+## Attribute each source of a claim
 
 Artist statement, Museum interpretation, donor account, platform description and technical
 observation carry different authority. Attribute each, and never make an artist's statement carry
 the Museum's judgment or turn platform promotion into artist intent. Do not claim to know an
 intent the artist did not state.
 
-## Speak about the work, not to the visitor
+## Write about the work without addressing the visitor
 
 No "you" in wall text, labels or entries, and no "invites the viewer", "asks us" or "rewards close
 looking". Say what the work does: "The grid breaks at the lower right." "We" appears only for an
@@ -60,7 +60,7 @@ reconstructed, superseded, unavailable, unknown. Name the evidence, and state th
 next to the claim it affects. Keep dates in their roles: work date, mint date, transfer date,
 observation date and publication date are different events.
 
-## The record stays in the record
+## Internal data belongs in the Record section
 
 Internal statuses, field names, file names, IDs as headings, evidence classes and chain data in
 prose belong to the Record section at the foot of the page. A visitor never needs the repository
@@ -88,10 +88,10 @@ to follow a text. Research metadata (version, status, research cutoff) goes unde
 A label runs 100 to 200 words: it opens on the work, makes one claim supported by one fact the
 metadata cannot give, and ends on the work or on how it reached the Museum. The curatorial
 publication standard gives every major object an extended entry beside its label, often 800 to
-1,500 words for a significant born-digital work: looking first, then making, then context, then
-the Museum's copy. An essay has
-a thesis in its first paragraph that a knowledgeable reader could dispute, and ends on the work,
-the artist or an open question, never on a slogan.
+1,500 words for a significant born-digital work. The entry goes from looking to making, then to
+context, then to the work's place in the collection. An essay has a thesis in its first paragraph
+that a knowledgeable reader could dispute, and ends on the work, the artist or an open question,
+never on a slogan.
 
 ## Decisions
 
@@ -102,8 +102,9 @@ in this invented example:
 > On 6 November 2026 the 6529 Network voted for the gift; the Museum accepted it on
 > 29 November 2026, when the works arrived.
 
-The Wave, TDH (the voting weight the network gives for holding its cards over time) and the vote
-mechanics come after that opening, each explained once.
+The Wave, the network's voting forum on 6529.io, TDH (Total Days Held, the voting weight the network
+gives for holding its cards over time) and the vote mechanics come after that opening, each
+explained once.
 
 ## Spelling, dates and numbers
 
@@ -112,7 +113,7 @@ These override the core guide for Museum texts.
 - One spelling within each lot, a group of works the Museum accessions together under one
   number, such as 6529NM.2026.002. The Museum has not chosen a house spelling between American
   and British forms.
-- Dates day first, in words: 31 December 2027.
+- Dates day first, with the month in words: 31 December 2027.
 - Numbers up to one hundred in words in prose ("sixteen photographs"), larger ones in figures
   ("160 works"). Figures in tombstones, card counts and edition numbers.
 - Titles of works in italics, in their own spelling and punctuation.
