@@ -38,8 +38,8 @@ one under its own heading.
    pattern can, and a page can pass it and still fail its reader.
 
    1. `6529-writer judge calibration --voice technical > calibration.md` writes the calibration
-      test. Send it to the model, and save its answer, one `{"id": ..., "grade": N}` line per
-      passage, as `grades.jsonl`.
+      test. Send it to the model you mean to grade the pages with, and save its answer, one `{"id":
+      ..., "grade": N}` line per passage, as `grades.jsonl`.
    2. `6529-writer judge score grades.jsonl --voice technical` must print `calibrated`. When it
       prints `not calibrated`, it exits 1 and names the passages the model missed; use another
       model.
@@ -58,10 +58,12 @@ one under its own heading.
    `package` installs the package and runs the command from outside the checkout. The
    `Writing (required)` workflow skips this repository: it calls the action at the new tag, which
    does not exist until the pull request merges.
-6. When it merges, tag the merge commit and push the tag:
+6. When it merges, fetch `main` and tag the commit the merge made there, then push the tag. Put
+   that commit's SHA in place of `MERGE_COMMIT`:
 
    ```bash
-   git tag -a v0.9.0 -m "6529 Writer 0.9.0"
+   git fetch origin main
+   git tag -a v0.9.0 -m "6529 Writer 0.9.0" MERGE_COMMIT
    git push origin v0.9.0
    ```
 
@@ -93,10 +95,10 @@ A flagged rule can become strict once it meets all three conditions:
   and at least 5 passing passages in its voices that it stays quiet on. A rule with no hits clears
   the threshold, so the threshold alone says nothing about it.
 
-`python tools/measure.py --check` fails a strict rule below that evidence bar, and a strict rule
-the test set cannot measure. The rules that were strict when 0.9.0 set the bar keep their status:
-the check exempts them from the bar, and [precision.md](precision.md#thresholds) lists those that
-fall short of it.
+`python tools/measure.py --check` fails a strict rule below that evidence bar, and a strict rule the
+test set cannot measure. The rules that were strict when 6529 Writer 0.9.0 set the bar keep their
+status. The check exempts them from both, including the three the test set cannot measure, and
+[precision.md](precision.md#thresholds) lists those that fall short of it.
 
 To promote a rule, change its pattern page's status line, regenerate the table with
 `python tools/measure.py --write`, and name the promotion in the changelog.

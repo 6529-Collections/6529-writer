@@ -4,8 +4,9 @@
 
 An opt-out comment keeps a line a rule hits, and its reason is the record of why. A malformed
 comment keeps nothing and records nothing: one with no reason, one with a rule name the checker
-fails to recognize, and one that lacks its closing `-->`. Each fails every strict run, so a typo
-never switches a rule off unnoticed.
+fails to recognize, and one that lacks its closing `-->`. Each gives a strict hit, which fails a
+full check, and a changed-lines check when the change touches the comment's line, so a typo never
+switches a rule off unnoticed.
 
 Ask: Which rule does the line break on purpose, and what is the reason?
 

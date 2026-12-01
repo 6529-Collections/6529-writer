@@ -1,14 +1,14 @@
 # Reviewing 6529 Writer
 
-In a repository that adopts 6529 Writer, its strict rules decide which text can merge. A reviewer
-of 6529 Writer checks three things: that the guide says what the rules do, that each rule finds
-what its page says it finds, and that no strict rule fails text that passes.
+In a repository that adopts 6529 Writer, a strict rule fails a pull request on a line the pull
+request changes. A reviewer of 6529 Writer checks three things. The guide says what the rules do,
+each rule finds what its page says it finds, and no strict rule fails text the guide passes.
 
 | Read, in this order | What it holds |
 | --- | --- |
 | [README.md](README.md) | What 6529 Writer does, its status, and how a repository adopts it |
 | [guide/core.md](guide/core.md) and [guide/voices/](guide/voices/) | The rules for every text, and what each voice adds or overrides |
-| [guide/patterns/](guide/patterns/) | One page per rule: its status, its voices, its question and its examples |
+| [guide/patterns/](guide/patterns/) | One page per pattern, including each "judge only" pattern, which has no rule: its status, its voices, its question and its examples |
 | [`src/writer6529/rules.py`](src/writer6529/rules.py) | How each rule finds its hits; every exception names its reason in a comment |
 | [`src/writer6529/check.py`](src/writer6529/check.py), [`config.py`](src/writer6529/config.py) | How a file is read, which voice it gets, and how opt-outs and JSON fields work |
 | [tests/](tests/) | Each rule's cases, the pattern pages' examples run as tests, and the command run in a throwaway repository |

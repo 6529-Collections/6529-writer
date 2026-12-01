@@ -26,17 +26,17 @@ docs/setup.md:3: ids (strict): D148
 - The checker, `6529-writer check`, finds the faults a regular expression can find. A strict rule
   fails a pull request on a line the pull request changes, and a flagged rule prints a note for the
   author.
-- The [language judge](judge/README.md) is the grading prompt that `6529-writer judge prompt` builds
-  for a language model, which grades a whole text from 1 to 10. It grades what no regular expression
-  can find, such as whether a sentence is true, whether a claim overstates or whether a page leads
-  with what its reader needs. A text passes at 8, and an untrue statement caps it at 1.
+- The [language judge](judge/README.md) is a language model that grades a whole text from 1 to 10
+  with the grading prompt that `6529-writer judge prompt` builds. It grades what no regular
+  expression can find, such as whether a sentence is true, whether a claim overstates or whether a
+  page leads with what its reader needs. A text passes at 8, and an untrue statement caps it at 1.
 
 A repository pins one release, so its CI, its writers and its agents work to the same rules.
 
 ## The voices
 
-Each voice is named for what a text is for. A repository maps its folders, and the fields of its
-JSON files, to voices.
+Each voice covers one kind of text. A repository maps its folders, and the fields of its JSON files,
+to voices.
 
 | Voice | For | Read |
 | --- | --- | --- |
@@ -73,7 +73,8 @@ other package. Installing it from GitHub, in step 4, also needs pip.
    [docs/configuration.md](docs/configuration.md) describes every key, including the JSON fields a
    repository with records or translation catalogs checks.
 
-2. Call the reusable workflow from `.github/workflows/writing.yml`:
+2. Add `.github/workflows/writing.yml` to the repository, with a job that calls the reusable
+   workflow:
 
    ```yaml
    name: Writing
@@ -143,7 +144,8 @@ are not UTF-8 as replacement characters and checks the rest.
 
 A strict rule fails CI on a changed line. A flagged rule prints its hit for a person to read and
 fails nothing. A pattern marked "judge only" has no rule: the judge grades it. `6529-writer rules`
-lists all of them, and each has its page under [guide/patterns/](guide/patterns/).
+lists every rule and its status. Each rule, and each pattern marked "judge only", has its page under
+[guide/patterns/](guide/patterns/).
 
 To keep text a rule hits, give the rule and the reason in an HTML comment. A comment inside a
 paragraph, list item or table covers that whole block; a comment on lines of its own covers the
@@ -154,8 +156,9 @@ next block:
 ```
 
 Name several rules with commas before the colon. A comma before the reason, in place of the colon,
-also works. An opt-out without a reason, naming a rule that does not exist, or left without its
-closing `-->` fails every run.
+also works. An opt-out without a reason, one that names a rule that does not exist and one left
+without its closing `-->` each give a strict `opt-out` hit. The hit fails a full check, and a
+changed-lines check when the change touches its line.
 
 ## How the rules are measured
 
@@ -166,19 +169,19 @@ pull requests, its replacements for them, the pages it graded, the paragraphs th
 repositories rewrote for these rules, and 4 hand-made cases. Of the 224 quoted passages, the judge
 failed 221 and passed 3.
 
-The other 1,688 are text that the frontend, the backend and 6529 Stream rewrote for other reasons.
-They are Markdown paragraphs, interface and Museum site strings, and 1,029 code comments, 1,024 of
-them from Solidity. They cover every voice except editorial, and they are reported
-separately, never toward a rule's thresholds. A further 308 examples from public style guides
-(GOV.UK, Google, 18F, Digital.gov), labeled by those guides, show how many faults the rules catch
-in the technical, interface, editorial and developer voices.
+The other 1,688 are text rewritten for other reasons in 6529seize-frontend, 6529seize-backend and
+6529-stream. They are Markdown paragraphs, interface and Museum site strings, and 1,029 code
+comments, 1,024 of them from Solidity. They cover every voice except editorial, and they are
+reported separately, never toward a rule's thresholds. A further 308 examples from public style
+guides (GOV.UK, Google, 18F, Digital.gov), labeled by those guides, show how many faults the rules
+catch in the technical, interface, editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
 labeled as passing. For each fault the judge named, it counts the failing passages that name the
-fault, and how many of those passages at least one of the rules mapped to that fault hits. The
-numbers measure agreement with each passage's label, not whether each hit is right. Five rules need
-a repository's config, a commit message or a whole file, which the set does not hold, and the table
-marks them "not measured".
+fault, and how many of those passages are hit by at least one rule mapped to that fault. The numbers
+measure agreement with each passage's label. They do not show whether each hit is right. Five rules
+need a repository's config, a commit message or a whole file, which the set does not hold, and the
+table marks them "not measured".
 
 A strict rule is allowed at most 10% of its hits counted as false. A new rule ships flagged. To
 become strict it also needs at least 10 hits in the strong sources, on passages from at least 3
@@ -193,9 +196,11 @@ and run on real pull requests for a release
 | `guide/` | The core guide, the six voices and the pattern pages |
 | `judge/` | The rubric, the grading prompt and the calibration set |
 | `src/writer6529/` | The checker and the command, standard library only |
+| `tests/` | Each rule's cases, the pattern pages' examples run as tests, and the command run in a throwaway repository |
 | `testset/` | The labeled passages the rules are measured against |
 | `tools/` | The scripts that build the test set and the calibration set, and measure the rules |
-| `docs/` | Configuration, CI, the organization ruleset, the judge integration, releases |
+| `skills/` | The Claude Code skill a repository can copy |
+| `docs/` | Configuration, CI, the organization ruleset, the judge integration, releases and the precision table |
 | `action.yml`, `.github/workflows/writing.yml` | The composite action and the reusable workflow |
 
 ## Contributing

@@ -17,9 +17,10 @@ change to a rule comes with the evidence for it.
 ## A pull request
 
 - One focused change, branched from `main`.
-- The description says what changed and why, which checks you ran with their output, and which
-  repositories' results the change moves. If the change makes a rule hit more text or fail more
-  pull requests, the description says so.
+- The description says what changed and why, and which checks you ran, with their output. It names
+  each rule that now hits more or less text, or fails where it did not, in a repository that pins a
+  release. If the change makes a rule hit more text or fail more pull requests, the description says
+  so.
 - A change to a rule updates its pattern page, its tests and the precision table in the same pull
   request: run `python tools/measure.py --write`.
 - A new rule ships flagged. It becomes strict only in a later release, once it meets the
@@ -61,7 +62,7 @@ or commits by bots, so reviewers read the sign-off on those.
 
 ## How a change is merged
 
-- `main` takes changes only through pull requests. The rulesets below block direct pushes and
+- `main` takes changes only through pull requests. Its two rulesets block direct pushes and
   force-pushes to it, and its deletion.
 - Every merge needs the required checks to pass on a branch that is up to date with `main`:
   `checks`, `python 3.10`, `package` and `DCO`. They sit in the ruleset "main: required checks,
