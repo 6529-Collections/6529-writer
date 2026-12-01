@@ -43,6 +43,70 @@ Fixes from Codex's review of 0.5.0 on what the rules match. No rule changes stat
   page says how to keep a real page named "Explore". The `string-shape` page gives alt text for
   links, buttons and decoration.
 
+### Running the checker
+
+- A change that only removes lines counts as a change to the line before the gap and the line
+  after it. A JSON file that loses its closing brace now fails `--diff` with its `unreadable` hit,
+  where before the check passed it.
+- `check --selected` reads a named file only if a full check would: git lists it, the config
+  includes it, and it is not frozen. It used to read an ignored page, or a page outside the
+  repository, that `scope` reported as skipped.
+- `scope` stops with exit status 2 on the same config errors as `check`: an unknown rule in
+  `strict`, `raise`, `relax` or `word_lists`, a missing glossary, and `glossary_patterns` that do
+  not compile together. `writer` and `$schema` must be strings.
+- A config that sits in the repository and links out of it is an error, found or named with
+  `--config`. So is a named file that links out of it.
+- A file the system refuses to read stops the check with exit status 2 and names the file, as a
+  config that is not UTF-8 does. Both used to end in a traceback.
+- The check reads a folder as plain files only when no `.git` is in it or above it. When git is
+  missing or refuses the repository, the check stops with exit status 2.
+- An opt-out comment with an empty entry in its rule list, such as `banned,, : reason`, is
+  malformed.
+- A hit that names the lines its matches sit on touches a change only there, so a rebuttal pile
+  no longer blames an edit on a line between its phrases.
+- A hardfork or tool named only in an HTML comment no longer counts as the conditions of a gas
+  figure.
+- The action compares a new branch with the default branch as a fetch returns it. When the fetch
+  fails, it compares with the checkout's copy and names that commit in a warning.
+
+### Measurement
+
+- A passage ID that two inputs share stops `tools/measure.py`, which keys every hit by ID: a style
+  guide row with a review row's ID could replace its hits and move a strict rule's threshold. A
+  row with a missing or unknown voice, kind or label stops the run too.
+- `--extra` keys each row by its file and line, so two rows with one ID keep their own hits, and a
+  problem names the file, line and field, never the passage.
+- An adjudication must cite a line its rule hits.
+- Each column under "Other evidence" reads one source in one voice; the frontend's five code
+  comments in the developer voice no longer count as developer rewrites.
+- The recall table says how many failing review passages give a reason no fault expression
+  matches (22 of 221), and that a hit anywhere in a passage credits its named fault. "A pile of
+  seven verbs" no longer counts as a noun pile.
+- The release test now also reads the README's release line and the `writer:` pin in the judge
+  integration spec.
+
+### Building the test set
+
+- A build that writes inside the repository reads only the public repositories in
+  `testset/public-sources.json`; any other clone stops it. Text from another repository goes
+  through a partial build to a file outside any git working tree, read with `--extra`.
+- A partial build counts a folder as inside a working tree when it or a folder above it holds
+  `.git`, and stops when git cannot tell.
+- The builder writes through a new file, so an output path that shares a tracked file's contents
+  never changes it.
+- A missing review folder, clone or commit stops the build, where it used to give a smaller set.
+- The string reader reads English message catalogs only (`.en-US.json`), and gives the curatorial
+  voice to keys whose first segment is `museum`. The rebuilt string rows are byte for byte the same.
+
+### Judge
+
+- `tools/build_calibration.py` applies rulings in the order of the file and keeps each earlier
+  grade in the history, so a second ruling keeps the first. A ruling may name the grade it replaces
+  (`prior`) and the opinions it settles (`opinions`); a later opinion can dispute the passage
+  again. A ruling or an opinion on an unknown passage stops the build.
+- The fourth test-set adjudication no longer says Codex's 0.2.0 review checked it again; that
+  review checked the first three.
+
 ## 0.7.0 (2026-12-01)
 
 The owner's rulings on the 22 calibration passages that Codex's second opinions left disputed.

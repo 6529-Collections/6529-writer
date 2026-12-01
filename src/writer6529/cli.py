@@ -9,8 +9,10 @@
     6529-writer judge prompt ...          the language judge's prompt for a text
     6529-writer judge score GRADES        a model's grades against the calibration set
 
-Exit status: 0 when no strict rule hits, 1 when one does or an opt-out comment is malformed,
-2 for a usage, config or git error.
+Exit status: 0 when no strict rule hits, and 1 when one does. A malformed opt-out comment, and a
+file the check opened but could not check (JSON that does not parse, or a file over the size
+limit), are strict hits. 2 is for a usage, config or git error, a named file that is missing, and
+a file the system refuses to read.
 """
 
 from __future__ import annotations
@@ -48,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--format", choices=("text", "github", "json"), default="text")
     c.add_argument("--json", metavar="FILE", help="also write the hits as JSON")
     c.add_argument("--summary", action="store_true", help="print the counts only")
-    c.add_argument("--ask", action="store_true", help="print each rule's question under its hits")
+    c.add_argument("--ask", action="store_true", help="print each rule's question above its hits")
 
     g = sub.add_parser("guide", help="print the guide for one voice")
     g.add_argument("--voice", required=True, choices=patterns.VOICES)
@@ -109,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             j.print_help()
             return 2
-    except (config.ConfigError, gitfiles.GitError, ValueError, FileNotFoundError) as e:
+    except (config.ConfigError, gitfiles.GitError, ValueError, OSError) as e:
         print(f"6529-writer: {e}", file=sys.stderr)
         return 2
     ap.print_help()
@@ -118,8 +120,8 @@ def main(argv: list[str] | None = None) -> int:
 
 def run_check(a: argparse.Namespace) -> int:
     cwd = pathlib.Path.cwd()
-    root = gitfiles.repo_root(cwd)
-    cfg = config.load(root, a.config.resolve() if a.config else None)
+    root = gitfiles.repo_root(cwd).resolve()
+    cfg = config.load(root, a.config)
     found = patterns.load()
     checker = Checker(cfg, found)
     if a.voice:
@@ -143,18 +145,31 @@ def run_check(a: argparse.Namespace) -> int:
         changed = None
     if a.files:
         targets = []
+        # With --selected, as the hook runs it, a named file is read only if a full check would
+        # read it: git lists it, and the config includes it and does not freeze it.
+        listed = set(gitfiles.listed(root)) if a.selected else None
         for f in a.files:
-            p = pathlib.Path(f).resolve()
+            p = pathlib.Path(f)
             if not p.is_file():
-                print(f"6529-writer: no such file: {f}", file=sys.stderr)
+                print(f"6529-writer: {'not a file' if p.exists() else 'no such file'}: {f}", file=sys.stderr)
                 return 2
-            try:
-                rel = p.relative_to(root).as_posix()
-            except ValueError:
-                rel = p.as_posix()
-            # A frozen page stays unread even when named; with --selected, as the hook runs it, a
-            # named file is read only if the config selects it.
-            if cfg.is_frozen(rel) or (a.selected and not config.glob_files(root, cfg, [rel])):
+            named = gitfiles.relative(root, p)
+            if listed is not None:
+                rel = gitfiles.spelling(root, listed, named) if named is not None else None
+                if rel is None or cfg.skip_reason(rel) is not None:
+                    continue
+                targets.append((root / rel, rel))
+                continue
+            if named is not None and not gitfiles.inside(root, p):
+                print(f"6529-writer: {f} is a link out of the repository; name the file it points to",
+                      file=sys.stderr)
+                return 2
+            # A file named by a path outside the repository is read as named, with the defaults
+            # its path gives it.
+            p = p.resolve()
+            rel = p.relative_to(root).as_posix() if p.is_relative_to(root) else p.as_posix()
+            # A frozen page stays unread even when named.
+            if cfg.is_frozen(rel):
                 continue
             targets.append((p, rel))
     else:
@@ -164,7 +179,13 @@ def run_check(a: argparse.Namespace) -> int:
 
     hits: list[dict] = []
     for p, rel in targets:
-        for h in checker.check_file(p, rel, a.voice):
+        try:
+            found_hits = checker.check_file(p, rel, a.voice)
+        except OSError as e:
+            # The file is there but the system refuses to read it: the check could not run.
+            print(f"6529-writer: could not read {rel}: {e.strerror or e}", file=sys.stderr)
+            return 2
+        for h in found_hits:
             if changed is not None and not gitfiles.touches(h, changed.get(rel, set())):
                 continue
             h["strict"] = h["rule"] in strict

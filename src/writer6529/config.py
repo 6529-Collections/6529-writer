@@ -13,7 +13,9 @@ import functools
 import json
 import pathlib
 import re
+from collections.abc import Collection
 
+from . import gitfiles, rules
 from .patterns import VOICES
 
 FILE_NAME = ".6529-writer.json"
@@ -79,9 +81,9 @@ class Config:
         return any(match(rel, pattern) for pattern in self.include)
 
     def word_list_skip(self, rel: str) -> object:
-        for pattern, rules in self.word_lists.items():
+        for pattern, skip in self.word_lists.items():
             if match(rel, pattern):
-                return rules
+                return skip
         return ()
 
     def json_fields(self, rel: str) -> dict[str, str] | None:
@@ -123,21 +125,33 @@ def _glob(pattern: str) -> re.Pattern[str]:
 
 def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
     """Read the config at `path`, or `.6529-writer.json` in `root`, or use the defaults. A config
-    named explicitly must exist; the default one is optional."""
+    named explicitly must exist; the default one is optional.
+
+    Every check here runs for `scope` and `check` alike, so the two commands accept the same
+    configs. A config inside the repository that is a link out of it is an error, whether the
+    check found it or was given it: a pull request can add such a link. A config named by a path
+    outside the repository is read as named."""
     if path is not None and not path.is_file():
         raise ConfigError(f"no config file at {path}")
     path = path or root / FILE_NAME
     if not path.is_file():
         return Config(root=root)
+    if gitfiles.relative(root, path) is not None and not gitfiles.inside(root, path):
+        raise ConfigError(f"{path.name} is a link out of the repository, so the check does not read it")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         raise ConfigError(f"{path.name}: not valid JSON: {e}") from e
+    except (OSError, UnicodeDecodeError) as e:
+        raise ConfigError(f"{path.name}: could not be read: {e}") from e
     if not isinstance(data, dict):
         raise ConfigError(f"{path.name}: the config is a JSON object")
     unknown = set(data) - KEYS
     if unknown:
         raise ConfigError(f"{path.name}: unknown key {', '.join(sorted(unknown))}")
+    for key in ("$schema", "writer"):
+        if key in data and not isinstance(data[key], str):
+            raise ConfigError(f"{path.name}: \"{key}\" is a string")
     cfg = Config(root=root, path=path)
     voices = data.get("voices", {})
     if not isinstance(voices, dict):
@@ -155,9 +169,17 @@ def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
     cfg.glossary = data.get("glossary")
     if cfg.glossary is not None and not (isinstance(cfg.glossary, str) and cfg.glossary.strip()):
         raise ConfigError(f"{path.name}: \"glossary\" is the path of the glossary page")
+    glossary_path(cfg)
     cfg.glossary_patterns = _strings(data.get("glossary_patterns", []), "glossary_patterns", path)
     for p in cfg.glossary_patterns:
         _regex(p, "glossary_patterns", path)
+    # The rule matches them as one expression, which fails where two patterns name the same
+    # group or one sets a flag after its start.
+    if cfg.glossary_patterns:
+        try:
+            re.compile("|".join(f"(?:{p})" for p in cfg.glossary_patterns), re.IGNORECASE)
+        except re.error as e:
+            raise ConfigError(f"{path.name}: the \"glossary_patterns\" do not compile together: {e}") from e
     nouns = _strings(data.get("proper_nouns", []), "proper_nouns", path)
     cfg.proper_nouns = list(DEFAULT_PROPER_NOUNS) + [n for n in nouns if n not in DEFAULT_PROPER_NOUNS]
     if "strict" in data:
@@ -182,7 +204,38 @@ def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
             raise ConfigError(f"{path.name}: each \"false_claims\" entry has \"claim\" (a pattern) and \"why\"")
         _regex(claim["claim"], "false_claims", path)
         cfg.false_claims.append(claim)
+    check_rule_ids(cfg, rules.ALL_RULE_IDS)
     return cfg
+
+
+def check_rule_ids(cfg: Config, known: Collection[str]) -> None:
+    """Rule IDs in the config must name rules the checker runs, and `word_lists` word rules."""
+    name = cfg.path.name if cfg.path else "config"
+    for key, ids in (("strict", cfg.strict or []), ("raise", cfg.raise_), ("relax", list(cfg.relax))):
+        unknown = sorted(set(ids) - set(known))
+        if unknown:
+            raise ConfigError(f"{name}: \"{key}\" names rules the checker does not run: {', '.join(unknown)}")
+    for pattern, skip in cfg.word_lists.items():
+        if skip == "all":
+            continue
+        if not isinstance(skip, list) or not all(isinstance(s, str) for s in skip):
+            raise ConfigError(f"{name}: \"word_lists\" maps {pattern!r} to \"all\" or a list of word rules")
+        other = sorted(set(skip) - rules.WORD_RULE_IDS)
+        if other:
+            raise ConfigError(f"{name}: \"word_lists\" can skip word rules only; {pattern!r} names {', '.join(other)}")
+
+
+def glossary_path(cfg: Config) -> pathlib.Path | None:
+    """The glossary page, which must be a file inside the repository."""
+    if not cfg.glossary:
+        return None
+    path = cfg.root / cfg.glossary
+    name = cfg.path.name if cfg.path else "config"
+    if not gitfiles.inside(cfg.root, path):
+        raise ConfigError(f"{name}: the glossary {cfg.glossary!r} is outside the repository")
+    if not path.is_file():
+        raise ConfigError(f"{name}: the glossary {cfg.glossary!r} does not exist")
+    return path
 
 
 def _voice(voice: object, path: pathlib.Path) -> str:

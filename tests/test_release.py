@@ -50,10 +50,11 @@ class Release(unittest.TestCase):
     def test_every_copied_pin_names_this_release(self):
         for name in self.COPIED:
             text = (ROOT / name).read_text(encoding="utf-8")
-            pins = set(re.findall(r"(?:@|rev: |refs/tags/|commits/|tag -a |push origin |`|\"|, )v(\d+\.\d+\.\d+)", text))
+            pins = set(re.findall(r"(?:@|rev: |writer: |refs/tags/|commits/|tag -a |push origin |`|\"|, )v(\d+\.\d+\.\d+)", text))
             # "unchanged since 6529 Writer 0.1.0" is history, not a pin.
             pins |= set(re.findall(r"(?<!since )6529 Writer (\d+\.\d+\.\d+)", text))
-            pins |= set(re.findall(r"Release (\d+\.\d+\.\d+) is the current release", text))
+            # "Release 0.7.0 is the seventh" in the README, "is the current release" in SECURITY.md.
+            pins |= set(re.findall(r"Release (\d+\.\d+\.\d+) is the\b", text))
             with self.subTest(file=name):
                 self.assertLessEqual(pins, {__version__}, f"{name} names {sorted(pins)}")
 

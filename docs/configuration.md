@@ -11,7 +11,10 @@ typo cannot turn a rule off:
 - a value of the wrong type;
 - a pattern that does not compile;
 - a `glossary` that is missing or outside the repository;
-- a config file given with `--config` that does not exist.
+- a config file given with `--config` that does not exist;
+- a config file inside the repository that is a link out of it.
+
+`6529-writer scope` stops on the same errors as `check`.
 
 Without a `.6529-writer.json` at the root, the defaults below apply.
 
