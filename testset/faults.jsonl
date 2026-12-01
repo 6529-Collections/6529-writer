@@ -15,7 +15,7 @@
 {"fault": "an opening that is not the subject", "match": "above the first (sentence|line)|at the top of the page|no subject or date|opens on the (institution|funding)|abstract opening|as the opening|as the standfirst|standfirst names|before the work", "rules": ["opening", "opening-fragment", "opening-caveat", "section-opening"], "pattern": "opening"}
 {"fault": "slogan or mission ending", "match": "slogan ending|slogan-shaped closing|slogan line|mission (line|language|ending)|and a slogan:", "rules": [], "pattern": "slogan-ending"}
 {"fault": "untrue or inexact", "match": "wrong fact|untrue|contradicts|disagrees with|misparses|states as done|claims more than the evidence|inexact|puts? in doubt", "rules": [], "pattern": "untrue"}
-{"fault": "noun pile", "match": "noun pile|noun-phrase|pile of|chain of abstract nouns|-noun pile|-item pile|noun piles", "rules": [], "pattern": null}
+{"fault": "noun pile", "match": "noun pile|noun-phrase|pile of (?:\\w+ )?(?:abstract|abstractions|nouns)|chain of abstract nouns|-noun pile|-item pile|noun piles", "rules": [], "pattern": null}
 {"fault": "reveal colon", "match": "reveal", "rules": ["reveal-colon"], "pattern": "reveal-colon"}
 {"fault": "abstraction in place of looking", "match": "abstraction|abstract sentence|abstract noun|categories in place of looking|names an abstraction", "rules": [], "pattern": "looking"}
 {"fault": "a heading that is not a name", "match": "as a heading|as headings|heading written as a claim|jargon heading|file-style heading|slash in the heading|caption in the h1|subtitle repeats the title|list of three as a title", "rules": ["heading-shape", "record-vocabulary"], "pattern": "heading-shape"}

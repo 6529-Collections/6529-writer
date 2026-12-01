@@ -42,10 +42,12 @@ import collections
 import difflib
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 MUSEUM = "6529-Collections/6529networkmuseum"
 HEAD = re.compile(r"Head reviewed: `([0-9a-f]{7,40})`")
@@ -64,6 +66,79 @@ def git(repo: pathlib.Path, *args: str) -> str | None:
     except subprocess.CalledProcessError:
         return None
     return out.stdout.decode("utf-8", errors="replace")
+
+
+# The repositories whose text may enter the published test set: public ones, named by their
+# GitHub remote. A build that writes inside this repository reads no other.
+PUBLIC_SOURCES = pathlib.Path(__file__).resolve().parent.parent / "testset" / "public-sources.json"
+
+
+def github_name(repo: pathlib.Path) -> str | None:
+    """OWNER/NAME from the clone's origin remote on GitHub, or None when it has none."""
+    remote = (git(repo, "remote", "get-url", "origin") or "").strip()
+    m = re.match(r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+?)(?:\.git)?/?$", remote)
+    return m.group(1) if m else None
+
+
+def in_work_tree(folder: pathlib.Path) -> bool | None:
+    """True when the folder is inside a git working tree, False when git says it is not, and None
+    when neither can be told. A `.git` folder or file in the folder or above it settles it without
+    git, so a git that fails for another reason, such as ownership or permissions, does not read
+    as "outside"."""
+    if any((p / ".git").exists() for p in [folder, *folder.parents]):
+        return True
+    try:
+        done = subprocess.run(["git", "-C", str(folder), "rev-parse", "--is-inside-work-tree"],
+                              capture_output=True, text=True)
+    except OSError:
+        return None
+    if done.returncode == 0:
+        return done.stdout.strip() == "true"
+    return False if "not a git repository" in done.stderr else None
+
+
+def check_inputs(specs: list[str], reviews_dir: pathlib.Path | None, museum: pathlib.Path | None) -> list[str]:
+    """What is missing among the build's inputs. A failed git command reads as an empty diff, so
+    a missing clone, commit or review folder would otherwise give a smaller set that looks whole."""
+    problems = []
+    if reviews_dir is not None:
+        if not reviews_dir.is_dir() or not any(f.name != "judge-brief.md" for f in reviews_dir.glob("*.md")):
+            problems.append(f"--reviews {reviews_dir}: no review files")
+    if museum is not None and git(museum, "rev-parse", "--git-dir") is None:
+        problems.append(f"--museum {museum}: not a git clone")
+    for spec in specs:
+        _, repo, _, commits = parse_spec(spec)
+        if git(repo, "rev-parse", "--git-dir") is None:
+            problems.append(f"{repo}: not a git clone")
+            continue
+        if not commits:
+            problems.append(f"{spec}: names no commit")
+        for c in commits:
+            if git(repo, "rev-parse", "--verify", "--quiet", f"{c}^{{commit}}") is None:
+                problems.append(f"{repo}: no commit {c}")
+    return problems
+
+
+def unpublished(specs: list[str], museum: pathlib.Path | None) -> list[str]:
+    """The inputs a build into the repository may not read: clones whose GitHub remote is not in
+    testset/public-sources.json, which lists the public repositories the test set draws on."""
+    allowed = set(json.loads(PUBLIC_SOURCES.read_text(encoding="utf-8"))["repositories"])
+    repos = [parse_spec(spec)[1] for spec in specs] + ([museum] if museum is not None else [])
+    return [f"{repo} ({github_name(repo) or 'no GitHub remote'})" for repo in repos if github_name(repo) not in allowed]
+
+
+def write_new(path: pathlib.Path, text: str) -> None:
+    """Write through a new file that replaces the old one, so a path that shares its contents
+    with another file, such as a hard link to a tracked file, never changes that file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        pathlib.Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def unquote(lines: list[str]) -> str:
@@ -283,16 +358,27 @@ def flatten(node: object, prefix: str = "") -> list[tuple[str, str]]:
     return [(prefix, node)] if isinstance(node, str) else []
 
 
+# A message catalog the file name marks as English: museum.en-US.json, about.en-GB.json, en.json.
+ENGLISH_CATALOG = re.compile(r"(^|[/._-])en([-_][A-Za-z]{2})?\.json$")
+# The Museum site's own copy: keys whose first segment is `museum` (museum.title, museum/title).
+MUSEUM_KEY = re.compile(r"^museum([./]|$)")
+
+
 def strings(spec: str) -> list[dict]:
-    """Interface strings a commit rewrote in its JSON message files: the same key, an old value
-    (fail) and a new one (pass). Only English strings of three words or more, reworded rather
-    than replaced (difflib similarity from 0.3 to 0.95). A key under `museum` is the Museum
-    site's own copy, which the guide gives the curatorial voice."""
+    """Interface strings a commit rewrote in its English JSON message catalogs: the same key, an
+    old value (fail) and a new one (pass). Only strings of three words or more, reworded rather
+    than replaced (difflib similarity from 0.3 to 0.95). A file counts as a catalog when its name
+    marks it English (`.en-US.json`). `english()` is a heuristic on top, which drops a value with
+    other languages' common words or under 97% ASCII. A key whose first segment is `museum` is
+    the Museum site's own copy, which the guide gives the curatorial voice."""
     voice, repo, name, commits = parse_spec(spec)
     out: list[dict] = []
     for commit in commits:
         subject = (git(repo, "log", "-1", "--format=%s", commit) or "").strip()
         for path in (git(repo, "diff", "--name-only", f"{commit}^", commit, "--", "*.json") or "").split():
+            if not ENGLISH_CATALOG.search(path):
+                SKIPPED["JSON file that is not an English message catalog"] += 1
+                continue
             try:
                 old = dict(flatten(json.loads(git(repo, "show", f"{commit}^:{path}") or "{}")))
                 new = dict(flatten(json.loads(git(repo, "show", f"{commit}:{path}") or "{}")))
@@ -308,7 +394,7 @@ def strings(spec: str) -> list[dict]:
                     continue
                 if not 0.3 <= difflib.SequenceMatcher(None, a, b).ratio() < 0.95:
                     continue
-                v = voice or ("curatorial" if key.lstrip("/").startswith("museum") else "interface")
+                v = voice or ("curatorial" if MUSEUM_KEY.match(key.lstrip("/")) else "interface")
                 for label, text in (("fail", a), ("pass", b)):
                     out.append({
                         "id": "s-" + pid(name, commit, path, key, text), "source": "strings", "voice": v,
@@ -384,16 +470,32 @@ def main(argv: list[str]) -> int:
     repo_root = pathlib.Path(__file__).resolve().parent.parent
     if (a.reviews is None) != (a.museum is None):
         ap.error("give both --reviews and --museum for a full build, or neither for a partial one")
+    specs = a.git + a.rewrites + a.strings + a.comments
+    missing = check_inputs(specs, a.reviews, a.museum)
+    if missing:
+        ap.error("missing inputs, so the build would be incomplete:\n  " + "\n  ".join(missing))
+    inside = any(out == repo_root or repo_root in out.parents for out in (a.out.absolute(), a.out.resolve()))
+    if inside:
+        # The repository is public, and so is anything written into it once it is committed.
+        # Every clone the build reads must be a public repository the manifest lists.
+        refused = unpublished(specs, a.museum)
+        if refused:
+            ap.error("a build into the repository reads only the repositories in testset/public-sources.json; "
+                     "build to a file outside any git working tree instead:\n  " + "\n  ".join(refused))
     if a.reviews is None:
         # A build without the judge's reviews is partial, such as one of private repositories'
         # text for measure.py --extra. It never replaces the test set, and never lands in a git
         # working tree, where it could be committed: checked on the path as given and on the
-        # path its links resolve to.
+        # path its links resolve to. A folder git cannot place counts as inside.
+        if inside:
+            ap.error("without --reviews and --museum, --out must name a file outside the repository")
         for out in (a.out.absolute(), a.out.resolve()):
-            if out == repo_root or repo_root in out.parents:
-                ap.error("without --reviews and --museum, --out must name a file outside the repository")
             folder = next((p for p in [out.parent, *out.parent.parents] if p.exists()), None)
-            if folder is not None and git(folder, "rev-parse", "--is-inside-work-tree") is not None:
+            where = in_work_tree(folder) if folder is not None else False
+            if where is None:
+                ap.error(f"without --reviews and --museum, --out must be outside any git working tree, and git "
+                         f"cannot tell whether {folder} is in one")
+            if where:
                 ap.error(f"without --reviews and --museum, --out must not be inside a git working tree: {folder}")
         rows = []
     else:
@@ -414,9 +516,7 @@ def main(argv: list[str]) -> int:
         seen.add(key)
         unique.append(r)
     unique.sort(key=lambda r: (r["source"], r["origin"], r["id"]))
-    a.out.parent.mkdir(parents=True, exist_ok=True)
-    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
-        f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in unique))
+    write_new(a.out, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in unique))
     counts: dict[tuple[str, str], int] = {}
     for r in unique:
         counts[(r["source"], r["label"])] = counts.get((r["source"], r["label"]), 0) + 1

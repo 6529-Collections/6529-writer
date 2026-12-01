@@ -1,0 +1,11 @@
+{
+  "comment": "The public repositories whose text tools/build_testset.py may write into testset/passages.jsonl. A build that writes inside this repository refuses any other clone. Add a repository only once it is public; text from any other repository is measured with tools/measure.py --extra.",
+  "repositories": [
+    "6529-Collections/6529-provenance",
+    "6529-Collections/6529-provenance-app",
+    "6529-Collections/6529-stream",
+    "6529-Collections/6529networkmuseum",
+    "6529-Collections/6529seize-backend",
+    "6529-Collections/6529seize-frontend"
+  ]
+}

@@ -64,11 +64,68 @@ def load(path: pathlib.Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+KINDS = {"string", "passage", "page"}
+LABELS = {"fail", "pass"}
+
+
+def problems_in(row: object) -> list[str]:
+    """The fields of one passage that the measurement cannot use. A row with an unknown voice or
+    label would count in a total and in no table, so it stops the run instead."""
+    if not isinstance(row, dict):
+        return ["the row is not an object"]
+    out = [f for f in ("id", "text") if not isinstance(row.get(f), str) or not row.get(f)]
+    if row.get("voice") not in patterns.VOICES:
+        out.append("voice")
+    if row.get("kind") not in KINDS:
+        out.append("kind")
+    if row.get("label") not in LABELS:
+        out.append("label")
+    return out
+
+
+def validate(rows: list[dict]) -> None:
+    """Every passage is complete, and every ID names one passage. The measurement keys its results
+    by ID, so a second row with the same ID, from any source, would replace the first one's hits
+    and could move a strict rule's threshold."""
+    seen: dict[str, str] = {}
+    for r in rows:
+        bad = problems_in(r)
+        if bad:
+            who = r.get("id") if isinstance(r, dict) else None
+            raise SystemExit(f"measure.py: passage {who!r} has no usable {', '.join(bad)}")
+        if r["id"] in seen:
+            raise SystemExit(f"measure.py: passage ID {r['id']!r} appears in both {seen[r['id']]} and {r['source']}")
+        seen[r["id"]] = r["source"]
+
+
+def load_extra(paths: list[pathlib.Path]) -> list[dict]:
+    """Passages kept outside the repository. Each gets an internal ID from its file and line, so
+    two rows that share an ID keep their own hits. A problem names the file, the line and the
+    field, never the passage's text or ID, which may come from a repository that is not public."""
+    rows = []
+    for n, path in enumerate(paths, 1):
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                raise SystemExit(f"measure.py: --extra file {n}, line {line_no}: not valid JSON") from None
+            bad = problems_in(row)
+            if bad:
+                raise SystemExit(f"measure.py: --extra file {n}, line {line_no}: no usable {', '.join(bad)}")
+            rows.append({**row, "id": f"x{n}-{line_no}", "source": "extra"})
+    return rows
+
+
 # The sources the thresholds rest on: the judge's own verdicts, rewrites made for these rules, and
 # hand-made cases. Rewrites in other repositories followed their own conventions, and the
 # calibration grades are 6529 Writer's; both are reported apart.
 STRONG = {"review", "replacement", "page", "git", "case"}
 WEAK = {"rewrites", "strings", "comments"}
+# The weak sources' columns under "Other evidence": a source and a voice each.
+WEAK_COLUMNS = (("rewrites", "developer"), ("strings", "interface"), ("comments", "solidity"), ("rewrites", "technical"),
+                ("strings", "curatorial"))
 GUIDE_SOURCE = "guides"
 CALIBRATION = ROOT / "judge" / "calibration" / "passages.jsonl"
 # Calibration kinds that are one string in an interface or a log, read as a string is.
@@ -93,23 +150,23 @@ def calibration_rows() -> list[dict]:
     return out
 
 
+def hits_of(r: dict, checker: Checker) -> list[dict]:
+    """The checker's hits on one passage, read the way the measurement reads it."""
+    if r["kind"] == "string":
+        return checker.check_string(r["text"], "string", 1, r["voice"], r.get("field", "text"))
+    hits = checker.check_markdown(r["text"], r.get("path") or "page.md", r["voice"])
+    return hits if r["kind"] == "page" else [h for h in hits if h["rule"] not in PAGE_ONLY]
+
+
 def run(rows: list[dict], checker: Checker) -> dict[str, list[str]]:
     """The rules that hit each passage."""
-    out: dict[str, list[str]] = {}
-    for r in rows:
-        if r["kind"] == "string":
-            hits = checker.check_string(r["text"], "string", 1, r["voice"], r.get("field", "text"))
-        else:
-            hits = checker.check_markdown(r["text"], r.get("path") or "page.md", r["voice"])
-            if r["kind"] != "page":
-                hits = [h for h in hits if h["rule"] not in PAGE_ONLY]
-        out[r["id"]] = sorted({h["rule"] for h in hits})
-    return out
+    return {r["id"]: sorted({h["rule"] for h in hits_of(r, checker)}) for r in rows}
 
 
-def adjudications(rows: list[dict], fired: dict[str, list[str]]) -> set[tuple[str, str]]:
+def adjudications(rows: list[dict], fired: dict[str, list[str]], checker: Checker) -> set[tuple[str, str]]:
     """The (passage, rule) pairs a ruling counts as true. Each ruling must name a passing passage
-    the rule hits, say "fault", and record who ruled, when, the line and the reason."""
+    the rule hits on the line the ruling cites, say "fault", and record who ruled, when, the line
+    and the reason. A hit elsewhere in the passage is not the one the ruling read."""
     by_id = {r["id"]: r for r in rows}
     out: set[tuple[str, str]] = set()
     for x in load(ADJUDICATIONS):
@@ -124,6 +181,10 @@ def adjudications(rows: list[dict], fired: dict[str, list[str]]) -> set[tuple[st
         r = by_id.get(x["id"])
         if r is None or r["label"] != "pass" or x["rule"] not in fired.get(x["id"], []):
             raise SystemExit(f"testset/adjudications.jsonl: {key} is not a hit on a passing passage")
+        spans = [(h["line"], h.get("end", h["line"])) for h in hits_of(r, checker) if h["rule"] == x["rule"]]
+        if not any(first <= int(x["line"]) <= last for first, last in spans):
+            raise SystemExit(f"testset/adjudications.jsonl: {key} cites line {x['line']}, and the rule hits "
+                             f"line {', '.join(str(a) for a, _ in spans)}")
         out.add(key)
     return out
 
@@ -146,6 +207,13 @@ def measure(rows: list[dict], fired: dict[str, list[str]], adjudicated: set[tupl
             if r["label"] == "pass" and (r["id"], rule) not in adjudicated:
                 false_hits[rule].append(r["id"])
     return table, false_hits
+
+
+def unmatched_reasons(rows: list[dict], faults: list[dict]) -> list[dict]:
+    """Failing review passages whose reason no fault expression matches: they count in no row of
+    the recall table, so the table says how many there are."""
+    return [r for r in rows if r["source"] == "review" and r["label"] == "fail"
+            and not any(f["re"].search(r.get("note") or "") for f in faults)]
 
 
 def named_faults(rows: list[dict], found) -> tuple[list[dict], dict[str, list[dict]]]:
@@ -172,7 +240,7 @@ def named_faults(rows: list[dict], found) -> tuple[list[dict], dict[str, list[di
     return faults, named
 
 
-def render_recall(faults, named, fired) -> list[str]:
+def render_recall(faults, named, fired, unmatched: int = 0, failing: int = 0) -> list[str]:
     lines = [
         "## The faults the judge named",
         "",
@@ -197,6 +265,12 @@ def render_recall(faults, named, fired) -> list[str]:
         rules = ", ".join(f"`{x}`" for x in f["rules"]) or "none: a gap"
         page = f"[{f['pattern']}](../guide/patterns/{f['pattern']}.md)" if f["pattern"] else "none"
         lines.append(f"| {f['fault']} | {len(rows)} | {caught if f['rules'] else '-'} | {recall} | {rules} | {page} |")
+    lines += [
+        "",
+        f"Caught credits a passage when one of the fault's rules hits anywhere in it, even away from the",
+        f"named fault. {unmatched} of the {failing} failing review passages give a reason that no expression",
+        f"in the map matches, so they count in no row.",
+    ]
     return lines + [""]
 
 
@@ -287,11 +361,14 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
             "- Calibration: every calibration passage.",
             "- Developer rewrites: the `rewrites` source in the developer voice.",
             "- Interface strings: the `strings` source in the interface voice.",
-            "- Solidity comments: the `comments` source, all NatSpec, in the solidity voice.",
+            "- Solidity comments: the `comments` source in the solidity voice, NatSpec and other comments.",
             "- Technical rewrites: the `rewrites` source in the technical voice.",
             "- Museum site strings: the `strings` under a `museum` key, the Museum site's own copy, in the",
             "  curatorial voice.",
             "- Public style guides: every example from the public style guides.",
+            "",
+            "Each weak column reads one source in one voice. The `comments` rows in the developer voice, code",
+            "comments from the frontend, fall in no column.",
             "",
             "| Rule | Calibration | Developer rewrites | Interface strings | Solidity comments | Technical rewrites | Museum site strings | Public style guides |",
             "| --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -300,7 +377,7 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
             if not p.checked or p.id in NOT_MEASURED:
                 continue
             cells = ([prec(calibration[p.id]["all"])]
-                     + [prec(rewrites[p.id][v]) for v in ("developer", "interface", "solidity", "technical", "curatorial")]
+                     + [prec(rewrites[(source, v)][p.id]["all"]) for source, v in WEAK_COLUMNS]
                      + [prec(guides[p.id]["all"])])
             if any(c != "-" for c in cells):
                 lines.append(f"| `{p.id}` | " + " | ".join(cells) + " |")
@@ -408,18 +485,22 @@ def main(argv: list[str]) -> int:
             # A missing file would read as no passages and hide behind the others' counts.
             print(f"measure.py: no such file: {', '.join(missing)}", file=sys.stderr)
             return 2
-        extra = [{**r, "id": f"x{n}-{r['id']}", "source": "extra"} for n, path in enumerate(a.extra) for r in load(path)]
+        extra = load_extra(a.extra)
         fired_x = run(extra, checker)
         table_x, _ = measure(extra, fired_x, set())
         print(render_extra(extra, table_x, found, fired_x))
         return 0
     rows = load(TESTSET) + load(CASES) + calibration_rows() + load(GUIDES)
+    validate(rows)
     fired = run(rows, checker)
-    adjudicated = adjudications(rows, fired)
+    adjudicated = adjudications(rows, fired, checker)
     strong = [r for r in rows if r["source"] in STRONG]
     table, false_hits = measure(strong, fired, adjudicated)
     calibration, _ = measure([r for r in rows if r["source"] == "calibration"], fired, set())
-    rewrites, _ = measure([r for r in rows if r["source"] in WEAK], fired, set())
+    # Each column reads one source in one voice, so a code comment in the developer voice never
+    # counts as a developer rewrite.
+    rewrites = {(source, v): measure([r for r in rows if r["source"] == source and r["voice"] == v], fired, set())[0]
+                for source, v in WEAK_COLUMNS}
     guide_rows = [r for r in rows if r["source"] == GUIDE_SOURCE]
     guides, _ = measure(guide_rows, fired, set())
     coverage: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0, 0, 0])
@@ -430,7 +511,8 @@ def main(argv: list[str]) -> int:
         cell[i + 1] += bool(fired[r["id"]])
     problems = thresholds(table, found)
     faults, named = named_faults(rows, found)
-    text = render(rows, table, found, problems, render_recall(faults, named, fired), (calibration, rewrites, guides, coverage))
+    text = render(rows, table, found, problems, render_recall(faults, named, fired, len(unmatched_reasons(rows, faults)),
+                                                           sum(r['source'] == 'review' and r['label'] == 'fail' for r in rows)), (calibration, rewrites, guides, coverage))
     if a.false:
         by_id = {r["id"]: r for r in rows}
         for i in false_hits.get(a.false, []):

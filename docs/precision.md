@@ -133,8 +133,8 @@ names and does not sum to the number of passages. The reviews so far are all cur
 | bureaucratic or vague verb | 4 | 0 | 0.00 | `vague-verb` | [vague-verb](../guide/patterns/vague-verb.md) |
 | placeholder shown as content | 3 | 2 | 0.67 | `residue` | [residue](../guide/patterns/residue.md) |
 | over the length limit | 2 | 0 | 0.00 | `long` | [long](../guide/patterns/long.md) |
-| noun pile | 19 | - | - | none: a gap | none |
 | untrue or inexact | 19 | - | - | none: a gap | [untrue](../guide/patterns/untrue.md) |
+| noun pile | 18 | - | - | none: a gap | none |
 | slogan or mission ending | 15 | - | - | none: a gap | [slogan-ending](../guide/patterns/slogan-ending.md) |
 | abstraction in place of looking | 11 | - | - | none: a gap | [looking](../guide/patterns/looking.md) |
 | repetition | 8 | - | - | none: a gap | none |
@@ -146,6 +146,10 @@ names and does not sum to the number of passages. The reviews so far are all cur
 | ellipsis | 2 | - | - | none: a gap | none |
 | passive or euphemism that hides the actor | 2 | - | - | none: a gap | none |
 | title case | 2 | - | - | none: a gap | none |
+
+Caught credits a passage when one of the fault's rules hits anywhere in it, even away from the
+named fault. 22 of the 221 failing review passages give a reason that no expression
+in the map matches, so they count in no row.
 
 ## Other evidence
 
@@ -163,11 +167,14 @@ Each column reads these passages:
 - Calibration: every calibration passage.
 - Developer rewrites: the `rewrites` source in the developer voice.
 - Interface strings: the `strings` source in the interface voice.
-- Solidity comments: the `comments` source, all NatSpec, in the solidity voice.
+- Solidity comments: the `comments` source in the solidity voice, NatSpec and other comments.
 - Technical rewrites: the `rewrites` source in the technical voice.
 - Museum site strings: the `strings` under a `museum` key, the Museum site's own copy, in the
   curatorial voice.
 - Public style guides: every example from the public style guides.
+
+Each weak column reads one source in one voice. The `comments` rows in the developer voice, code
+comments from the frontend, fall in no column.
 
 | Rule | Calibration | Developer rewrites | Interface strings | Solidity comments | Technical rewrites | Museum site strings | Public style guides |
 | --- | --- | --- | --- | --- | --- | --- | --- |
