@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.7.0 (2026-12-01)
+
+The owner's rulings on the 22 calibration passages that Codex's second opinions left disputed.
+
+### Judge
+
+- `judge/calibration/rulings.jsonl` holds the owner's ruling on each disputed passage, with the
+  grade and the evidence. Codex's grade won 18, and 6529 Writer's first grade won 4. Every passage
+  keeps its earlier grade in its history.
+- All 129 calibration passages are agreed, up from 107, and each one that is not a prompt example
+  is scored. The truth controls grow from two
+  to four: a governance note that misstates the Museum register's status for a proposal, checked
+  against the register, and a README instruction that the deploy helper's own code contradicts.
+- The rulings move most of the Museum pages that carried internal IDs or chain data in their prose
+  below the pass mark, and raise the short developer strings graded as raw fields to generic.
+
+### Measurement
+
+- The precision page's other evidence reads 86 calibration passages, up from 78.
+
 ## 0.6.0 (2026-12-01)
 
 6529 Writer's own pages follow its own rules now, and its rules can be measured on text that cannot

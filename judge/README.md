@@ -10,7 +10,7 @@ museum's. A text passes at 8, and an untrue statement caps it at 1.
 grades against the calibration set. It runs no model itself. A person sends the prompt to a model
 and checks the facts the answer rests on. The rubric, the prompt and the calibration set change
 only in a 6529 Writer release, so a repository that pins a release pins the judge too. Rubric 1.0
-ships with 6529 Writer 0.6.0.
+ships with 6529 Writer 0.7.0.
 
 ## Build a prompt for a text
 
@@ -91,11 +91,21 @@ Each passage has a status:
   of 8. A disputed passage stays in the file for a person to rule on, and stays out of the score
   and out of the examples. The 37 second opinions come from Codex's review of release 0.2.0.
 
+On 1 December 2026 the owner ruled on the 22 passages those opinions had left disputed, so every
+passage in release 0.7.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the grade and
+the evidence. Codex's grade won 18 of them, and 6529 Writer's first grade won 4.
+
 A passage whose grade rests on a fact outside the text carries that fact as `context`, and the
 calibration prompt shows it to the model. A passage graded 1 with its context is a truth control,
-and a calibrated model must give it 1. There are two: a solidity passage whose NatSpec names two
-mappings the contract does not have, and a curatorial heading that dates *Chromie Squiggle #6529*
-2020 where the Museum's accession certificate dates it 2021. The curatorial set leaves out the
+and a calibrated model must give it 1. There are four:
+
+- a solidity passage whose NatSpec names two mappings the contract does not have;
+- a curatorial heading that dates *Chromie Squiggle #6529* 2020, where the Museum's accession
+  certificate dates it 2021;
+- a curatorial note that says the Museum's register lists a proposal as open, where the register
+  records it as participatory;
+- a technical README that says a deploy helper runs from anywhere in the repository, where the
+  helper stops outside three named folders. The curatorial set leaves out the
 judge's other grade-1 passages: each grade of 1 rests on a record, a page or a template the set
 does not hold.
 

@@ -4,12 +4,12 @@
 rules, not this page; CI fails when it is stale. -->
 
 The test set holds 2300 passages: 612 from the strong sources the thresholds rest on, and 1688 from rewrites in other
-repositories. The measurement also reads 78 graded calibration passages and 308 examples from public style guides. In all, 1355 fail and 1331 pass.
+repositories. The measurement also reads 86 graded calibration passages and 308 examples from public style guides. In all, 1361 fail and 1333 pass.
 [testset/README.md](../testset/README.md) says where each one comes from and how it is labelled.
 
 | Source | Fail | Pass |
 | --- | --- | --- |
-| calibration | 53 | 25 |
+| calibration | 59 | 27 |
 | case | 2 | 2 |
 | comments | 464 | 565 |
 | git | 57 | 134 |
@@ -22,11 +22,11 @@ repositories. The measurement also reads 78 graded calibration passages and 308 
 
 | Voice | Fail | Pass |
 | --- | --- | --- |
-| developer | 324 | 143 |
+| developer | 325 | 143 |
 | solidity | 506 | 664 |
-| technical | 94 | 118 |
-| interface | 116 | 121 |
-| editorial | 57 | 64 |
+| technical | 95 | 119 |
+| interface | 117 | 122 |
+| editorial | 60 | 64 |
 | curatorial | 258 | 221 |
 
 ## Each rule
@@ -181,14 +181,14 @@ Each column reads these passages:
 | `flagged` | 1.00 (9) | 0.93 (14) | 0.60 (5) | 0.43 (7) | - | 1.00 (2) | 0.55 (11) |
 | `gas-figure` | 1.00 (1) | - | - | 0.50 (12) | - | - | - |
 | `heading-shape` | 1.00 (1) | - | - | - | - | - | - |
-| `hedge` | 0.64 (11) | 0.85 (78) | 1.00 (1) | 0.42 (93) | 0.00 (1) | - | 0.58 (24) |
+| `hedge` | 0.67 (12) | 0.85 (78) | 1.00 (1) | 0.42 (93) | 0.00 (1) | - | 0.58 (24) |
 | `ids` | - | 0.57 (35) | - | 0.50 (2) | - | - | - |
 | `long` | 1.00 (2) | 0.69 (114) | - | 0.45 (89) | 0.00 (1) | - | 1.00 (1) |
 | `negative-close` | - | 1.00 (1) | - | - | - | - | - |
 | `nested` | 1.00 (1) | 1.00 (2) | - | - | - | - | - |
 | `overclaim` | 0.00 (1) | 1.00 (1) | - | 0.50 (2) | - | - | - |
 | `parallel` | 1.00 (1) | 0.45 (11) | - | - | - | - | - |
-| `passive` | 0.75 (8) | - | - | - | - | - | 0.75 (20) |
+| `passive` | 0.82 (11) | - | - | - | - | - | 0.75 (20) |
 | `permanence` | - | - | - | 0.60 (5) | - | - | - |
 | `process` | 1.00 (1) | 0.78 (27) | - | 1.00 (12) | - | - | - |
 | `refs` | - | 0.67 (3) | - | 0.50 (2) | - | - | - |
