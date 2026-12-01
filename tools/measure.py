@@ -397,6 +397,11 @@ def main(argv: list[str]) -> int:
             print("measure.py: --extra reports to the terminal only; it never writes, checks or lists passages",
                   file=sys.stderr)
             return 2
+        missing = [str(path) for path in a.extra if not path.is_file()]
+        if missing:
+            # A missing file would read as no passages and hide behind the others' counts.
+            print(f"measure.py: no such file: {', '.join(missing)}", file=sys.stderr)
+            return 2
         extra = [{**r, "id": f"x{n}-{r['id']}", "source": "extra"} for n, path in enumerate(a.extra) for r in load(path)]
         fired_x = run(extra, checker)
         table_x, _ = measure(extra, fired_x, set())

@@ -435,6 +435,19 @@ class PrivateText(unittest.TestCase):
             for flags in (["--write"], ["--check"], ["--false", "banned"]):
                 with self.subTest(flags=flags):
                     self.assertEqual(self.run_tool(measure, "--extra", str(extra), *flags).returncode, 2)
+            missing = self.run_tool(measure, "--extra", str(extra), "--extra", str(pathlib.Path(d) / "missing.jsonl"))
+            self.assertEqual(missing.returncode, 2, missing.stdout)
+            self.assertIn("no such file", missing.stderr)
+            empty = pathlib.Path(d) / "empty.jsonl"
+            empty.write_text("", encoding="utf-8")
+            self.assertEqual(self.run_tool(measure, "--extra", str(empty)).returncode, 0)
+
+    def test_a_partial_build_creates_its_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d) / "new" / "folder" / "passages.jsonl"
+            done = self.run_tool(str(ROOT / "tools" / "build_testset.py"), "--out", str(out))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertTrue(out.is_file())
 
     def test_a_build_takes_both_inputs_or_neither(self):
         with tempfile.TemporaryDirectory() as d:

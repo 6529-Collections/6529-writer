@@ -160,7 +160,8 @@ for the owner, and no person has reviewed the grades yet. The precision page rep
 ## Measuring text from repositories that are not public
 
 Text from a repository that is not public never enters this set, because the set is published. To
-measure the rules on such text, build its passages to a file outside the repository and read them with `--extra`:
+measure the rules on such text, build its passages to a file outside the repository and read them
+with `--extra`. The builder creates the file's folder if it is missing.
 
 ```bash
 python tools/build_testset.py --rewrites technical=PRIVATE_REPO@COMMIT,COMMIT --out ~/private/passages.jsonl
@@ -170,7 +171,13 @@ python tools/measure.py --extra ~/private/passages.jsonl
 Without `--reviews` and `--museum`, the builder refuses an `--out` inside the repository or any other
 git working tree, and it takes both of them or neither. With
 `--extra`, the measurement prints counts to the terminal only: no passage text, and it refuses
-`--write`, `--check` and `--false`, so nothing from that file reaches a page or a commit.
+`--write`, `--check` and `--false`, so nothing from that file reaches a page or a commit. A file
+named with `--extra` that does not exist stops the run with exit status 2.
+
+The tests in `tests/test_review_fixes.py` (`PrivateText`) check these guards on a made-up passage
+in a temporary folder. The workflow was also run once on this machine, on text from 6529's
+non-public repositories, on 1 December 2026; its counts were read in the terminal and are recorded
+nowhere in this repository.
 
 ## Adding a passage
 

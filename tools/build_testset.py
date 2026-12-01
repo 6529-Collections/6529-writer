@@ -414,6 +414,7 @@ def main(argv: list[str]) -> int:
         seen.add(key)
         unique.append(r)
     unique.sort(key=lambda r: (r["source"], r["origin"], r["id"]))
+    a.out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in unique))
     counts: dict[tuple[str, str], int] = {}
