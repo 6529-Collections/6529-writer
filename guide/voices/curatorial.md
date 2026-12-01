@@ -105,8 +105,10 @@ in this invented example:
 > 29 November 2026, when the works arrived.
 
 The Wave where the network voted, the weight of each vote and the vote mechanics come after that
-opening, each explained once. A Wave is a discussion and voting forum on 6529.io. A vote there is
-weighted by TDH (Total Days Held), the network's time-weighted measure of collecting.
+opening, each explained once. A Wave is a discussion and voting forum on 6529.io. In the Museum
+Wave, each vote is weighted by TDH (Total Days Held), which [6529.io](https://6529.io/network/tdh)
+defines by the art a member holds from The Memes, Gradients and NextGen and how long they have held
+it.
 
 ## Spelling, dates and numbers
 
