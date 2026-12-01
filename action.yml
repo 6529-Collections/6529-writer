@@ -73,7 +73,7 @@ runs:
               fi
             fi
             if [ -z "$default" ]; then
-              echo "::error title=6529 Writer::could not fetch origin/$DEFAULT_BRANCH to compare this new branch with"
+              echo "::error title=6529 Writer::could not resolve the default branch $DEFAULT_BRANCH to compare this new branch with"
               exit 2
             fi
             args+=(--diff "$default")

@@ -107,12 +107,12 @@ repos:
       - id: 6529-writer-commit-msg
 ```
 
-The first runs `6529-writer check --selected` on the text files a commit stages. `--selected`
-reads a named file only if a full check would read it. It skips a file git does not list, such as
-an ignored one, a page outside `include`, and a frozen page. It checks every line of each staged file, where CI checks only the changed
-lines. To report only the lines changed since the last commit, as CI does, give the hook
-`args: [--diff, HEAD]`. The second hook checks the commit message; install it with
-`pre-commit install --hook-type commit-msg`, beside the ordinary `pre-commit install`.
+The first runs `6529-writer check --selected` on the text files a commit stages. `--selected` reads
+a named file only if a full check would read it. It skips a file git does not list, such as an
+ignored one, a page outside `include`, and a frozen page. It checks every line of each staged file,
+where CI checks only the changed lines. To report only the lines changed since the last commit, as
+CI does, give the hook `args: [--diff, HEAD]`. The second hook checks the commit message; install it
+with `pre-commit install --hook-type commit-msg`, beside the ordinary `pre-commit install`.
 
 ## Claude Code
 
