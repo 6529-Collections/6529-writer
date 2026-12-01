@@ -157,9 +157,10 @@ in the map matches, so they count in no row.
 
 ## Other evidence
 
-Three kinds of evidence reach the voices the strong sources barely cover: the calibration passages,
-the passages other repositories rewrote, and the public style guides' examples, in
-[Public style guides](#public-style-guides). None of them counts toward a threshold.
+The strong sources hold no passage in the developer, editorial or interface voice. Three kinds of
+evidence reach those voices: the calibration passages, the passages other repositories rewrote,
+and the public style guides' examples, in [Public style guides](#public-style-guides). None of
+them counts toward a threshold.
 
 6529 Writer, the Claude agent that maintains this repository, graded the calibration passages on
 rubric 1.0 for the repository's owner, punk6529. Claude agents graded each of those passages
@@ -172,7 +173,7 @@ in other public 6529 repositories whose subject says they improved the writing. 
 docs paragraphs, interface strings in the frontend's message files, and code comments. The old text
 counts as failing and the new text as passing. Those commits followed each repository's own
 conventions, so the new text can keep a fault the 6529 Writer guide names. A low number in these
-columns is a question for a person to answer. It does not settle the rule's status.
+columns is a question for a person, and no rule's status rests on it.
 
 Each column reads these passages:
 
@@ -225,9 +226,9 @@ comments from the frontend, fall in no column.
 [testset/guides.jsonl](../testset/guides.jsonl) holds examples that GOV.UK, Google, 18F and
 Digital.gov publish as writing to avoid and writing to use, under open licenses. Their labels are
 independent of 6529, but they follow those organizations' house styles, which differ from the
-6529 Writer guide in places (GOV.UK avoids "can't"; Google recommends it). For each voice: how
-many examples the guides call wrong, how many of those any rule hits, and how many examples they
-call right that a rule hits anyway.
+6529 Writer guide in places (GOV.UK avoids "can't"; Google recommends it). Each row counts, for
+one voice, the examples the guides call wrong and how many of those any rule hits, then the
+examples they call right and how many of those a rule hits anyway.
 
 | Voice | Wrong | Wrong, hit by a rule | Right | Right, hit by a rule |
 | --- | --- | --- | --- | --- |
@@ -259,9 +260,9 @@ also needs evidence. It needs at least 10 hits in the strong sources, on passage
 3 different pages or pull requests. It also needs at least 5 passing passages in its
 voices that it stays quiet on.
 
-The rules that were strict before release 0.9.0 set that bar keep their status. `glossary`, `opt-out` and
-`unreadable` are strict and the set holds nothing they can hit. These measured rules fall short of
-the bar:
+Release 0.9.0 set that bar, and the rules that were strict before it keep their status. `glossary`,
+`opt-out` and `unreadable` are strict and the set holds nothing they can hit. These measured rules
+fall short of the bar:
 
 | Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |
 | --- | --- | --- | --- |

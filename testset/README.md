@@ -38,8 +38,9 @@ CI fails when that page is stale or a rule fails its threshold.
   The README's opening and first section after the rewrite come from
   `6529-Collections/6529-provenance` at commit `17c9649`.
 
-Those five sources are the strong ones: the thresholds rest on them. Three more reach the voices
-the strong sources barely cover. Each comes from commits, picked by hand, whose subject says they
+Those five sources are the strong ones: the thresholds rest on them. Three more reach the developer
+and interface voices, where the strong sources hold no passage, and add passages in the solidity,
+technical and curatorial voices. Each comes from commits, picked by hand, whose subject says they
 improved the writing, and each labels the old text fail and the new text pass:
 
 - `rewrites`: paragraphs of the Markdown files that commits in
@@ -234,9 +235,10 @@ and the field. It refuses `--write`, `--check` and `--false`, so nothing from th
 page or a commit. A file named with `--extra` that does not exist stops the run with exit status 2.
 
 The tests in `tests/test_review_fixes.py` (`PrivateText`) and `tests/test_measurement_integrity.py`
-check these guards on made-up passages in a temporary folder. The workflow also ran once on text
-from 6529's non-public repositories, on 1 December 2026. Its counts were read in the terminal and
-are recorded nowhere in this repository.
+check these guards on made-up passages in a temporary folder. `tools/build_testset.py --out` and
+`tools/measure.py --extra` also ran once on text from 6529's non-public repositories, on
+1 December 2026. The measurement's counts were read in the terminal and are recorded nowhere in
+this repository.
 
 ## Adding a passage
 

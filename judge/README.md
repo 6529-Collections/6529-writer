@@ -22,7 +22,7 @@ ships with 6529 Writer 0.9.0.
 The command prints one Markdown prompt. It holds:
 
 - the grading instructions, the rubric and the core guide;
-- the voice page, with the developer page under solidity;
+- the voice page, and for the solidity voice the developer page before it;
 - up to six graded examples from the calibration set;
 - each source given with `--source`, and each text with line numbers.
 
@@ -118,16 +118,16 @@ owner. On 1 December 2026 the owner ruled on the 22 passages those opinions had 
 12 curatorial passages and 10 of the 91 that 6529 Writer had graded on 29 November. The owner took
 Codex's grade on 18 and the passage's first grade on 4.
 
-On 1 December 2026 two Claude agents graded again, blind, the 82 passages whose grade was then
-6529 Writer's. They were the 81 of the 91 that the owner had not ruled on, and the one curatorial
-passage 6529 Writer had ruled on. The agents read the rubric, the prompt, the guide and each
-passage with its context, and never the earlier grade. Their grades were within one point of
-6529 Writer's on 79 passages and on the same side of 8 on 74. 6529 Writer ruled on the 8 passages
-the blind grades disputed, for the owner, who had asked it to review its own grades. It took the
-blind grade on 5 and its first grade on 2, and gave one a grade between the two. A third agent
-graded the 16 passages added for 0.9.0 blind in the same way. Its grades were within one point of
-6529 Writer's on all 16 and on the same side of 8 on 14. On the other 2, 6529 Writer took the
-agent's grade.
+On 1 December 2026 two Claude agents gave a blind second grade to the 82 passages whose grade was
+then 6529 Writer's. They were the 81 of the 91 that the owner had not ruled on, and the one
+curatorial passage 6529 Writer had ruled on. The agents read the rubric, the prompt, the guide and
+each passage with its context, and never the earlier grade. Their grades were within one point of
+6529 Writer's on 79 passages and on the same side of 8 on 74. The blind grades disputed 8
+passages. The owner had asked 6529 Writer to review its own grades, and it ruled on those 8. It
+took the blind grade on 5 and its first grade on 2, and gave one a grade between the two. A third
+agent gave a blind second grade in the same way to the 16 passages added for 0.9.0. Its grades
+were within one point of 6529 Writer's on all 16 and on the same side of 8 on 14. On the other 2,
+6529 Writer took the agent's grade.
 
 Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed 6529 Writer's rulings, or its grades on
@@ -148,9 +148,10 @@ must give it 1. There are four:
   helper stops outside three named folders.
 
 `tools/build_calibration.py` takes the judge's curatorial review passages graded 2 to 7, so it
-leaves out the ones the judge graded 1. Most of those grades rest on a record, a page or a template
-the set does not hold. A few rest on what the text itself shows, such as a placeholder left in it.
-The three curatorial passages graded 1 reached that grade through a ruling.
+leaves out the 17 passages the judge graded 1. Of those grades, 14 rest on a record, a page or a
+video the set does not hold. The judge's reasons for the other 3 name a placeholder left in the
+text, which the passage itself shows. The three curatorial passages graded 1 reached that grade
+through a ruling.
 
 Prompt examples are passages marked `example`. They are never scored, so a model is not graded on
 a passage its prompt already showed it.

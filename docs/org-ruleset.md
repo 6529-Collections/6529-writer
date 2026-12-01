@@ -21,7 +21,9 @@ rely on the organization ruleset.
   the technical voice, which is wrong for 6529 Network Museum labels and interface strings.
 - The release you pin exists: the tag, and the commit it points to.
 - The organization is on GitHub Enterprise Cloud. GitHub documents the rule this ruleset uses,
-  "Require workflows to pass before merging", for GitHub Enterprise Cloud. Its REST API reference
+  "Require workflows to pass before merging", in
+  [its documentation for GitHub Enterprise Cloud](https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-workflows-to-pass-before-merging).
+  [Its REST API reference](https://docs.github.com/en/rest/orgs/rules?apiVersion=2022-11-28#create-an-organization-repository-ruleset)
   says the Evaluate enforcement status, which step 4 uses, "is only available with GitHub
   Enterprise".
 - You are an organization owner, or hold a custom organization role with the permission "Manage
@@ -72,7 +74,13 @@ rely on the organization ruleset.
    included.
 
 9. After a week in Evaluate, read the rule insights. When the ruleset would have stopped no pull
-   request that was right to merge, set the enforcement to Active.
+   request that was right to merge, set the enforcement to Active. When it would have stopped one,
+   leave the enforcement at Evaluate, and find the strict hit in that pull request's run of
+   `Writing (required)`. Fix its cause in that repository. When the config gives the page the
+   wrong voice, or reads a page it was not meant to read, correct the config. When the rule is
+   wrong for that one line, add an [opt-out](../guide/core.md#where-the-rules-are-enforced) that
+   gives the reason. A JSON string takes no opt-out, so give its field another voice, or relax the
+   rule in the config. Then read the rule insights again after another week.
 
 To create the same ruleset through the API, run this command in place of steps 3 to 8, then go on
 with step 9. Check that `repository_id` holds the ID that step 2 prints. Put the commit from

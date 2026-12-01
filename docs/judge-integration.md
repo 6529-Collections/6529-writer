@@ -61,11 +61,13 @@ language:
   media: records/**/media/**
 ```
 
-`writer` is a 6529 Writer release tag. `config` is the repository's 6529 Writer config, which
-already maps paths and JSON fields to voices. `sources` are the records the text must agree with;
-the pass sends the ones a changed text names, or that sit beside it. `media` is where the works
-the text describes live; the pass sends their images, or frames from a video, to the model as
-image inputs.
+Under `reviewKinds`, `initial` lists the kinds the bot runs when a pull request is opened, reopened
+or marked ready for review. `followup` lists the kinds it runs when a push updates the pull
+request's branch. `writer` is a 6529 Writer release tag. `config` is the repository's 6529 Writer
+config, which already maps paths and JSON fields to voices. `sources` are the records the text must
+agree with; the pass sends the ones a changed text names. `media` is where the works the text
+describes live; the pass sends their images, or frames from a video, to the model as image inputs.
+The proposal sets no rule yet for a source or media file that no text names.
 
 ## Loading the judge at a pinned release
 
@@ -108,8 +110,8 @@ The pass reads the pull request's diff and keeps:
   descriptions.
 
 When the pull request changes a file under `sources` or `media`, the pass also keeps each text it
-would send that file with: a text that names the file or sits beside it. It keeps the text even
-when the text itself is unchanged, because a changed record can make an unchanged label untrue.
+would send that file with: a text that names the file. It keeps the text even when the text itself
+is unchanged, because a changed record can make an unchanged label untrue.
 
 Each text has a stable ID: its path, its path and JSON pointer, `pr:title` or `pr:body`. The pass
 grades each text whole, unchanged lines included. It sends the model every text it keeps, and
@@ -187,14 +189,19 @@ description again. When any of them differs from its snapshot, it discards its a
 nothing: the pass that started for the newer snapshot sets the status.
 
 A repository makes the status required in its ruleset. A status of `error` blocks the merge like a
-failure, so an outage of the model cannot let text through ungraded.
+failure, so an outage of the model cannot let text through ungraded. An actor on the ruleset's
+bypass list can still merge without the status; with that list empty, administrators meet the
+rule too. A person who can edit the ruleset can still change the list.
 
 ## Cost and admission
 
-The pass uses the bot's existing budget caps and admission policy. A pull request that changes no
-text the config includes and no file under `sources` or `media` still has its title and
-description to grade. Every pass therefore makes at least one call to the model, in the developer
-voice. A draft pull request is graded only on a comment command, `/6529bot language`.
+The pass uses the bot's existing budget caps and its admission policy, which decides whether an
+event starts a review. By default, in a public repository, only a trusted person's action starts
+one, such as opening a pull request or posting a comment command. A trusted person is a member of
+the organization that owns the repository, or a person with write permission on it. A pull request
+that changes no text the config includes and no file under `sources` or `media` still has its
+title and description to grade. Every pass therefore makes at least one call to the model, in the
+developer voice. A draft pull request is graded only on a comment command, `/6529bot language`.
 
 ## Edits and approvals
 

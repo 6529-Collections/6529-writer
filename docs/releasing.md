@@ -38,12 +38,13 @@ one under its own heading.
    pattern can, and a page can pass it and still fail its reader.
 
    1. `6529-writer judge calibration --voice technical > calibration.md` writes the calibration
-      test. Send it to the model you mean to grade the pages with, and save its answer, one `{"id":
-      ..., "grade": N}` line per passage, as `grades.jsonl`.
+      test. Send it to the model you mean to grade the pages with, and save its answer as
+      `grades.jsonl`, one `{"id": ..., "grade": N}` line per passage.
    2. `6529-writer judge score grades.jsonl --voice technical` must print `calibrated`. When it
       prints `not calibrated`, it exits 1 and names the passages the model missed; use another
       model.
-   3. Build the grading prompt for the pages a reader meets, and send it to that model:
+   3. Build the grading prompt for the pages a reader meets, and send it to that model three
+      times, in three fresh sessions that see none of the others' answers:
 
       ```bash
       6529-writer judge prompt --voice technical README.md REVIEWING.md CONTRIBUTING.md SECURITY.md \
@@ -51,9 +52,11 @@ one under its own heading.
         skills/6529-writer/SKILL.md
       ```
 
-   4. Fix each page below 8 and grade it again, until every page grades 8 or more.
-5. Open a pull request, with the grades from step 4 and the model that gave them in its
-   description. Its required checks are `checks`, `python 3.10`, `package` and `DCO`.
+   4. A page passes when the median of its three grades is 8 or more. One run of the same model
+      can grade an unchanged page a point or two apart, so one grade decides nothing. Fix each page
+      whose median is below 8, and grade it three times again.
+5. Open a pull request, with the three grades of each page from step 4 and the model that gave
+   them in its description. Its required checks are `checks`, `python 3.10`, `package` and `DCO`.
    The `checks` job runs the action from the candidate checkout; `python 3.10` runs the tests, and
    `package` installs the package and runs the command from outside the checkout. The
    `Writing (required)` workflow skips this repository: it calls the action at the new tag, which

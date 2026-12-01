@@ -18,8 +18,9 @@ how many references a voice needs before a model can be called calibrated in it.
   each fact checked against the code, the data or GitHub, and graded again.
 - The README opens with what the checker finds and a real run of it, and its status moves to a
   section of its own.
-- The release checklist grades these pages with the judge before every release, and each must
-  reach 8.
+- The release checklist grades these pages with the judge before every release. Each page is
+  graded three times, in three fresh sessions, and passes when the median grade is 8 or more: one
+  run graded an unchanged page 8, 9 and then 7.
 - Correction to 0.7.0: its changelog says 6529 Writer's first grade won 4 of the owner's 22
   rulings. One of the 4 kept the language judge's grade, so the passage's first grade won 4.
 
