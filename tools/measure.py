@@ -357,14 +357,51 @@ def thresholds(table, found) -> list[str]:
     return sorted(problems)
 
 
+def render_extra(rows: list[dict], table, found, fired) -> str:
+    """A terminal report on passages kept outside the repository: counts only, never their text,
+    so it can be read about private repositories without publishing them."""
+    voices = [v for v in patterns.VOICES if any(r["voice"] == v for r in rows)]
+    lines = [f"Extra passages: {len(rows)} ({sum(r['label'] == 'fail' for r in rows)} fail, "
+             f"{sum(r['label'] == 'pass' for r in rows)} pass). Counts only; nothing here is written to the repository.", "",
+             "Voice        fail  caught   pass  hit"]
+    for v in voices:
+        vr = [r for r in rows if r["voice"] == v]
+        fail = [r for r in vr if r["label"] == "fail"]
+        ok = [r for r in vr if r["label"] == "pass"]
+        lines.append(f"{v:<11} {len(fail):>5} {sum(bool(fired[r['id']]) for r in fail):>7} "
+                     f"{len(ok):>6} {sum(bool(fired[r['id']]) for r in ok):>4}")
+    lines += ["", "Rule                 " + "".join(f"{v[:11]:>13}" for v in voices)]
+    for p in sorted(found.values(), key=lambda p: p.id):
+        cells = []
+        for v in voices:
+            tp, fp, _ = table[p.id][v]
+            cells.append(f"{tp / (tp + fp):.2f} ({tp + fp})" if tp + fp else "-")
+        if any(c != "-" for c in cells):
+            lines.append(f"{p.id:<20} " + "".join(f"{c:>13}" for c in cells))
+    return "\n".join(lines)
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--false", metavar="RULE", help="list the passing passages a rule hits")
+    ap.add_argument("--extra", action="append", default=[], type=pathlib.Path, metavar="FILE",
+                    help="passages kept outside the repository, such as private repositories' text; "
+                         "reported to the terminal only, as counts")
     a = ap.parse_args(argv)
     found = patterns.load(ROOT)
     checker = Checker(config.Config(root=ROOT), found)
+    if a.extra:
+        if a.write or a.check or a.false:
+            print("measure.py: --extra reports to the terminal only; it never writes, checks or lists passages",
+                  file=sys.stderr)
+            return 2
+        extra = [{**r, "id": f"x{n}-{r['id']}", "source": "extra"} for n, path in enumerate(a.extra) for r in load(path)]
+        fired_x = run(extra, checker)
+        table_x, _ = measure(extra, fired_x, set())
+        print(render_extra(extra, table_x, found, fired_x))
+        return 0
     rows = load(TESTSET) + load(CASES) + calibration_rows() + load(GUIDES)
     fired = run(rows, checker)
     adjudicated = adjudications(rows, fired)

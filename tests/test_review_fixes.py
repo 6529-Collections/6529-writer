@@ -409,6 +409,34 @@ class StyleGuides(unittest.TestCase):
                                                r"Public domain|CC0|free of copyright")
 
 
+class PrivateText(unittest.TestCase):
+    """Private repositories' text is measured locally and never reaches the repository."""
+
+    def run_tool(self, *args):
+        return subprocess.run([sys.executable, *args], cwd=ROOT, env=ENV, capture_output=True, text=True, encoding="utf-8")
+
+    def test_a_partial_build_never_writes_inside_the_repository(self):
+        out = self.run_tool(str(ROOT / "tools" / "build_testset.py"), "--out", str(ROOT / "testset" / "private.jsonl"))
+        self.assertEqual(out.returncode, 2, out.stderr)
+        self.assertIn("outside the repository", out.stderr)
+        self.assertFalse((ROOT / "testset" / "private.jsonl").exists())
+
+    def test_extra_passages_print_counts_and_write_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            extra = pathlib.Path(d) / "private.jsonl"
+            extra.write_text(json.dumps({"id": "p1", "source": "rewrites", "voice": "technical", "kind": "passage",
+                                         "label": "fail", "text": "A robust and seamless private sentence here."}) + "\n",
+                             encoding="utf-8")
+            measure = str(ROOT / "tools" / "measure.py")
+            out = self.run_tool(measure, "--extra", str(extra))
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("Extra passages: 1", out.stdout)
+            self.assertNotIn("seamless private sentence", out.stdout)
+            for flag in ("--write", "--check"):
+                with self.subTest(flag=flag):
+                    self.assertEqual(self.run_tool(measure, "--extra", str(extra), flag).returncode, 2)
+
+
 class NamedFaults(unittest.TestCase):
     """The recall measure in tools/measure.py: the judge's reasons mapped to rules."""
 

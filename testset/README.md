@@ -157,6 +157,20 @@ measurement does not run the commit-message check. 6529 Writer graded these pass
 for the owner, and no person has reviewed the grades yet. The precision page reports them under
 "Other evidence", apart from the thresholds.
 
+## Measuring text from repositories that are not public
+
+Text from a repository that is not public never enters this set, because the set is published. To
+measure the rules on such text, build its passages to a file outside the repository and read them with `--extra`:
+
+```bash
+python tools/build_testset.py --rewrites technical=PRIVATE_REPO@COMMIT,COMMIT --out ~/private/passages.jsonl
+python tools/measure.py --extra ~/private/passages.jsonl
+```
+
+Without `--reviews` and `--museum`, the builder refuses an `--out` inside the repository. With
+`--extra`, the measurement prints counts to the terminal only: no passage text, and it refuses
+`--write`, `--check` and `--false`, so nothing from that file reaches a page or a commit.
+
 ## Adding a passage
 
 A confirmed false alarm or a missed fault becomes a case: add it to `cases.jsonl` with its source,

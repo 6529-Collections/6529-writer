@@ -373,15 +373,25 @@ def comments(spec: str) -> list[dict]:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--reviews", type=pathlib.Path, required=True)
-    ap.add_argument("--museum", type=pathlib.Path, required=True)
+    ap.add_argument("--reviews", type=pathlib.Path)
+    ap.add_argument("--museum", type=pathlib.Path)
     ap.add_argument("--git", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--rewrites", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--strings", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--comments", action="append", default=[], metavar="[VOICE=]PATH@COMMIT[,COMMIT]")
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent / "testset" / "passages.jsonl")
     a = ap.parse_args(argv)
-    rows = reviews(a.reviews) + pages(a.reviews, a.museum)
+    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    if a.reviews is None or a.museum is None:
+        # A build without the judge's reviews is partial, such as one of private repositories'
+        # text for measure.py --extra. It never replaces the test set, and never lands in the
+        # repository, where it could be committed.
+        out = a.out.resolve()
+        if out == repo_root or repo_root in out.parents:
+            ap.error("without --reviews and --museum, --out must name a file outside the repository")
+        rows = []
+    else:
+        rows = reviews(a.reviews) + pages(a.reviews, a.museum)
     for spec in a.git:
         rows += history(spec)
     for spec in a.rewrites:
