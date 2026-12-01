@@ -105,9 +105,10 @@ and a calibrated model must give it 1. There are four:
 - a curatorial note that says the Museum's register lists a proposal as open, where the register
   records it as participatory;
 - a technical README that says a deploy helper runs from anywhere in the repository, where the
-  helper stops outside three named folders. The curatorial set leaves out the
-judge's other grade-1 passages: each grade of 1 rests on a record, a page or a template the set
-does not hold.
+  helper stops outside three named folders.
+
+The curatorial set leaves out the judge's other grade-1 passages: each grade of 1 rests on a
+record, a page or a template the set does not hold.
 
 Prompt examples are passages marked `example`. They are never scored, so a model is not graded on
 a passage its prompt already showed it.
