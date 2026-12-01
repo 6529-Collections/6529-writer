@@ -153,6 +153,19 @@ class Selected(Repo):
         out = self.check("--selected", str(self.top / "outside.md"))
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
+    def test_a_page_the_config_excludes_or_freezes(self):
+        self.write(".6529-writer.json", '{"include": ["docs/**/*.md"], "frozen": {"docs/old.md": "history"}}')
+        self.write("notes.md", "# N\n\nA robust page.\n")
+        self.write("docs/old.md", "# O\n\nA robust page.\n")
+        self.write("docs/new.md", "# D\n\nA robust page.\n")
+        self.commit("r: pages in and out of the config")
+        for name in ("notes.md", "docs/old.md"):
+            with self.subTest(name=name):
+                out = self.check("--selected", name)
+                self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+                self.assertNotIn("banned", out.stdout)
+        self.assertEqual(self.check("--selected", "docs/new.md").returncode, 1)
+
 
 class Links(Repo):
     """T68: a config or a named file inside the checkout that is a link out of it is not read."""
