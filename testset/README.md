@@ -196,23 +196,29 @@ reviewed the other grades yet. The precision page reports them under
 
 ## Measuring text from repositories that are not public
 
-Text from a repository that is not public never enters this set, because the set is published. To
-measure the rules on such text, build its passages to a file outside the repository and read them
-with `--extra`. The builder creates the file's folder if it is missing.
+Text from a repository that is not public never enters this set, because the set is published. A
+build that writes inside this repository reads only the public repositories that
+[public-sources.json](public-sources.json) lists, and stops on any other clone. To measure the rules
+on other text, build its passages to a file outside any git working tree and read them with
+`--extra`. The builder creates the file's folder if it is missing.
 
 ```bash
 python tools/build_testset.py --rewrites technical=PRIVATE_REPO@COMMIT,COMMIT --out ~/private/passages.jsonl
 python tools/measure.py --extra ~/private/passages.jsonl
 ```
 
-Without `--reviews` and `--museum`, the builder refuses an `--out` inside the repository or any other
-git working tree, and it takes both of them or neither. With
-`--extra`, the measurement prints counts to the terminal only: no passage text, and it refuses
-`--write`, `--check` and `--false`, so nothing from that file reaches a page or a commit. A file
-named with `--extra` that does not exist stops the run with exit status 2.
+A build takes `--reviews` and `--museum` both or neither. Without them it is partial, and it
+refuses an `--out` inside any git working tree. A `.git` in the output's folder or a folder above it
+marks one, and so does git; when git cannot tell, the build stops. The builder writes through a new
+file, so an output path that shares a tracked file's contents never changes that file.
 
-The tests in `tests/test_review_fixes.py` (`PrivateText`) check these guards on a made-up passage
-in a temporary folder. The workflow was also run once on this machine, on text from 6529's
+With `--extra`, the measurement prints counts to the terminal only, with no passage text or ID. It
+keys each row by its file and line, and a row it cannot use stops the run with the file, the line
+and the field. It refuses `--write`, `--check` and `--false`, so nothing from that file reaches a
+page or a commit. A file named with `--extra` that does not exist stops the run with exit status 2.
+
+The tests in `tests/test_review_fixes.py` (`PrivateText`) and `tests/test_measurement_integrity.py`
+check these guards on made-up passages in a temporary folder. The workflow was also run once on this machine, on text from 6529's
 non-public repositories, on 1 December 2026; its counts were read in the terminal and are recorded
 nowhere in this repository.
 
