@@ -21,4 +21,10 @@ The checker matches:
 - a message that is only "Invalid postal code." or the like, or that opens with "Bad directory";
 - "permission denied", "unspecified error", "technical difficulties", "time-out period exceeded" and an error code such as "0x0000000643".
 
-A match followed by a colon and a detail passes. So does one followed by a sentence of four words or more, read as the cause or the next step ("Permission denied. Only users in the editors group have access."). The checker only counts the words, so a person reads whether the sentence names a cause. "Please try again" is not taken as a next step.
+A match passes when what follows it names a detail, a cause or a next step:
+
+- a colon and three words or more;
+- an instruction after a colon or in the next sentence, in either case ("Permission denied: sign in.", "Permission denied. Use another account.");
+- a next sentence of four words or more, read as the cause or the next step ("Permission denied. Only users in the editors group have access.").
+
+The checker only counts the words, so a person reads whether the sentence names a cause: "Permission denied. Everything is still very mysterious." passes too. "Try again", with or without "please", is not taken as a next step.

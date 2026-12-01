@@ -12,6 +12,6 @@ Ask: What does the sentence say about the subject once the page is taken out of 
 | Better | "Seven works by Casey Reas, made between 2001 and 2021, given to the Museum in 2026." |
 | Keep | "A cross-reference that names a section by its ID so other records can cite it, with an opt-out that says so." |
 
-The Flag row and the shape of the Better row are from the Museum's language rubric; the dates in the Better row are illustrative.
+The Flag row and the shape of the Better row are from the Museum's language rubric; the dates in the Better row are illustrative. The Flag row is curatorial: in the technical, solidity and developer voices a record is data, and "this record" passes.
 
-The checker matches "this page", "this document", "this section", "this guide", "this chapter", "this README", "on this page" and "below, we". In the curatorial and editorial voices it also matches "this" before "essay", "entry", "label", "study", "article", "post", "proposal", "text" and "record".
+The checker matches "this page", "this document", "this section", "this guide", "this chapter", "this README", "on this page" and "below, we". In the curatorial and editorial voices it also matches "this" before "essay", "entry", "label", "study", "article", "post", "proposal", "text" and "record". In those two voices it skips italic titles, in headings too: a work titled "This Page Is a Mirror" names the work, not the page.

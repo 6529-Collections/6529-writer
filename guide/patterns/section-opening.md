@@ -13,4 +13,4 @@ Ask: What is the first fact of the section?
 
 Examples are illustrative.
 
-The checker matches: A section's first sentence with "below", "the following", "here you" or "as follows".
+The checker matches: The first sentence of a section, under a heading of any level below the title, with "below", "the following", "here you" or "as follows". In the curatorial and editorial voices it skips italic titles.

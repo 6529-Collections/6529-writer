@@ -19,6 +19,6 @@ The checker matches, in a heading:
 - " / " between two parts;
 - an ISO date, or a day, month and year in brackets;
 - an aside in brackets with a number or at least three words;
-- four or more words with a finite verb ("is", "requires", "outlives", "keeps").
+- four or more words with a finite verb. The checker knows a short list of verbs ("is", "has", "requires", "outlives", "keeps", "holds" and some 20 more). It also reads a word that ends in "s" between a subject and its object as one: "The hand turns the wheel".
 
-A heading that opens with "What", "How", "Why", "When", "Where", "Who", "Which" or "Whether" names a task, and passes. Titles in italics are names, and the curatorial and editorial voices read them as such.
+A heading that opens with "What", "How", "Why", "When", "Where", "Who", "Which" or "Whether" names a task, and passes. So does one that opens with an instruction such as "Use", "Install" or "Measure": "Measure what the kiln holds". Titles in italics are names, and the curatorial and editorial voices read them as such. The verb test is rough: it misses verbs outside its list, so a heading it passes can still state a claim.

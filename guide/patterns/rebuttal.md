@@ -6,4 +6,4 @@ A page where paragraph after paragraph says "instead of", "rather than", "unlike
 
 Ask: What does the design do, said without the rival?
 
-The checker matches: "why not", "instead of", "rather than" and "unlike", three or more times and more than 4 times per 1,000 words of a page.
+The checker matches: "why not", "instead of", "rather than" and "unlike", three or more times and more than 4 times per 1,000 words of a page. The hit lists the lines that hold them in its `lines` field, apart from the lines between them.

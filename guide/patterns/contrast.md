@@ -17,8 +17,10 @@ The Flag and Better rows are from the Museum's language review of PR 72.
 The checker matches:
 
 - "not just", "not only", "not merely", "it's not X, it's", "not X but" and "less X than", in every voice;
-- a fronted "rather than X,", in every voice;
-- "X is not Y. It is Z", in every voice;
+- "rather than X," at the start of a sentence, in every voice;
+- "X is not Y. It is Z", in every voice, as the two-sentence form of "it's not X, it's Y";
 - in the curatorial, editorial and interface voices also "neither X nor", "rather than" anywhere, "without implying", "as much as it records it", ", but they do not", and "X, not Y" to the end of its clause (", not a fully reconciled accounting.").
 
-A specification scopes and compares on purpose ("from the decoded calldata, not from the calls listed"), so the prose-only forms stay out of the other voices.
+Any mark ends the clause of "X, not Y", an exclamation mark included, and so does the end of the text: ", not the box!".
+
+A specification scopes and compares on purpose ("from the decoded calldata, not from the calls listed", "use ash rather than oak"), so the prose-only forms stay out of the other voices.

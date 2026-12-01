@@ -14,8 +14,8 @@ Ask: What does the reader learn before the colon that the sentence after it does
 
 The checker matches a sentence that:
 
-- opens with "The", "These", "This", "Its", "Their", "One" or "What";
-- names its own point: "result", "answer", "point", "difference", "distinction", "reason", "lesson", "implication", "consequence", "contribution", "responsibility", "development", "matters" and the like;
-- then turns on a colon.
+- opens with "The", "These", "This", "Its", "Their", "One", "What", "Our" or "My";
+- names its own point: "result", "answer", "point", "difference", "distinction", "reason", "lesson", "implication", "consequence", "conclusion", "finding", "matters" and the like;
+- then turns on a colon, mid-paragraph or at its end.
 
-A colon after a plain clause that introduces a list, like the Keep row, passes. The [core guide](../core.md) bans colon fragments such as "The result:" in every voice.
+A colon after a plain clause that introduces a list, like the Keep row, passes. So does a plain clause that asks a real question after its colon ("The exam asks one question: who signed the slip?"), and a clause of four words or more that ends its paragraph on a colon to introduce what follows. A setup whose subject is the question keeps its hit ("The question is simple: who owns it?"). So does the bare colon fragment, "The result:", which the [core guide](../core.md) bans in every voice.

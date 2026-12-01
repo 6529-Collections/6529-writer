@@ -14,4 +14,4 @@ Ask: What fact is the slogan gesturing at?
 
 The Flag row is from the README of 6529 Provenance before its rewrite of 28 November 2026.
 
-The checker matches: Two or more paragraphs in a row whose first sentence has seven words or fewer, no code, number or colon, and does not start with an instruction.
+The checker matches two or more paragraphs in a row, each of two sentences or more, whose first sentence is a slogan. A slogan here ends with a full stop, has seven words or fewer, holds no code, number or colon, and does not start with an instruction. A paragraph that is one short sentence is a verdict, not a slogan before its explanation, so it ends the run.

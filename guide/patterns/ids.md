@@ -23,6 +23,7 @@ The checker matches:
 
 It skips:
 
-- a P or Q number within 80 characters of "Wikidata", "property", "item", ULAN, AAT, TGN or Getty, which is a Wikidata ID;
-- a section sign right after a named document a reader can open ("ADR 0001 §8", "RFC 2119 §3", "EIP 712 §4");
+- a P or Q number within 80 characters of "Wikidata", ULAN, AAT, TGN or Getty, which is a Wikidata ID;
+- a P or Q number right after "property" or "item" ("item Q372899"); "queue Q7" a few words after "item" is still a hit;
+- a section sign right after a named document a reader can open, with its number or version ("ADR 0001 §8", "RFC 2119 §3", "EIP 712 §4", "WCAG 2.2 §3");
 - `rc.` inside a version number a user installs ("0.1.0-rc.2").
