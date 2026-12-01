@@ -1,9 +1,10 @@
 # The language rubric
 
-Rubric 1.0, unchanged since 6529 Writer 0.1.0, ships with 6529 Writer 0.5.0. It is the one scale,
-from 1 to 10, on which the language judge grades a public text in a 6529 repository. A text passes
-at 8. Today a person runs the judge with `6529-writer judge prompt`; a review bot that would run it
-on every pull request is a proposal, in [docs/judge-integration.md](../docs/judge-integration.md).
+Rubric 1.0 is the one scale, from 1 to 10, on which the language judge grades a public text in a
+6529 repository. A text passes at 8. It ships with 6529 Writer 0.6.0, and its scale, caps and pass
+mark are unchanged since 6529 Writer 0.1.0. Today a person runs the judge with
+`6529-writer judge prompt`; a review bot that would run it on every pull request is a proposal, in
+[docs/judge-integration.md](../docs/judge-integration.md).
 
 The rubric began as the 6529 Network Museum's, written on 29 November 2026 against the collection
 pages of MoMA, Tate and the Met, and used that day to grade more than forty pull requests. Rubric
@@ -48,10 +49,23 @@ Grade the text as a whole, the way an editor at that standard would, then apply 
 - Machine or process text on a public page caps it at 5: internal statuses as sentences, release
   and system state, research metadata above the first paragraph, future-process notes, file names.
 - A banned pattern caps the text at 7. The banned patterns are the strict and banned rules of the
-  core guide, and these: verbs of vague engagement, speaking for the viewer, contrast formulas,
-  throat-clearing, triplets and noun piles, hedge piles, defensive or self-describing sentences,
-  pointer endings, abstraction in place of looking, slogans and mission lines, unearned praise,
-  paired abstractions, reveal punctuation, metaphor filler, announced structure and slogan endings.
+  core guide, and these:
+  - verbs of vague engagement;
+  - speaking for the viewer;
+  - contrast formulas;
+  - throat-clearing;
+  - triplets and noun piles;
+  - hedge piles;
+  - defensive or self-describing sentences;
+  - pointer endings;
+  - abstraction in place of looking;
+  - slogans and mission lines;
+  - unearned praise;
+  - paired abstractions;
+  - reveal punctuation;
+  - metaphor filler;
+  - announced structure;
+  - slogan endings.
 
 ## Grading a change
 

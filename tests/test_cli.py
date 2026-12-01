@@ -275,7 +275,7 @@ class Repository(unittest.TestCase):
         from writer6529 import config, rules
         cfg = config.load(ROOT)
         expected = sorted(rules.WORD_RULE_IDS - {"long", "semicolons"})
-        for pattern in ("guide/**", "judge/prompt.md", "skills/**"):
+        for pattern in ("guide/**", "judge/rubric.md", "judge/prompt.md", "skills/**"):
             with self.subTest(pattern=pattern):
                 self.assertEqual(sorted(cfg.word_lists[pattern]), expected)
         self.assertNotIn("docs/precision.md", cfg.frozen)

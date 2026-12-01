@@ -115,11 +115,10 @@ what a repository that lists its false claims usually wants.
 ## The config of 6529 Writer itself
 
 This repository's own [`.6529-writer.json`](../.6529-writer.json) is a worked example. The guide's
-pages, the judge's prompt and the skills quote every fault they describe, so they skip every word
-rule except `long` and `semicolons`. A page that names a fault still keeps its own sentences short.
-The judge's rubric skips every word rule until a release can change its wording. Two files are
-frozen: the changelog, which names old releases and rules on purpose, and `CLAUDE.md`, one line
-that includes `AGENTS.md`. The precision page is checked like any page, so the text that
-`tools/measure.py` writes into it follows the guide too. The test set and the
+pages, the judge's rubric and prompt, and the skills quote every fault they describe, so they skip
+every word rule except `long` and `semicolons`. A page that names a fault still keeps its own
+sentences short. Two files are frozen: the changelog, which names old releases and rules on purpose,
+and `CLAUDE.md`, one line that includes `AGENTS.md`. The precision page is checked like any page, so
+the text that `tools/measure.py` writes into it follows the guide too. The test set and the
 calibration set are JSON Lines files, which `include` (`**/*.md`) does not select, so the check
 never reads the faults they keep on purpose; `testset/README.md` is a page and is checked.

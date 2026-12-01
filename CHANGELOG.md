@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.6.0 (2026-12-01)
+
+6529 Writer's own pages follow its own rules now, and its rules can be measured on text that cannot
+be published.
+
 ### Measurement
 
 - `tools/measure.py --extra FILE` measures passages kept outside the repository, such as a private
@@ -17,7 +22,13 @@
   banned and flagged words are grouped by kind.
 - The precision page is checked like any other page, so the text `tools/measure.py` writes there
   follows the guide. Two hedges in the README and the judge integration page are gone.
-- The judge's rubric keeps one 60-word sentence until a release can change its wording.
+- The `contrast` page names "X is not Y. It is Z", a form the checker already read in every voice.
+
+### Judge
+
+- The rubric's list of banned patterns is a list, one pattern a line, in place of one 60-word
+  sentence. The patterns, the scale, the caps and the pass mark are unchanged, so the rubric stays
+  1.0. It now answers to the `long` and `semicolons` rules, like the guide.
 
 ## 0.5.0 (2026-11-30)
 

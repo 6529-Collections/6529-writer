@@ -20,7 +20,7 @@ body:
     id: voice
     attributes:
       label: Voice and release
-      description: The voice the config gives the file, and the 6529 Writer release, for example `curatorial, v0.5.0`.
+      description: The voice the config gives the file, and the 6529 Writer release, for example `curatorial, v0.6.0`.
     validations:
       required: true
   - type: textarea

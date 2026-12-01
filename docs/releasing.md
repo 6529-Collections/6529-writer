@@ -37,13 +37,13 @@ one under its own heading.
 5. When it merges, tag the merge commit and push the tag:
 
    ```bash
-   git tag -a v0.5.0 -m "6529 Writer 0.5.0"
-   git push origin v0.5.0
+   git tag -a v0.6.0 -m "6529 Writer 0.6.0"
+   git push origin v0.6.0
    ```
 
 6. Create the GitHub release from the tag, with the changelog entry as its notes.
 7. Smoke-test the published tag from outside this checkout. Install it into a fresh environment
-   with `pip install "git+https://github.com/6529-Collections/6529-writer@v0.5.0"`, then run
+   with `pip install "git+https://github.com/6529-Collections/6529-writer@v0.6.0"`, then run
    `6529-writer --version` and `6529-writer check` on a page. Run the CI workflow on `main` once
    more: it runs the action from the merged commit.
 

@@ -10,7 +10,7 @@ museum's. A text passes at 8, and an untrue statement caps it at 1.
 grades against the calibration set. It runs no model itself. A person sends the prompt to a model
 and checks the facts the answer rests on. The rubric, the prompt and the calibration set change
 only in a 6529 Writer release, so a repository that pins a release pins the judge too. Rubric 1.0
-ships with 6529 Writer 0.5.0.
+ships with 6529 Writer 0.6.0.
 
 ## Build a prompt for a text
 
