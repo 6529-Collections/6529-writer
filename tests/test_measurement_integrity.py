@@ -111,6 +111,13 @@ class Promotion(unittest.TestCase):
         enough = {"newrule": (12, 3, 5), "banned": (0, 0, 40)}
         self.assertEqual(measure.thresholds(table, found, enough), [])
 
+    def test_the_rules_strict_before_the_bar_stay_as_listed(self):
+        # The list exempts its rules from the bar, so a stale or misspelt name would hide a
+        # failure. It holds the 19 rules strict at 0.9.0, and a promotion never adds to it.
+        from writer6529 import rules
+        self.assertEqual(len(measure.STRICT_BEFORE_THE_BAR), 19)
+        self.assertLessEqual(measure.STRICT_BEFORE_THE_BAR, rules.ALL_RULE_IDS)
+
     def test_hits_from_one_page_count_as_one_source(self):
         strong = [{**row("a"), "origin": "repo@abc docs/page.md:3"}, {**row("b"), "origin": "repo@abc docs/page.md:9"},
                   {**row("c", label="pass"), "origin": "repo@abc docs/other.md"}]

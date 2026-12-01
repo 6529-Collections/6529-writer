@@ -173,8 +173,10 @@ def score(path: pathlib.Path, root: pathlib.Path | None = None, voice: str | Non
                 and pass_agree >= MIN_CLASS_AGREEMENT and fail_agree >= MIN_CLASS_AGREEMENT)
         ok = ok and good
         verdict = "" if good else ("  TOO FEW REFERENCES" if not enough else "  NOT CALIBRATED")
+        kept_pass = f"passing kept {pass_agree:.0%} of {len(passing)}" if passing else "no passing references"
+        kept_fail = f"failing kept {fail_agree:.0%} of {len(failing)}" if failing else "no failing references"
         print(f"  {v:<11} {len(ids):>3} passages: mean distance {mean:.2f}, same side of 8 {side:.0%}, "
-              f"passing kept {pass_agree:.0%} of {len(passing)}, failing kept {fail_agree:.0%} of {len(failing)}{verdict}")
+              f"{kept_pass}, {kept_fail}{verdict}")
     for i in sorted(i for i in given if agreed[i]["control"]):
         if given[i] != 1:
             ok = False
