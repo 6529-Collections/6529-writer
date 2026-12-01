@@ -71,7 +71,9 @@ other package. Installing it from GitHub, in step 4, also needs pip.
    ```
 
    [docs/configuration.md](docs/configuration.md) describes every key, including the JSON fields a
-   repository with records or translation catalogs checks.
+   repository with records or translation catalogs checks. In this example, `word_lists` lets the
+   glossary name the words it retires without the word rules hitting them there. `raise` makes the
+   flagged `false-claim` rule strict, so a pull request that writes "audited" fails.
 
 2. Add `.github/workflows/writing.yml` to the repository, with a job that calls the reusable
    workflow:
@@ -105,15 +107,18 @@ other package. Installing it from GitHub, in step 4, also needs pip.
    6529-writer check --diff origin/main
    ```
 
-   Use the repository's default branch in place of `main`. A repository that uses pre-commit can
-   run the check and the commit-message check as hooks, and one that uses Claude Code can copy the
-   [skill](skills/6529-writer/SKILL.md). [docs/ci.md](docs/ci.md) has both.
+   Use the repository's default branch in place of `main`. A repository that uses pre-commit can run
+   the check and the commit-message check as hooks, with the hook config from
+   [docs/ci.md](docs/ci.md#pre-commit). One that uses Claude Code can copy the
+   [skill](skills/6529-writer/SKILL.md).
 
 5. Run `6529-writer check` once on every page. Fix what it finds, and opt out only where a rule is
    wrong for the line, with the reason. In `changed` mode, the workflow's default, a strict rule
    fails no page that a pull request leaves alone, so this step can wait. It can still fail a pull
-   request for a fault the pull request did not write, as
-   [docs/ci.md](docs/ci.md#changed-lines-only) explains.
+   request for a fault the pull request did not write. Most hits count when any line they span
+   changed, so a hit on a whole paragraph can fail an edit to one of its lines. Where a change only
+   removes lines, the lines on either side of the gap count as changed
+   ([docs/ci.md](docs/ci.md#changed-lines-only)).
 
 To move to a later release, change the tag in the workflow, the install line and the pre-commit
 `rev`, and read the [changelog](CHANGELOG.md): a release that makes a rule strict says so.
@@ -121,19 +126,19 @@ To move to a later release, change the tag in the workflow, the install line and
 ## The commands
 
 ```text
-6529-writer check [FILE...]            every page the config names, or these files
-6529-writer check --diff origin/main   only the lines changed since the merge base
-6529-writer check --since COMMIT       only the lines changed since COMMIT itself
-6529-writer check --selected FILE...   these files, if a full check would read them (the pre-commit hook)
-6529-writer check --ask                each rule's question above its hits
-6529-writer scope [FILE...]            files a full check selects, with the voice or JSON fields
-6529-writer guide --voice VOICE        the core guide, one voice and its patterns
-6529-writer rules [--voice VOICE]      each rule, its status, what it reads and its voices
-6529-writer commit-msg FILE            a commit message's first line and body
-6529-writer judge prompt ...           the judge's grading prompt for a text
-6529-writer judge calibration          the calibration test, to check a model before you use it
-6529-writer judge score GRADES         a model's grades against the calibration set
-6529-writer schema                     settings, rules and voices for a JSON editor
+6529-writer check [FILE...]                      every page the config names, or these files
+6529-writer check --diff origin/main             only the lines changed since the merge base
+6529-writer check --since COMMIT                 only the lines changed since COMMIT itself
+6529-writer check --selected FILE...             these files, if a full check would read them (the pre-commit hook)
+6529-writer check --ask                          each rule's question above its hits
+6529-writer scope [FILE...]                      files a full check selects, with the voice or JSON fields
+6529-writer guide --voice VOICE                  the core guide, one voice and its patterns
+6529-writer rules [--voice VOICE]                each rule, its status, what it reads and its voices
+6529-writer commit-msg FILE                      a commit message's first line and body
+6529-writer judge prompt --voice VOICE FILE...   the judge's grading prompt for these files
+6529-writer judge calibration                    the calibration test, to check a model before you use it
+6529-writer judge score GRADES                   a model's grades against the calibration set
+6529-writer schema                               settings, rules and voices for a JSON editor
 ```
 
 The check exits 0 when no strict rule hits and 1 when one does. A malformed opt-out comment gives a
@@ -158,10 +163,10 @@ next block:
 ```
 
 To name several rules, separate them with commas before the colon, as in `<!-- writing: allow
-banned, flagged: trade name -->`. A comma in place of that colon, before the reason, also works. An
-opt-out without a reason, one that names a rule that does not exist and one left without its closing
-`-->` each give a strict `opt-out` hit. The hit fails a full check, and a changed-lines check when
-the change touches its line.
+banned, flagged: trade name -->`. A comma in place of that colon also works: `<!-- writing: allow
+banned, flagged, trade name -->`. An opt-out without a reason, one that names a rule that does not
+exist and one left without its closing `-->` each give a strict `opt-out` hit. The hit fails a full
+check, and a changed-lines check when the change touches its line.
 
 ## How the rules are measured
 
@@ -181,10 +186,10 @@ catch in the technical, interface, editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
 labeled as passing. For each fault the judge named, it counts the failing passages whose reason
-names the fault, and how many of those passages are hit by at least one rule mapped to that fault.
-The numbers measure agreement with each passage's label. They do not show whether each hit is right.
-Five rules need a repository's config, a commit message or a whole file, which the set does not
-hold, and the table marks them "not measured".
+names the fault. It also counts how many of those passages at least one rule mapped to that fault
+hits. The numbers measure agreement with each passage's label. They do not show whether each hit is
+right. Five rules need a repository's config, a commit message or a whole file, which the set does
+not hold, and the table marks them "not measured".
 
 At most 10% of a strict rule's hits may land on text labeled as passing, unless a recorded ruling
 found the fault there. A new rule ships flagged. To become strict it also needs at least 10 hits in

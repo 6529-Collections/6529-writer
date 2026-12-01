@@ -1,17 +1,20 @@
 # The language judge
 
 The judge is a language model that grades text on [the rubric](rubric.md) with [the grading
-prompt](prompt.md), the core guide, the voice's guide page and graded examples from the calibration
-set. The checker, `6529-writer check`, finds only what a regular expression can find. The judge also
-grades whether a sentence is true, whether a claim overstates and whether a label reads like a
-museum's. A text passes at 8, and an untrue statement caps it at 1.
+prompt](prompt.md). The prompt gives it the core guide, the guide page for the text's voice, one of
+the six kinds of text the guide sets rules for, and graded examples from the calibration set. The
+checker, `6529-writer check`, finds only what a regular expression can find. The judge also grades
+whether a sentence is true, whether a claim overstates and whether a label reads like a museum's. A
+text passes at 8, and an untrue statement caps it at 1.
 
 6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
 `judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
 the calibration set. None of the three runs a model. A person sends the prompt to a model and checks
-the facts the answer rests on. The rubric, the prompt and the calibration set change only in a 6529
-Writer release, so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529
-Writer 0.9.0.
+the facts the answer rests on. No CI runs the judge, and neither does the 6529 review bot. Under [a
+proposal](../docs/judge-integration.md), the bot would load these files from a pinned release, grade
+the text a pull request changes and post the grade with replacements. The rubric, the prompt and the
+calibration set change only in a 6529 Writer release, so a repository that pins a release pins those
+files too. Rubric 1.0 ships with 6529 Writer 0.9.0.
 
 ## Build a prompt for a text
 
@@ -58,9 +61,9 @@ with:
 - the share of passing references the model also passes, and the share of failing references it
   also fails.
 
-Below those lines it names each truth control that the model did not grade 1. A truth control is an
-agreed passage graded 1 with a context. Then it names every passage the model put on the other side
-of 8, however many there are. When there are fewer than ten, the other passages the model graded
+Below those lines it names each [truth control](#what-the-calibration-set-holds-and-who-graded-it)
+that the model did not grade 1. Then it names every passage the model put on the other side of 8,
+however many there are. When there are fewer than ten, the other passages the model graded
 differently follow, furthest from their reference grade first, up to ten lines in all. It prints no
 total over all voices.
 
@@ -98,12 +101,11 @@ its grades and rulings as 6529 Writer, which is also the name of this project an
 | interface | 22 | 2 to 9 | 18 | 4 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 1 by 6529 Writer's |
 | editorial | 20 | 3 to 9 | 17 | 3 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 3 by 6529 Writer's |
 
-The curatorial passages are texts the judge graded on Museum pull requests, with its reasons and
-replacements. The 107 passages of the other voices are real texts from public 6529 repositories:
-commit messages, comments, errors, NatSpec, documentation, site strings, release notes and
-governance records. 6529 Writer graded 91 of them on rubric 1.0 on 29 November 2026. It graded
-16 more on 1 December 2026 for release 0.9.0, all chosen to pass, so that every voice has at least
-5 scored passing passages.
+Each curatorial passage keeps the judge's reasons and replacements. The 107 passages of the other
+voices are real texts from public 6529 repositories: commit messages, comments, errors, NatSpec,
+documentation, site strings, release notes and governance records. 6529 Writer graded 91 of them on
+rubric 1.0 on 29 November 2026. It graded 16 more on 1 December 2026 for release 0.9.0, all chosen
+to pass, so that every voice has at least 5 scored passing passages.
 
 Each passage has a status:
 
@@ -148,13 +150,13 @@ calibrated model must give it 1. There are four:
 - a technical README that says a deploy helper runs from anywhere in the repository, where the
   helper stops outside three named folders.
 
-`tools/build_calibration.py` takes the judge's curatorial review passages graded 2 to 7, so it
-leaves out the 17 passages the judge graded 1. Of those grades, 14 rest on a record, a page or a
-video the set does not hold. The judge's reasons for the other 3 name a placeholder left in the
-text, which the passage itself shows. The set does hold three curatorial passages graded 1, and each
-reached that grade through a ruling. Two are truth controls. The third has no context, so it is
-scored but is not a truth control: its grade rests on three `[fact: ...]` placeholders the passage
-itself shows.
+`tools/build_calibration.py` takes the judge's curatorial review passages graded 2 to 7, and as
+passing texts the shortest whole pages it graded 8 or 9. It leaves out the 17 passages the judge
+graded 1. Of those grades, 14 rest on a record, a page or a video the set does not hold. The judge's
+reasons for the other 3 name a placeholder left in the text, which the passage itself shows. The set
+does hold three curatorial passages graded 1, and each reached that grade through a ruling. Two are
+truth controls. The third has no context, so it is scored but is not a truth control: its grade
+rests on three `[fact: ...]` placeholders the passage itself shows.
 
 Prompt examples are passages marked `example`. They are never scored, so a model is not graded on
 a passage its prompt already showed it.
@@ -170,10 +172,3 @@ the passage's opinions it settles, in `opinions`, and can name the grade it repl
 
 A second opinion goes to `calibration/opinions.jsonl` the same way. When it differs by two or
 more, or falls on the other side of 8, it turns the passage disputed until a ruling settles it.
-
-## The judge in CI
-
-No CI runs the judge yet, and neither does the 6529 review bot. Under
-[a proposal](../docs/judge-integration.md), the bot would load these files from a pinned release
-and grade the text a pull request changes. It would post the grade with replacements, and set a
-commit status that is success when every text grades 8 or above.
