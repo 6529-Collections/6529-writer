@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+### Running the checker
+
+- A change that only removes lines counts as a change to the line before the gap and the line
+  after it. A JSON file that loses its closing brace now fails `--diff` with its `unreadable` hit,
+  where before the check passed it.
+- `check --selected` reads a named file only if a full check would: git lists it, the config
+  includes it, and it is not frozen. It used to read an ignored page, or a page outside the
+  repository, that `scope` reported as skipped.
+- `scope` stops with exit status 2 on the same config errors as `check`: an unknown rule in
+  `strict`, `raise`, `relax` or `word_lists`, a missing glossary, and `glossary_patterns` that do
+  not compile together. `writer` and `$schema` must be strings.
+- A config that sits in the repository and links out of it is an error, found or named with
+  `--config`. So is a named file that links out of it.
+- A file the system refuses to read stops the check with exit status 2 and names the file, as a
+  config that is not UTF-8 does. Both used to end in a traceback.
+- The check reads a folder as plain files only when no `.git` is in it or above it. When git is
+  missing or refuses the repository, the check stops with exit status 2.
+- An opt-out comment with an empty entry in its rule list, such as `banned,, : reason`, is
+  malformed.
+- A hit that names the lines its matches sit on touches a change only there, so a rebuttal pile
+  no longer blames an edit on a line between its phrases.
+- A hardfork or tool named only in an HTML comment no longer counts as the conditions of a gas
+  figure.
+- The action compares a new branch with the default branch as a fetch returns it. When the fetch
+  fails, it compares with the checkout's copy and names that commit in a warning.
+
 ### Measurement
 
 - A passage ID that two inputs share stops `tools/measure.py`, which keys every hit by ID: a style

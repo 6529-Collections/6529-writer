@@ -10,8 +10,7 @@ import pathlib
 import re
 
 from . import rules
-from .config import Config, ConfigError
-from .gitfiles import inside
+from .config import Config, ConfigError, check_rule_ids, glossary_path
 from .markdown import COMMENT, CODE_SPAN, Block, items, mask_inline_comments
 from .patterns import Pattern
 
@@ -42,20 +41,9 @@ class Checker:
         self.terms = glossary_terms(cfg)
 
     def validate(self) -> None:
-        """Rule IDs in the config must name rules the checker runs."""
-        name = self.cfg.path.name if self.cfg.path else "config"
-        for key, ids in (("strict", self.cfg.strict or []), ("raise", self.cfg.raise_), ("relax", list(self.cfg.relax))):
-            unknown = sorted(set(ids) - self.checked)
-            if unknown:
-                raise ConfigError(f"{name}: \"{key}\" names rules the checker does not run: {', '.join(unknown)}")
-        for pattern, skip in self.cfg.word_lists.items():
-            if skip == "all":
-                continue
-            if not isinstance(skip, list) or not all(isinstance(s, str) for s in skip):
-                raise ConfigError(f"{name}: \"word_lists\" maps {pattern!r} to \"all\" or a list of word rules")
-            other = sorted(set(skip) - rules.WORD_RULE_IDS)
-            if other:
-                raise ConfigError(f"{name}: \"word_lists\" can skip word rules only; {pattern!r} names {', '.join(other)}")
+        """Rule IDs in the config must name rules the checker runs. `config.load` checks the same,
+        so `scope` stops on them too; this covers a config built in code."""
+        check_rule_ids(self.cfg, self.checked)
 
     # The rules a voice runs, and the ones that fail a strict run.
     def active(self, voice: str):
@@ -109,7 +97,7 @@ class Checker:
         # read from the page as written.
         read = mask_inline_comments(lines)
         ctx = self.context(rel, voice, self.word_list_skip(rel))
-        ctx.gas_context = rules.GAS_CONTEXT.search(text) is not None
+        ctx.gas_context = rules.GAS_CONTEXT.search(COMMENT.sub("", text)) is not None
         for kind, block in items(read):
             if kind == "comment":
                 continue
@@ -222,12 +210,17 @@ class Checker:
     def parse_allow(self, body: str) -> tuple[list[str], str, str]:
         """(rules, reason, problem) for the text after `allow`; problem is empty when it parses."""
         body = body.strip()
-        if ":" in body and all(RULE_ID.match(p.strip()) for p in body.split(":", 1)[0].split(",") if p.strip()):
-            names = [p.strip() for p in body.split(":", 1)[0].split(",") if p.strip()]
-            reason = body.split(":", 1)[1].strip()
+        head, colon, tail = body.partition(":")
+        entries = [p.strip() for p in head.split(",")]
+        if colon and all(RULE_ID.match(p) for p in entries if p):
+            names = [p for p in entries if p]
+            reason = tail.strip()
             unknown = [n for n in names if n not in self.checked]
             if unknown or not names:
                 return [], "", f"names no known rule: {', '.join(unknown) or body[:60]}"
+            # An empty entry is a rule name left out: "banned,, : trade name".
+            if "" in entries:
+                return [], "", f"an empty entry in the rule list: {head.strip()[:60]}"
         else:
             parts = [p.strip() for p in body.lstrip(":").split(",")]
             names = []
@@ -235,6 +228,9 @@ class Checker:
                 names.append(parts.pop(0))
             if not names:
                 return [], "", f"names no known rule: {body[:60]}"
+            # In "banned, , flagged, why" the empty entry would turn the second rule into the reason.
+            if len(parts) > 1 and parts[0] == "":
+                return [], "", f"an empty entry in the rule list: {body[:60]}"
             reason = ", ".join(p for p in parts if p)
             # A misspelled rule after a real one would otherwise read as the reason.
             if parts and RULE_ID.match(parts[0]) and difflib.get_close_matches(parts[0], self.checked, n=1, cutoff=0.8):
@@ -344,18 +340,6 @@ class JsonScanner:
             if i < len(t) and t[i] == "]":
                 return ("list", values, start), i + 1
             raise JsonError("',' or ']' is missing", t, i)
-
-
-def glossary_path(cfg: Config) -> pathlib.Path | None:
-    if not cfg.glossary:
-        return None
-    path = cfg.root / cfg.glossary
-    name = cfg.path.name if cfg.path else "config"
-    if not inside(cfg.root, path):
-        raise ConfigError(f"{name}: the glossary {cfg.glossary!r} is outside the repository")
-    if not path.is_file():
-        raise ConfigError(f"{name}: the glossary {cfg.glossary!r} does not exist")
-    return path
 
 
 def glossary_pattern(cfg: Config) -> re.Pattern[str] | None:

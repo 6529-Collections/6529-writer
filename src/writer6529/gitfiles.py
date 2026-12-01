@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 import re
 import subprocess
+from collections.abc import Collection
 
 ALL = None  # Every line of the file is new.
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
@@ -27,9 +29,16 @@ def _git(root: pathlib.Path, *args: str) -> str:
 
 
 def is_repo(start: pathlib.Path) -> bool:
+    """True in a git work tree, and False in a folder that no repository holds. When git cannot
+    answer for a folder with a `.git` in it or above it, because git is missing or refuses the
+    repository, the error stops the check: reading such a folder as plain files would read the
+    files git ignores and miss what the change touched."""
     try:
         return _git(start, "rev-parse", "--is-inside-work-tree").strip() == "true"
     except GitError:
+        here = start.resolve()
+        if any((folder / ".git").exists() for folder in (here, *here.parents)):
+            raise
         return False
 
 
@@ -48,6 +57,34 @@ def inside(root: pathlib.Path, path: pathlib.Path) -> bool:
         return True
     except ValueError:
         return False
+
+
+def relative(root: pathlib.Path, name: str | pathlib.Path) -> str | None:
+    """`name`, a path from the current folder, as a path from `root`, or None when it is outside
+    root. A link at the end of the path is not followed: the result names the link itself."""
+    root = root.resolve()
+    path = pathlib.Path(os.path.abspath(name))
+    if not path.is_relative_to(root):
+        # Git gives the long Windows name of a checkout that the current folder reaches through a
+        # short one, such as C:\PROGRA~1.
+        path = path.parent.resolve() / path.name
+    return path.relative_to(root).as_posix() if path.is_relative_to(root) else None
+
+
+def spelling(root: pathlib.Path, listed_files: Collection[str], rel: str) -> str | None:
+    """Git's spelling of `rel` among the listed files, or None when git does not list it. Windows
+    and macOS file systems ignore case, so a path that differs from git's only in case is the
+    listed file when both name the same file."""
+    if rel in listed_files:
+        return rel
+    for candidate in listed_files:
+        if candidate.casefold() == rel.casefold():
+            try:
+                if (root / candidate).samefile(root / rel):
+                    return candidate
+            except OSError:
+                pass
+    return None
 
 
 def listed(root: pathlib.Path) -> list[str]:
@@ -84,7 +121,9 @@ def unquote(path: str) -> str:
 
 def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set[int] | None]:
     """The lines each file changed: committed, staged and unstaged changes, and every line of a
-    new untracked file.
+    new untracked file. Where a change only removes lines, the line before the gap and the line
+    after it count as changed: they now meet, and the file can read differently there, as a JSON
+    file does without its closing brace.
 
     By default the comparison starts at the merge base of `base` and HEAD, as a pull request's
     does. With `exact` it starts at `base` itself, as a push's does: the commit the branch
@@ -116,7 +155,9 @@ def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set
             first, count = int(m.group(1)), int(m.group(2) or "1")
             got = lines[current]
             if got is not None:
-                got.update(range(first, first + count))
+                # A hunk that only removes lines ("+N,0") names the line before the gap, or 0 at
+                # the start of the file.
+                got.update(range(first, first + count) if count else (first, first + 1))
     for rel in _git(root, "ls-files", "-z", "--others", "--exclude-standard").split("\0"):
         if rel:
             lines[rel] = ALL
@@ -126,4 +167,4 @@ def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set
 def touches(hit: dict, lines: set[int] | None) -> bool:
     if lines is ALL:
         return True
-    return any(n in lines for n in range(hit["line"], hit.get("end", hit["line"]) + 1))
+    return any(n in lines for n in hit.get("lines") or range(hit["line"], hit.get("end", hit["line"]) + 1))
