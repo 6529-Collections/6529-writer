@@ -8,10 +8,15 @@ The check stops with exit status 2, and names the key, when the config holds any
 typo cannot turn a rule off:
 
 - an unknown key, voice or rule ID;
-- a value of the wrong type;
+- a value of the wrong type, in a key the check reads (it does not read `writer`, `$schema` or
+  `comment`);
 - a pattern that does not compile;
 - a `glossary` that is missing or outside the repository;
 - a config file given with `--config` that does not exist.
+
+`6529-writer scope` reads the same config and stops on the same keys, voices, types and patterns.
+It does not check rule IDs or the glossary, so a config that `scope` accepts can still stop the
+check.
 
 Without a `.6529-writer.json` at the root, the defaults below apply.
 
@@ -29,7 +34,9 @@ local copy. Run `6529-writer check` to check the files and compile the Python re
 
 | Key | Value | Default |
 | --- | --- | --- |
-| `writer` | The 6529 Writer release the config was written for, such as `"0.1"`. Informational. | none |
+| `$schema` | The schema file an editor reads, as above. The check ignores it. | none |
+| `comment` | A note for readers. The check ignores it. | none |
+| `writer` | The 6529 Writer release the config was written for, such as `"0.1"`. The check ignores it. | none |
 | `default_voice` | The voice of a page no `voices` pattern matches. | `"technical"` |
 | `voices` | Path pattern to voice, first match wins. | none |
 | `include` | Path patterns of the pages to read. | `["**/*.md"]` |
@@ -37,10 +44,10 @@ local copy. Run `6529-writer check` to check the files and compile the Python re
 | `word_lists` | Path pattern to `"all"` or a list of word rules: pages that list the words they retire, which those rules skip. A list names word rules only (`6529-writer rules` marks them); the page rules still read every page. | none |
 | `glossary` | The glossary page, inside the repository. Its "Words we do not use" table feeds the `glossary` rule, and the terms it defines are exempt from `process`. | none |
 | `glossary_patterns` | Regular expressions the `glossary` rule matches, together with the glossary page's terms. Either one is enough to run the rule. | none |
-| `proper_nouns` | Words that are names here, skipped by `flagged`, `banned` and `praise` when capitalized. `"Safe"` is always one. | `["Safe"]` |
-| `strict` | The full list of strict rules, instead of each pattern's status. Most repositories leave it out. | each pattern's status |
+| `proper_nouns` | Words that are names here. `flagged`, `banned` and `praise` skip a word spelled exactly as listed, capitals included. `"Safe"` is always one. | `["Safe"]` |
+| `strict` | The full list of strict rules, instead of each pattern's status. Most repositories leave it out. `opt-out` and `unreadable` stay strict. | each pattern's status |
 | `raise` | Rules to make strict in this repository. | none |
-| `relax` | Rule to the reason it is only flagged here. | none |
+| `relax` | Rule to the reason it is only flagged here. `opt-out` and `unreadable` stay strict even when listed. | none |
 | `json` | JSON files and the voice of each string field; see below. | none |
 | `false_claims` | Claims that are untrue for this repository; see below. | none |
 

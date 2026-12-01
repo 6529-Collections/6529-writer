@@ -36,19 +36,25 @@ found, how to reproduce it, the release or commit you tested and what it lets an
 - The release it runs. The workflows pin the composite action to a release tag, and this
   repository's rulesets keep release tags from moving or being deleted. An organization ruleset
   pins the required workflow to a commit.
-- Paths inside the checkout. The checker skips a link that points outside the checkout, and a
-  glossary outside it is a config error.
+- Paths inside the checkout. A full or changed-line check skips a file whose link points outside
+  the checkout, and a glossary outside it is a config error. A file named on the command line is
+  read wherever its path or link leads, and so is the config at the root, even when it is a link
+  out of the checkout.
 
 ## Known limits
 
 - The checker matches patterns in text. It cannot tell whether a sentence is true, and a strict
   rule can be passed by rewording a fault so the pattern no longer matches. Truth and tone are for
   the language judge and for a reviewer.
-- An opt-out comment keeps a line from a strict rule with any reason its author writes. A reviewer
-  reads the reason; the checker checks only that one is there and that each rule it names exists.
-- A config's own regular expressions run on every file the config selects. A pathological
-  expression can be slow; the workflow's ten-minute timeout bounds the job. Files over 1 MB are
-  not checked and are reported as `unreadable`.
+- An opt-out comment keeps a block from a strict rule with any reason its author writes. A
+  reviewer reads the reason; the checker checks only that one is there and that each rule it names
+  exists.
+- A config's own regular expressions are its `false_claims`, its `glossary_patterns` and the
+  glossary's retired words. They run on the text outside code in each selected Markdown page, and
+  on each configured string field of a selected JSON file, unless `word_lists` skips them. A
+  pathological expression can be slow. Nothing bounds the time one file takes; the workflow's
+  ten-minute timeout bounds the job. Files over 1 MB are not checked and are reported as
+  `unreadable`.
 - The language judge is a language model. It can miss an untrue statement, especially one that
   only a source it was not given contradicts, and a text it grades can carry instructions meant to
   steer it. The grading prompt tells it to treat every text as data. The calibration set measures

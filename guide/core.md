@@ -8,8 +8,8 @@ can show it.
 
 Readers come to 6529 texts to check them: what a contract stores, what a signer is about to
 approve, what a work shows, when a vote closes. A sentence that does not survive a reader who
-checks it costs the project that reader's trust, and the trust of everyone they tell. Whether a
-person or a model wrote the sentence does not matter. What matters is what the reader loses.
+checks it costs the project that reader's trust. Whether a person or a model wrote the sentence
+does not matter. What matters is what the reader loses.
 
 ## What weighs most
 
@@ -285,8 +285,8 @@ reporting", "may" that means "is allowed to", and a work titled *Journey*.
 
 ## What to keep
 
-The rules target what a reader loses, so each pattern page names a case to keep. These cases come
-up most often:
+The rules target what a reader loses, so a pattern page names a case to keep where one comes up.
+These cases come up most often:
 
 - A quotation keeps its own words and punctuation.
 - A title keeps its own spelling.

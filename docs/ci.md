@@ -1,6 +1,8 @@
 # Running the check in CI and locally
 
-Every way of running 6529 Writer runs the same command, `6529-writer check`, from one release.
+Each way of checking pages runs the same command, `6529-writer check`, from one release: the
+reusable workflow, the composite action, the command line and the first pre-commit hook. The
+commit-message hook runs `6529-writer commit-msg`.
 
 ## The reusable workflow
 
@@ -31,7 +33,7 @@ What the change is compared with depends on the event:
 
 | Event | Compared with | Command |
 | --- | --- | --- |
-| `pull_request` | the merge base of the pull request's base commit and its head | `--diff BASE` |
+| `pull_request` | the merge base of the pull request's base commit and the checked-out commit, which by default is GitHub's merge of the pull request into its base | `--diff BASE` |
 | `merge_group` | the queue's base commit itself | `--since BASE` |
 | `push` | the commit the branch pointed to before the push, force-pushes included | `--since BEFORE` |
 | `push` of a new branch | the merge base with the default branch | `--diff origin/DEFAULT` |
@@ -103,11 +105,16 @@ repos:
 ```
 
 The first runs `6529-writer check --selected` on the text files a commit stages. `--selected`
-reads a named file only if the config selects it, as CI would: a page outside `include`, or a
-frozen one, is skipped. It checks every line of each staged file, where CI checks only the changed
-lines. To report only the lines changed since the last commit, as CI does, give the hook
-`args: [--diff, HEAD]`. The second hook checks the commit message; install it with
-`pre-commit install --hook-type commit-msg`, beside the ordinary `pre-commit install`.
+reads a named file only if the config selects it: a page outside `include`, or a frozen one, is
+skipped. Unlike a full check, it does not ask git whether the file is listed, so a file git
+ignores is read when it is named. It checks every line of each staged file, where CI checks only
+the changed lines. To report only the lines changed since the last commit, as CI does, give the
+hook `args: [--diff, HEAD]`.
+
+The second hook runs `6529-writer commit-msg` on the commit message; install it with
+`pre-commit install --hook-type commit-msg`, beside the ordinary `pre-commit install`. It fails a
+commit only on a strict hit. The first-line rule, `commit-subject`, ships flagged: the hook prints
+its hits and lets the commit through unless the config raises `commit-subject`.
 
 ## Claude Code
 
