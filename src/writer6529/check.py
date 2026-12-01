@@ -97,7 +97,7 @@ class Checker:
         # read from the page as written.
         read = mask_inline_comments(lines)
         ctx = self.context(rel, voice, self.word_list_skip(rel))
-        ctx.gas_context = rules.GAS_CONTEXT.search(text) is not None
+        ctx.gas_context = rules.GAS_CONTEXT.search(COMMENT.sub("", text)) is not None
         for kind, block in items(read):
             if kind == "comment":
                 continue

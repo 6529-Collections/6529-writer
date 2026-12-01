@@ -379,3 +379,23 @@ class NewBranch(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Context(unittest.TestCase):
+    """Two fixes the rule changes needed in the checker (Codex's review of 0.5.0, T40 and T64)."""
+
+    def test_a_tool_named_in_a_comment_is_no_gas_condition(self):
+        from writer6529 import config, patterns
+        from writer6529.check import Checker
+        checker = Checker(config.Config(root=ROOT), patterns.load(ROOT))
+        hidden = "# Costs\n\n<!-- Foundry -->\n\nA transfer costs 21000 gas.\n"
+        shown = "# Costs\n\nMeasured with Foundry.\n\nA transfer costs 21000 gas.\n"
+        self.assertIn("gas-figure", {h["rule"] for h in checker.check_markdown(hidden, "page.md", "technical")})
+        self.assertNotIn("gas-figure", {h["rule"] for h in checker.check_markdown(shown, "page.md", "technical")})
+
+    def test_a_hit_with_its_own_lines_touches_only_those(self):
+        from writer6529 import gitfiles
+        hit = {"line": 3, "end": 9, "lines": [3, 9], "rule": "rebuttal"}
+        self.assertFalse(gitfiles.touches(hit, {5}))
+        self.assertTrue(gitfiles.touches(hit, {9}))
+        self.assertTrue(gitfiles.touches({"line": 3, "end": 9, "rule": "long"}, {5}))

@@ -167,4 +167,4 @@ def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set
 def touches(hit: dict, lines: set[int] | None) -> bool:
     if lines is ALL:
         return True
-    return any(n in lines for n in range(hit["line"], hit.get("end", hit["line"]) + 1))
+    return any(n in lines for n in hit.get("lines") or range(hit["line"], hit.get("end", hit["line"]) + 1))

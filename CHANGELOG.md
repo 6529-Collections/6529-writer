@@ -21,6 +21,10 @@
   missing or refuses the repository, the check stops with exit status 2.
 - An opt-out comment with an empty entry in its rule list, such as `banned,, : reason`, is
   malformed.
+- A hit that names the lines its matches sit on touches a change only there, so a rebuttal pile
+  no longer blames an edit on a line between its phrases.
+- A hardfork or tool named only in an HTML comment no longer counts as the conditions of a gas
+  figure.
 - The action compares a new branch with the default branch as a fetch returns it. When the fetch
   fails, it compares with the checkout's copy and names that commit in a warning.
 
