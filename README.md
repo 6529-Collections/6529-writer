@@ -1,8 +1,9 @@
 # 6529 Writer
 
 6529 Writer is the writing guide, the checker and the language judge that 6529 repositories share.
-A repository pins one release, and its writers, its agents and its CI then work to the same rules.
-They are the [core guide](guide/core.md) and six voices, one for each kind of text. A pattern page
+A repository pins one release. Its CI then checks text against that release's rules, and its
+writers and agents can read the same rules with `6529-writer guide`. The rules are the
+[core guide](guide/core.md) and six voices, one for each kind of text. A pattern page
 for each fault says what it costs the reader and the question to ask, with examples where a
 sentence can show it.
 
@@ -11,8 +12,8 @@ pull request changes. The [language judge](judge/README.md) grades what no expre
 a sentence is true, whether a claim overstates, whether a label reads like a museum's. A text
 passes the judge at 8, and an untrue statement caps it at 1.
 
-Release 0.7.0 is the seventh. No 6529 repository uses it yet; each keeps its own copy of the guide
-and checker until it adopts this one. The judge runs when a person sends its prompt to a model: no
+Release 0.7.0 is the seventh. 6529 Writer checks its own pages with it, and no other 6529
+repository runs it yet. The judge runs when a person sends its prompt to a model: no
 CI runs it yet, and the review-bot integration is a [proposal](docs/judge-integration.md).
 
 ## The voices
@@ -34,7 +35,8 @@ in it as one Markdown text, for a person or an agent to read.
 
 ## Adopt it in a repository
 
-You need Python 3.10 or later, with nothing else to install.
+The checker needs Python 3.10 or later and no other package. Installing it from GitHub, in step 4,
+also needs Git and pip.
 
 1. Add `.6529-writer.json` at the repository root. It maps folders to voices and names the
    glossary, the pages the check skips and the claims that are untrue for the repository:
@@ -85,10 +87,9 @@ You need Python 3.10 or later, with nothing else to install.
    6529-writer check --diff origin/main
    ```
 
-   Installing from GitHub needs Git and pip. Use the repository's default branch in place of
-   `main`. A repository that uses pre-commit can run the check and the commit-message check as
-   hooks, and one that uses Claude Code can copy the [skill](skills/6529-writer/SKILL.md).
-   [docs/ci.md](docs/ci.md) has both.
+   Use the repository's default branch in place of `main`. A repository that uses pre-commit can
+   run the check and the commit-message check as hooks, and one that uses Claude Code can copy the
+   [skill](skills/6529-writer/SKILL.md). [docs/ci.md](docs/ci.md) has both.
 
 5. Run `6529-writer check` once on every page, and fix or opt out of what it finds. The changed-line
    mode keeps old pages from failing new pull requests, so this step can wait.
@@ -102,8 +103,8 @@ To move to a later release, change the tag in the workflow, the install line and
 6529-writer check [FILE...]            every page the config names, or these files
 6529-writer check --diff origin/main   only the lines changed since the merge base
 6529-writer check --since COMMIT       only the lines changed since COMMIT itself
-6529-writer check --selected FILE...   these files, if the config selects them (the pre-commit hook)
-6529-writer check --ask                each rule's question under its hits
+6529-writer check --selected FILE...   these files, if a full check would read them (the pre-commit hook)
+6529-writer check --ask                each rule's question above its hits
 6529-writer scope [FILE...]            files a full check selects, with the voice or JSON fields
 6529-writer guide --voice VOICE        the core guide, one voice and its patterns
 6529-writer rules [--voice VOICE]      each rule, its status, what it reads and its voices
@@ -113,8 +114,10 @@ To move to a later release, change the tag in the workflow, the install line and
 6529-writer schema                     settings, rules and voices for a JSON editor
 ```
 
-The check exits 0 when no strict rule hits, 1 when one does, an opt-out comment is malformed or a
-file cannot be read, and 2 for a usage, config or git error.
+The check exits 0 when no strict rule hits and 1 when one does. A malformed opt-out comment gives a
+strict `opt-out` hit. A file over 1 MB, or a selected JSON file with invalid syntax, gives a strict
+`unreadable` hit. The check exits 2 for a usage, config or git error, and for a named file that is
+missing, that the system refuses to read, or that links out of the repository. It reads bytes that are not UTF-8 as replacement characters and checks the rest.
 
 ## What the checker enforces
 
@@ -137,17 +140,21 @@ closing `-->` fails every run.
 ## How the rules are measured
 
 The checker's rules are measured on a test set of 2300 passages from 6529's own history. 612 come
-from strong sources: passages the language judge failed on Museum pull requests, the replacements
-it wrote for them, whole pages it graded, and paragraphs the 6529 Provenance repositories rewrote
-for these rules. The other 1,688 are paragraphs, interface strings and NatSpec that the frontend,
-the backend and 6529 Stream rewrote for their own reasons. They reach the developer, interface and
-solidity voices, but count apart and never toward a threshold. 308 examples from public style
-guides (GOV.UK, Google, 18F, Digital.gov) measure, on labels independent of 6529, how much the
-rules catch in the technical, interface, editorial and developer voices.
+from strong sources: passages the language judge quoted from Museum pull requests, its
+replacements for them, pages it graded, paragraphs the 6529 Provenance repositories rewrote for
+these rules, and 4 hand-made cases. Of the 224 quoted passages, the judge failed 221 and passed 3.
+The other 1,688 are Markdown paragraphs, interface and Museum site strings, and code comments,
+1,024 of the 1,029 from Solidity, that the frontend, the backend and 6529 Stream rewrote for their
+own reasons. They reach every voice but editorial, and count apart, never toward a rule's
+precision threshold. 308 examples from public style guides (GOV.UK, Google, 18F, Digital.gov)
+measure, on labels independent of 6529, how much the rules catch in the technical, interface,
+editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many landed on text labelled
-as passing, and how many of the faults the judge named it catches. Five rules need a repository's
-config, a commit message or a whole file, which the set does not hold, and the table marks them
+as passing. For each fault the judge named, it counts the failing passages that name the fault and
+the ones a rule mapped to that fault hits. A passage counts once, whichever mapped rule hits it,
+so the page gives no such count for a single rule. Five rules need a repository's config, a
+commit message or a whole file, which the set does not hold, and the table marks them
 "not measured". The numbers measure agreement with each passage's label, not whether each hit is
 right. A strict rule is allowed at most 10% of its hits on text that passes, and a new rule ships
 flagged until it clears that bar. The page explains both thresholds.
@@ -159,13 +166,15 @@ flagged until it clears that bar. The page explains both thresholds.
 | `guide/` | The core guide, the six voices and the pattern pages |
 | `judge/` | The rubric, the grading prompt and the calibration set |
 | `src/writer6529/` | The checker and the command, standard library only |
-| `testset/` | The labelled passages each rule is measured against |
+| `testset/` | The labelled passages the rules are measured against |
 | `tools/` | The scripts that build the test set and the calibration set, and measure the rules |
 | `docs/` | Configuration, CI, the organization ruleset, the judge integration, releases |
 | `action.yml`, `.github/workflows/writing.yml` | The composite action and the reusable workflow |
 
 ## Contributing
 
-Report a false alarm, a missed fault or a proposed rule with the issue templates; each one becomes a
-test-set case. [CONTRIBUTING.md](CONTRIBUTING.md) explains how a change is reviewed and merged.
+Report a false alarm, a missed fault or a proposed rule with the issue templates. A maintainer adds
+each confirmed false alarm or missed fault to the test set as a case, and a rule change is agreed
+in its issue before a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains how a change is
+reviewed and merged.
 6529 Writer is licensed under the [Apache License 2.0](LICENSE).

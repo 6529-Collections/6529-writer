@@ -7,7 +7,7 @@ change to a rule comes with the evidence for it.
 ## What to send
 
 - A false alarm: a passage a rule hits that a careful editor would keep. Use the "False alarm"
-  issue template; the passage becomes a case in the test set.
+  issue template; once a maintainer confirms it, the passage becomes a case in the test set.
 - A missed fault: a passage that fails a reader and that no rule or pattern names. Use "Missed
   fault".
 - A new rule, a change to a rule's status or voices, or a change to the rubric: use "Rule change",
@@ -22,7 +22,9 @@ change to a rule comes with the evidence for it.
 - A change to a rule updates its pattern page, its tests and the precision table in the same pull
   request: run `python tools/measure.py --write`.
 - A new rule ships flagged. It becomes strict only when it clears the strict threshold in
-  [docs/precision.md](docs/precision.md), in a release whose changelog names the promotion.
+  [docs/precision.md](docs/precision.md) and has run on real pull requests for at least one
+  release, in a release whose changelog names the promotion
+  ([docs/releasing.md](docs/releasing.md#promoting-a-rule)).
 - Every commit is signed off.
 
 ## Checks

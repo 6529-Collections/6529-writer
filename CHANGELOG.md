@@ -107,6 +107,36 @@ Fixes from Codex's review of 0.5.0 on what the rules match. No rule changes stat
 - The fourth test-set adjudication no longer says Codex's 0.2.0 review checked it again; that
   review checked the first three.
 
+### Documentation
+
+- The pages say what the code and the data do where Codex's review of 0.5.0 found them claiming
+  more. The README separates what the checker needs from what installing it needs, puts each
+  rule's question above its hits, lists every exit path, describes every source in the test set
+  and the recall count by fault, and says when a report becomes a case.
+- `judge/README.md` describes the output of `judge score`, defines agreed passages as scored
+  unless they are prompt examples, says when a second opinion disputes a grade, and explains which
+  grade-1 passages the builder leaves out. Its table gives the scored passages, the prompt examples
+  and the owner's rulings in each voice, as release 0.7.0 builds them.
+- The judge integration proposal grades a text again when a pull request changes a source or media
+  file it names, and discards a pass whose snapshot changed before it published.
+- The configuration page lists `$schema` and `comment`, says that `opt-out` and `unreadable` stay
+  strict, and that `proper_nouns` match as spelled.
+- The CI page names the merge commit a pull request's check compares, and what the commit-message
+  hook runs and fails. The release page lists all four required checks and links the rebuild
+  command, and the organization ruleset page names who can create a ruleset and the plans that
+  have one.
+- `SECURITY.md` says where a config's regular expressions run, that one file has no time limit
+  below 1 MB, and which entry points read a path outside the checkout.
+- The glossary gives each rule's status as a default, an opt-out's block, and an adjudication's
+  place in precision. The test set's README carries 6529 Stream's MIT notice and links the Open
+  Government Licence and CC BY 4.0.
+- The core guide drops its prediction about everyone a reader tells, and says a pattern page names
+  a case to keep where one comes up.
+- The precision page says a dash means zero hits in the pool, says which strict hits an opt-out
+  can keep, drops its claim about how often authors opt out, and gives the promotion rule the
+  release page gives. It and the test set's README say that the owner ruled on the disputed
+  calibration grades.
+
 ## 0.7.0 (2026-12-01)
 
 The owner's rulings on the 22 calibration passages that Codex's second opinions left disputed.

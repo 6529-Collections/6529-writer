@@ -1,9 +1,10 @@
 # The test set
 
-Each rule is measured against labelled passages from 6529's own history, so a rule earns its
-status on the text 6529 writes, not on examples made up to fit it.
-`python tools/measure.py --write` measures every rule and writes [docs/precision.md](../docs/precision.md);
-CI fails when that table is stale or a rule fails its threshold.
+The checker's rules are measured against labelled passages from 6529's own history, so a rule
+earns its status on the text 6529 writes, not on examples made up to fit it. Five rules need input
+the passages do not hold, and the measurement lists them as not measured.
+`python tools/measure.py --write` measures the rules and writes [docs/precision.md](../docs/precision.md);
+CI fails when that page is stale or a rule fails its threshold.
 
 ## The files
 
@@ -38,25 +39,55 @@ Those five sources are the strong ones: the thresholds rest on them. Three more 
 they barely cover. Each comes from commits, picked by hand, whose subject says they improved the
 writing, and each labels the old text fail and the new text pass:
 
-- `rewrites`: Markdown paragraphs rewritten in `6529-Collections/6529seize-frontend`,
-  `6529-Collections/6529seize-backend` and `6529-Collections/6529-stream`, in the developer voice
-  for READMEs in code folders and the technical voice for the Stream README.
+- `rewrites`: paragraphs of the Markdown files that commits in
+  `6529-Collections/6529seize-frontend`, `6529-Collections/6529seize-backend` and
+  `6529-Collections/6529-stream` rewrote. One Stream commit, which rewrote the README and the docs
+  index, is in the technical voice. The other commits are in the developer voice: READMEs in code
+  folders, specifications, decision records, integrator, audit and operations pages, `AGENTS.md`
+  and `CONTRIBUTING.md` files, and a pull request report.
 - `strings`: interface strings rewritten in the frontend's message files, `i18n/messages/*.json`:
   the same key with an old and a new value. Only English strings of three words or more that were
   reworded, not replaced, are kept. A string under a `museum` key is the Museum site's own copy, in
   the curatorial voice; the precision page's "Museum site strings" column reads those alone.
-- `comments`: NatSpec and code comments rewritten in 6529 Stream's "complete and accurate NatSpec"
-  commit, in the solidity voice, read as strings: word rules only.
+- `comments`: code comments rewritten in 6529 Stream's "complete and accurate NatSpec" commit and
+  in one frontend commit. The 1,024 Solidity comments, all from Stream, are in the solidity voice.
+  The other 5, three in Python from Stream and two in TypeScript from the frontend, are in the
+  developer voice. All are read as strings: word rules only.
 
 Those commits followed each repository's own conventions, not the 6529 Writer guide, so a rewrite's new text
 can keep a fault the guide names. They count apart, under "Other evidence" on the precision page,
-and never toward a threshold. Feature commits, renames and restored wording are left out, because
-there the old text was not worse writing.
+and never toward a rule's precision threshold. Feature commits, renames and restored wording are
+left out, because there the old text was not worse writing.
 
 The Museum dedicates its own writing to the public domain under CC0 1.0 (its RIGHTS.md). The 6529
 Provenance repositories and the frontend and backend are licensed under the Apache License 2.0; 6529
 Stream was under the MIT License at the commits used. Only passages from public repositories are in
-the set.
+the set, and each passage keeps the license of the repository it comes from. For the passages
+from 6529 Stream, the set carries Stream's license notice, the same at all three commits used:
+
+```text
+MIT License
+
+Copyright (c) 2024-2026 6529 Collections
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Public style guides
 
@@ -66,7 +97,8 @@ breaks are joined, links and emphasis are plain text, and code is in backticks. 
 independent of 6529, so they measure what the rules miss as well as what they hit, in the
 technical, interface, editorial and developer voices. They follow each organisation's house style,
 which differs from the 6529 Writer guide in places, so they count apart, under "Other evidence", and never
-toward a threshold.
+toward a rule's precision threshold. A test of their own, in `tests/test_review_fixes.py`, fails
+when the rules hit more than a fifth of the examples the guides call right in any voice.
 
 | Source | Examples | License |
 | --- | --- | --- |
@@ -76,8 +108,11 @@ toward a threshold.
 | [18F Content Guide](https://github.com/18F/guides) | 16 | Public domain, with a CC0 1.0 dedication |
 | [Digital.gov plain language guidance](https://digital.gov/guides/plain-language/) and the PlainLanguage.gov archive | 50 | US federal work, free of copyright; the archive also CC0 1.0 |
 
-Contains public sector information licensed under the Open Government Licence v3.0. The Google
-examples are © Google, licensed under CC BY 4.0, and changed here only as described above.
+Contains public sector information licensed under the
+[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+The Google examples are © Google, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and changed here only as described
+above. Each example keeps the license of its source.
 
 ## Rebuilding the set
 
@@ -143,8 +178,9 @@ a person can correct it like any other file here.
 - The strong sources hold 417 curatorial, 127 solidity and 68 technical passages, and none in the
   developer, editorial or interface voices. The rewrites and the calibration passages reach those
   voices, but their labels are weaker, as the sections above say, so their numbers are questions
-  for a person, not evidence a rule's status can rest on. Nothing yet covers the editorial voice
-  beyond 14 calibration passages.
+  for a person, not evidence a rule's status can rest on. No passage from the strong sources or
+  from the other repositories' commits is in the editorial voice. It has 17 calibration passages
+  (14 fail, 3 pass) and 107 examples from the public style guides (46 wrong, 61 right).
 - `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a repository's
   config, a commit message or a whole file; the table marks them "not measured".
 
@@ -154,28 +190,35 @@ a person can correct it like any other file here.
 voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
 that is one interface or log string is read as a string; commit messages are left out, because the
 measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
-for the owner, and no person has reviewed the grades yet. The precision page reports them under
+for the owner. The owner ruled on the 8 of them that a second opinion disputed, and no person has
+reviewed the other grades yet. The precision page reports them under
 "Other evidence", apart from the thresholds.
 
 ## Measuring text from repositories that are not public
 
-Text from a repository that is not public never enters this set, because the set is published. To
-measure the rules on such text, build its passages to a file outside the repository and read them
-with `--extra`. The builder creates the file's folder if it is missing.
+Text from a repository that is not public never enters this set, because the set is published. A
+build that writes inside this repository reads only the public repositories that
+[public-sources.json](public-sources.json) lists, and stops on any other clone. To measure the rules
+on other text, build its passages to a file outside any git working tree and read them with
+`--extra`. The builder creates the file's folder if it is missing.
 
 ```bash
 python tools/build_testset.py --rewrites technical=PRIVATE_REPO@COMMIT,COMMIT --out ~/private/passages.jsonl
 python tools/measure.py --extra ~/private/passages.jsonl
 ```
 
-Without `--reviews` and `--museum`, the builder refuses an `--out` inside the repository or any other
-git working tree, and it takes both of them or neither. With
-`--extra`, the measurement prints counts to the terminal only: no passage text, and it refuses
-`--write`, `--check` and `--false`, so nothing from that file reaches a page or a commit. A file
-named with `--extra` that does not exist stops the run with exit status 2.
+A build takes `--reviews` and `--museum` both or neither. Without them it is partial, and it
+refuses an `--out` inside any git working tree. A `.git` in the output's folder or a folder above it
+marks one, and so does git; when git cannot tell, the build stops. The builder writes through a new
+file, so an output path that shares a tracked file's contents never changes that file.
 
-The tests in `tests/test_review_fixes.py` (`PrivateText`) check these guards on a made-up passage
-in a temporary folder. The workflow was also run once on this machine, on text from 6529's
+With `--extra`, the measurement prints counts to the terminal only, with no passage text or ID. It
+keys each row by its file and line, and a row it cannot use stops the run with the file, the line
+and the field. It refuses `--write`, `--check` and `--false`, so nothing from that file reaches a
+page or a commit. A file named with `--extra` that does not exist stops the run with exit status 2.
+
+The tests in `tests/test_review_fixes.py` (`PrivateText`) and `tests/test_measurement_integrity.py`
+check these guards on made-up passages in a temporary folder. The workflow was also run once on this machine, on text from 6529's
 non-public repositories, on 1 December 2026; its counts were read in the terminal and are recorded
 nowhere in this repository.
 

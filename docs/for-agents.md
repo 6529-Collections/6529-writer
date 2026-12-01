@@ -13,7 +13,8 @@ message, a commit message, a Museum label. The repository follows 6529 Writer.
    ```
 
    Without the command installed, read `guide/core.md`, `guide/voices/<voice>.md` and the pattern
-   pages in this repository at the release the repository pins.
+   pages in this repository at the release the repository pins. For the solidity voice, read
+   `guide/voices/developer.md` before `guide/voices/solidity.md`: the command prints both.
 3. Write only what is true. Check every fact against its source: the code, the chain, the record,
    the media. Run every command you write down. Never invent a fact to make a sentence specific;
    write `[fact: what is missing]` and tell the person you hand over to.
