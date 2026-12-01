@@ -11,12 +11,12 @@ statement caps it at 1.
 6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
 `judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
 the calibration set. A person runs the judge by sending the prompt to a model and checking the facts
-the answer rests on. None of the three commands runs a model, and no CI runs the judge. The 6529
-review bot, which posts reviews on 6529 pull requests, does not run it either. Under [a
-proposal](../docs/judge-integration.md), the bot would load these files from a pinned release, grade
-the text a pull request changes and post the grade with replacements. The rubric, the prompt and the
-calibration set change only in a 6529 Writer release, so a repository that pins a release pins those
-files too. Rubric 1.0 ships with 6529 Writer 0.9.0.
+the answer rests on. Nothing else runs it: not the three commands, not CI and not the 6529 review
+bot, which posts reviews on 6529 pull requests. Under [a proposal](../docs/judge-integration.md),
+the bot would load these files from a pinned release, grade the text a pull request changes and post
+the grade with replacements. The rubric, the prompt and the calibration set change only in a 6529
+Writer release, so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529
+Writer 0.9.0.
 
 ## Build a prompt for a text
 
@@ -107,7 +107,8 @@ Each curatorial passage keeps the judge's reasons and replacements. The 107 pass
 voices are real texts from public 6529 repositories: commit messages, comments, errors, NatSpec,
 documentation, site strings, release notes and governance records. 6529 Writer graded 91 of them on
 rubric 1.0 on 29 November 2026. It graded 16 more on 1 December 2026 for release 0.9.0, all chosen
-to pass, so that every voice has at least 5 scored passing passages.
+to pass, so that every voice has at least 5 scored passing passages. A blind second grade later
+failed 2 of the 16, and every voice still has 5 or more.
 
 Each passage has a status:
 
@@ -117,22 +118,20 @@ Each passage has a status:
   of 8. A disputed passage stays in the file until a ruling settles it, and stays out of the score
   and out of the examples.
 
-Second grades came from three reviews.
+Second grades came from three reviews:
 
-- Codex, OpenAI's coding agent, gave 37 second opinions for the owner in its review of release
-  0.2.0. They left 22 passages disputed: 12 curatorial passages and 10 of the 91 that 6529 Writer
-  had graded on 29 November. On 1 December 2026 the owner ruled on all 22, and took Codex's grade
-  on 18 and the passage's first grade on 4.
-- On 1 December 2026 two Claude agents gave a blind second grade to the 82 passages whose grade was
-  then 6529 Writer's. Those were the 81 of the 91 that the owner had not ruled on, and the one
-  curatorial passage 6529 Writer had ruled on. The agents read the rubric, the prompt, the guide and
-  each passage with its context, and never the earlier grade. Their grades were within one point of
-  6529 Writer's on 79 passages and on the same side of 8 on 74, and they disputed 8. The owner had
-  asked 6529 Writer to review its own grades, and it ruled on those 8. It took the blind grade on 5
-  and its first grade on 2, and gave one a grade between the two.
-- A third agent gave a blind second grade in the same way to the 16 passages added for 0.9.0. Its
-  grades were within one point of 6529 Writer's on all 16 and on the same side of 8 on 14. On the
-  other 2, 6529 Writer took the agent's grade.
+| Second grader | Passages | Disputed | Ruled by | Ruling |
+| --- | --- | --- | --- | --- |
+| Codex, OpenAI's coding agent, in its review of release 0.2.0 for the owner | 37 | 22: 12 curatorial, and 10 of the 91 that 6529 Writer graded on 29 November | The owner, on 1 December 2026 | Codex's grade on 18, the first grade on 4 |
+| Two Claude agents, blind, on 1 December 2026 | 82 | 8 | 6529 Writer, reviewing its own grades for the owner | The blind grade on 5, the first grade on 2, a grade between the two on 1 |
+| A third Claude agent, blind | 16 | 2 | 6529 Writer | The agent's grade on both |
+
+The 82 were every passage whose grade was then 6529 Writer's: the 81 of the 91 that the owner had
+not ruled on, and the one curatorial passage 6529 Writer had ruled on. The 16 are the passages added
+for 0.9.0. A blind grader read the rubric, the prompt, the guide and each passage with its context,
+and never the earlier grade. The two agents' grades were within one point of 6529 Writer's on 79 of
+the 82 and on the same side of 8 on 74. The third agent's were within one point on all 16 and on
+the same side of 8 on 14.
 
 Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed 6529 Writer's rulings, or its grades on

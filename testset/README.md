@@ -1,10 +1,11 @@
 # The test set
 
-The checker's rules are measured against labeled passages from the history of 6529's own
-repositories, so a rule's precision threshold is checked on text written for 6529's own pages. Five
-rules need input the passages do not hold, and the measurement lists them as not measured.
-`python tools/measure.py --write` measures the rules and writes [docs/precision.md](../docs/precision.md);
-CI fails when that page is stale or a rule fails its threshold.
+The test set is passages from the history of 6529's own repositories, each labeled pass or fail. The
+checker's rules are measured against it, so a rule's precision threshold is checked on text written
+for 6529's own pages. Five rules need input the passages do not hold, and the measurement lists them
+as not measured. `python tools/measure.py --write` measures the rules and writes
+[docs/precision.md](../docs/precision.md); CI fails when that page is stale or a rule fails its
+threshold.
 
 ## The files
 
@@ -33,12 +34,11 @@ CI fails when that page is stale or a rule fails its threshold.
   commits that rewrote pages for the writing rules. These labels are weaker than the judge's,
   because a removed paragraph was not always wrong. The thresholds still rest on them, as on the
   other four strong sources.
-- `case`: four passages from 6529 Provenance, labeled fail before a rewrite and pass after it. All
-  four come from `6529-Collections/6529-provenance`, and the checker tests of
-  `6529-Collections/6529-provenance-app` quote three of them: the opening of its `docs/design.md`
-  before and after a rewrite, and its README before the rewrite of 28 November 2026. The fourth,
-  that README's opening and first section after the rewrite, comes from the repository itself at
-  commit `17c9649`.
+- `case`: four passages from `6529-Collections/6529-provenance`, labeled fail before a rewrite and
+  pass after it. They are the opening of its `docs/design.md` before and after a rewrite, its README
+  before the rewrite of 28 November 2026, and that README's opening and first section after it. The
+  checker tests of `6529-Collections/6529-provenance-app` quote the first three. The fourth is taken
+  from `6529-Collections/6529-provenance` at commit `17c9649`.
 
 Those five sources are the strong ones: the thresholds rest on them. Three more reach the developer
 and interface voices, where the strong sources hold no passage, and add passages in the solidity,
@@ -237,8 +237,9 @@ so an output path that is a hard link to a tracked file never changes that file.
 
 With `--extra`, the measurement prints counts to the terminal only, with no passage text or ID. It
 keys each row by its file and line, and a row it cannot use stops the run with the file, the line
-and the field. It refuses `--write`, `--check` and `--false`, so nothing from that file reaches a
-page or a commit. A file named with `--extra` that does not exist stops the run with exit status 2.
+and the field. It refuses `--write`, `--check` and `--false`, so the measurement writes nothing from
+that file to any file. A file named with `--extra` that does not exist stops the run with exit
+status 2.
 
 The tests in `tests/test_review_fixes.py` (`PrivateText`) and `tests/test_measurement_integrity.py`
 check these guards on made-up passages in a temporary folder. `tools/build_testset.py --out` and
