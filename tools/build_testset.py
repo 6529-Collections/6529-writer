@@ -382,13 +382,19 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent / "testset" / "passages.jsonl")
     a = ap.parse_args(argv)
     repo_root = pathlib.Path(__file__).resolve().parent.parent
-    if a.reviews is None or a.museum is None:
+    if (a.reviews is None) != (a.museum is None):
+        ap.error("give both --reviews and --museum for a full build, or neither for a partial one")
+    if a.reviews is None:
         # A build without the judge's reviews is partial, such as one of private repositories'
-        # text for measure.py --extra. It never replaces the test set, and never lands in the
-        # repository, where it could be committed.
-        out = a.out.resolve()
-        if out == repo_root or repo_root in out.parents:
-            ap.error("without --reviews and --museum, --out must name a file outside the repository")
+        # text for measure.py --extra. It never replaces the test set, and never lands in a git
+        # working tree, where it could be committed: checked on the path as given and on the
+        # path its links resolve to.
+        for out in (a.out.absolute(), a.out.resolve()):
+            if out == repo_root or repo_root in out.parents:
+                ap.error("without --reviews and --museum, --out must name a file outside the repository")
+            folder = next((p for p in [out.parent, *out.parent.parents] if p.exists()), None)
+            if folder is not None and git(folder, "rev-parse", "--is-inside-work-tree") is not None:
+                ap.error(f"without --reviews and --museum, --out must not be inside a git working tree: {folder}")
         rows = []
     else:
         rows = reviews(a.reviews) + pages(a.reviews, a.museum)

@@ -432,9 +432,23 @@ class PrivateText(unittest.TestCase):
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("Extra passages: 1", out.stdout)
             self.assertNotIn("seamless private sentence", out.stdout)
-            for flag in ("--write", "--check"):
-                with self.subTest(flag=flag):
-                    self.assertEqual(self.run_tool(measure, "--extra", str(extra), flag).returncode, 2)
+            for flags in (["--write"], ["--check"], ["--false", "banned"]):
+                with self.subTest(flags=flags):
+                    self.assertEqual(self.run_tool(measure, "--extra", str(extra), *flags).returncode, 2)
+
+    def test_a_build_takes_both_inputs_or_neither(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = self.run_tool(str(ROOT / "tools" / "build_testset.py"), "--reviews", d, "--out",
+                                str(pathlib.Path(d) / "x.jsonl"))
+        self.assertEqual(out.returncode, 2, out.stderr)
+        self.assertIn("both --reviews and --museum", out.stderr)
+
+    def test_a_partial_build_never_writes_inside_any_git_working_tree(self):
+        with tempfile.TemporaryDirectory() as d:
+            git(pathlib.Path(d), "init", "-q")
+            out = self.run_tool(str(ROOT / "tools" / "build_testset.py"), "--out", str(pathlib.Path(d) / "sub" / "x.jsonl"))
+        self.assertEqual(out.returncode, 2, out.stderr)
+        self.assertIn("git working tree", out.stderr)
 
 
 class NamedFaults(unittest.TestCase):

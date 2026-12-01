@@ -167,7 +167,8 @@ python tools/build_testset.py --rewrites technical=PRIVATE_REPO@COMMIT,COMMIT --
 python tools/measure.py --extra ~/private/passages.jsonl
 ```
 
-Without `--reviews` and `--museum`, the builder refuses an `--out` inside the repository. With
+Without `--reviews` and `--museum`, the builder refuses an `--out` inside the repository or any other
+git working tree, and it takes both of them or neither. With
 `--extra`, the measurement prints counts to the terminal only: no passage text, and it refuses
 `--write`, `--check` and `--false`, so nothing from that file reaches a page or a commit.
 
