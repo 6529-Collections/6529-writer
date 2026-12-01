@@ -29,8 +29,7 @@ Answer in Markdown, in this form and nothing else:
 Graded against 6529 Writer <version>, rubric <version>, voice <voice>.
 
 **Merge status:** <one of: "Blocked: untrue statements at <file:line>." / "Blocked until the grade
-reaches 8; applying every replacement below, with each `[fact: ...]` filled from the record, gets
-it there." / "May merge.">
+reaches 8; applying every replacement below gets it there." / "May merge.">
 
 <two to four sentences: what holds up, what pulls the grade down, the patterns that recur.>
 

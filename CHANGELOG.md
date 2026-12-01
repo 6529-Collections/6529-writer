@@ -50,8 +50,6 @@
   unless they are prompt examples, says when a second opinion disputes a grade, and explains which
   grade-1 passages the builder leaves out. Its table gives the scored passages, the prompt examples
   and the owner's rulings in each voice, as release 0.7.0 builds them.
-- The merge status in `judge/prompt.md` says that a replacement with a `[fact: ...]` mark passes
-  only once the mark is filled.
 - The judge integration proposal grades a text again when a pull request changes a source or media
   file it names, and discards a pass whose snapshot changed before it published.
 - The configuration page lists `$schema` and `comment`, says that `opt-out` and `unreadable` stay
