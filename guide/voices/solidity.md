@@ -1,10 +1,10 @@
 # Solidity and blockchain
 
-Contracts hold money and records that their owners cannot easily take back, so their texts are
-read by people deciding whether to trust them: auditors, integrators, signers and the institutions
-that deploy them. NatSpec, custom errors, specifications, security notes, gas figures and
-deployment records follow the [developer voice](developer.md) and the core guide, with these rules
-added.
+Contracts hold money and records, and every transaction that changes them stays in the chain's
+history. A contract's texts are read by people deciding whether to trust it: auditors, integrators,
+signers and the institutions that deploy them. NatSpec, custom errors, specifications, security
+notes, gas figures and deployment records follow the [developer voice](developer.md) and the core
+guide, with these rules added.
 
 ## Security and permanence claims name the threat, the mechanism and the limit
 

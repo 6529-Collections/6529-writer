@@ -52,7 +52,7 @@ one under its own heading.
         skills/6529-writer/SKILL.md
       ```
 
-   4. A page passes when the median of its three grades is 8 or more. One run of the same model
+   4. A page passes when the median of its three grades is 8 or more. Two runs of the same model
       can grade an unchanged page a point or two apart, so one grade decides nothing. Fix each page
       whose median is below 8, and grade it three times again.
 5. Open a pull request, with the three grades of each page from step 4 and the model that gave
@@ -71,12 +71,12 @@ one under its own heading.
    ```
 
 7. Create the GitHub release from the tag, with the changelog entry as its notes.
-8. Smoke-test the published tag from outside this checkout. Install it into a fresh environment
-   with `pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"`, then run
-   `6529-writer --version` and `6529-writer check` on a page. The tag works when `--version`
-   prints `6529-writer` and the new version, and the check prints a count line, such as
-   `0 hits in 0 of 1 files`. Exit status 2 means a usage, config or git error, a named file that
-   is missing, or a file the system refuses to read. Run the CI workflow on `main` once more: it
+8. Smoke-test the published tag from outside this checkout. Install it into a fresh environment with
+   `pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"`, then run `6529-writer
+   --version` and `6529-writer check` on a page. The tag works when `--version` prints `6529-writer`
+   and the new version, and the check prints a count line, such as `0 hits in 0 of 1 files`. Exit
+   status 2 means a usage, config or git error, or a named file that is missing, that the system
+   refuses to read, or that links out of the repository. Run the CI workflow on `main` once more: it
    runs the action from the merged commit.
 
 The repository's tag rulesets keep a release tag from being moved or deleted, with no bypass, and

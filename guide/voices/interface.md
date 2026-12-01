@@ -20,11 +20,11 @@ A screen has up to three layers, and each has its own words.
 
 ## Say it once
 
-A screen carries at most one reassurance, and only one that gives the user a fact: "Your chats stay
-on this device." For interface strings this narrows the core guide's "do not reassure". A subtitle
-adds information or goes. Under the heading "Safety checks", the subtitle "Automatic safety checks
-confirm the transfer is safe" repeats the heading and adds nothing. An empty state is one sentence
-about what to do.
+A screen carries at most one reassurance, and only one that gives the user a fact with its limit:
+"You can undo this for 30 seconds." Interface strings are the one exception to the core guide's "do
+not reassure". A subtitle adds information or goes. Under the heading "Safety checks", the subtitle
+"Automatic safety checks confirm the transfer is safe" repeats the heading and adds nothing. An
+empty state is one sentence about what to do.
 
 ## Buttons and links name the action or the destination
 
@@ -81,6 +81,4 @@ A browser title is the item's name and the site's. A meta description is one or 
 ## Before you add a string
 
 1. Would a careful first-time user know what to do after reading it?
-2. Does it say anything its heading did not already say?
-3. Could it appear in a screenshot of the product without embarrassment?
-4. Is every technical word in it doing work a plain word could not?
+2. Would it still be true in a screenshot that shows it without the rest of the screen?

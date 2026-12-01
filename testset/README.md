@@ -53,10 +53,11 @@ improved the writing, and each labels the old text fail and the new text pass:
   the same key with an old and a new value. Only English strings of three words or more that were
   reworded, not replaced, are kept. A string under a `museum` key is the Museum site's own copy, in
   the curatorial voice; the precision page's "Museum site strings" column reads those alone.
-- `comments`: code comments rewritten in 6529 Stream's "complete and accurate NatSpec" commit and
-  in one frontend commit. The 1,024 Solidity comments, all from Stream, are in the solidity voice.
-  The other 5, three in Python from Stream and two in TypeScript from the frontend, are in the
-  developer voice. All are read as strings: word rules only.
+- `comments`: code comments rewritten in 6529 Stream's "complete and accurate NatSpec" commit and in
+  one frontend commit. The 1,024 Solidity comments, all from Stream, are in the solidity voice. The
+  other 5, three in Python from Stream and two in TypeScript from the frontend, are in the developer
+  voice. The measurement reads each one as a string, so only the rules that match words run on it,
+  not the rules that read a page's structure.
 
 Those commits followed each repository's own conventions, not the 6529 Writer guide, so a commit's
 new text can keep a fault the guide names. They count apart, under "Other evidence" on the
@@ -160,13 +161,12 @@ is there. An em dash on a page the judge graded 8 as a whole is one such case. P
 a page's opening run on whole pages only, never on a passage cut from the middle of one. Each
 passage keeps the path of its file, so a rule that treats a README differently sees the name.
 
-A Claude agent maintains this repository and grades for the repository's owner, punk6529 on
-GitHub. The agent works under the name 6529 Writer, which also names the release. It made the four
-rulings in `adjudications.jsonl` for the owner, who delegated them to it. Codex, OpenAI's coding
-agent, checked the text of the first three again in its review of release 0.2.0. No person has
-ruled on them yet, and each ruling says so. `tools/measure.py` counts a ruling only when it names
-a passing passage, a rule that hits it, the verdict "fault", who ruled, the date, the line and the
-reason.
+A Claude agent made the four rulings in `adjudications.jsonl` for the repository's owner, punk6529
+on GitHub, who delegated them to it. The agent maintains this repository and grades for the owner,
+under the name 6529 Writer, which also names the release. Codex, OpenAI's coding agent, checked the
+text of the first three again in its review of release 0.2.0. No person has ruled on them yet, and
+each ruling says so. `tools/measure.py` counts a ruling only when it names a passing passage, a rule
+that hits it, the verdict "fault", who ruled, the date, the line and the reason.
 
 ## The faults the judge named
 
@@ -202,9 +202,9 @@ person can correct it like any other file in this repository.
 voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
 that is one interface or log string is read as a string; commit messages are left out, because the
 measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
-for the owner. On 1 December 2026 Claude agents graded each of them again, blind, except the ones
-the owner had ruled on. Every passage a second opinion disputed has a ruling, by the owner or by
-6529 Writer for the owner. No person has reviewed 6529 Writer's rulings, or its grades on the
+for the owner, and [the judge's
+README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) gives the blind second
+grades and every ruling on them. No person has reviewed 6529 Writer's rulings, or its grades on the
 passages the owner did not rule on. The precision page reports these passages under "Other
 evidence", apart from the thresholds.
 
@@ -243,9 +243,12 @@ this repository.
 ## Adding a passage
 
 The false-alarm and missed-fault issue templates ask for the passage and a link to where it lives,
-and the false-alarm template also asks for its voice. A confirmed false alarm or a missed fault
-becomes a case:
+and the false-alarm template also asks for its voice. Once a maintainer confirms a false alarm or a
+missed fault, it becomes a case:
 
-1. Add it to `cases.jsonl` with its origin, its voice and its label.
-2. Run `python tools/measure.py --write`.
+1. Add one line to `cases.jsonl` with the fields the lines already there use: `id`, `source`
+   (`case`), `voice`, `kind`, `label` (`pass` or `fail`), `grade` (`null`), `text`, `note` and
+   `origin`.
+2. Run `python tools/measure.py --write`. It rewrites `docs/precision.md`. When a rule now breaks a
+   threshold, it names the rule under `threshold failures:` and exits 1.
 3. Commit `cases.jsonl` with the rewritten `docs/precision.md`.

@@ -3,28 +3,30 @@
 Labels, object entries, essays, artist studies, tombstones, captions, credit lines, acquisition
 narratives and the Museum site's strings are read by visitors to the 6529 Network Museum. The
 standard is the collection pages of MoMA, Tate and the Met: the work first, then facts in a fixed
-order, then a short text that makes one claim from evidence. Nothing on the page tells the visitor
-what to feel or how the institution works. The rules come from two Museum standards: section 12,
-"Editorial voice and style", of the
-[curatorial publication standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/curatorial-publication-standard.md),
-and section 6.3, "Editorial voice", of the
-[public museum experience standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/public-museum-experience-standard.md).
+order, then a short text that makes one claim from evidence. No text tells the visitor what to feel.
+The Museum's own process enters only where it changes what a work or a public act means, as a gift
+vote does on a decision page. The rules come from two Museum standards: section 12, "Editorial voice
+and style", of the [curatorial publication
+standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/curatorial-publication-standard.md),
+and section 6.3, "Editorial voice", of the [public museum experience
+standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/public-museum-experience-standard.md).
 The core guide holds where these rules do not override it.
 
 ## Describe only what the work shows, and check it against the media
 
-Every sentence about what a photograph, a video or a generative work shows is checked against the
-work itself, at the exact token or edition, not only against other texts. That covers direction,
-color, people, what happens and for how long. A description the media contradicts is untrue, and
-an untrue statement caps the text at 1. Close looking is selective: name the formal relations that
-drive the work, and leave out the rest. For a time-based work, describe its behavior over time.
+Check every sentence about what a photograph, a video or a generative work shows against the work
+itself, at the exact token or edition, not only against other texts. That covers direction, color,
+people, what happens and for how long. A description the media contradicts is untrue, and an untrue
+statement caps the text at 1. Describe selectively: name the few visual relations that organize the
+work, such as two colors that alternate row by row, and leave out the rest. For a time-based work,
+describe its behavior over time.
 
 ## Begin with the subject
 
-Open on a work, an observed formal problem, an event or a material fact. Do not open on the Museum's
-process, a statement of importance, or what the page "explores". An object entry lets the visitor
-meet the object before the record around it; an acquisition narrative states what entered the
-collection and what the acquisition makes possible for the public.
+Open on a work, a problem of form you can see in it, an event or a material fact. Do not open on the
+Museum's process, a statement of importance, or what the page "explores". An object entry describes
+the object before it gives the record around it. An acquisition narrative states what entered the
+collection and what the public can now see or study because of it.
 
 ## Build paragraphs around claims
 
@@ -55,10 +57,10 @@ institutional commitment or a disclosed interpretation.
 
 ## Give uncertainty an exact state
 
-Use a controlled state when the evidence permits: documented, inferred, provisional, disputed,
-reconstructed, superseded, unavailable, unknown. Name the evidence, and state the uncertainty once,
-next to the claim it affects. Keep dates in their roles: work date, mint date, transfer date,
-observation date and publication date are different events.
+Give each uncertain claim one state from this fixed list, the one its evidence supports: documented,
+inferred, provisional, disputed, reconstructed, superseded, unavailable, unknown. Name the evidence,
+and state the uncertainty once, next to the claim it affects. Keep dates in their roles: work date,
+mint date, transfer date, observation date and publication date are different events.
 
 ## Internal data belongs in the Record section
 
@@ -85,13 +87,13 @@ research cutoff) goes under the essay: "Published 29 November 2026. Research to 
 
 ## Lengths
 
-A label runs 100 to 200 words: it opens on the work, makes one claim supported by one fact the
-metadata cannot give, and ends on the work or on how it reached the Museum. The curatorial
-publication standard gives every major object an extended entry beside its label, often 800 to
-1,500 words for a significant born-digital work. The entry goes from looking to making, then to
-context, then to the work's place in the collection. An essay has a thesis in its first paragraph
-that a knowledgeable reader could dispute, and ends on the work, the artist or an open question,
-never on a slogan.
+Section 9.4 of the curatorial publication standard gives each object it counts as major a label of
+about 100 to 200 words and an extended entry. For a born-digital work the standard counts as
+significant, the entry often runs 800 to 1,500 words. The label opens on the work, makes one claim
+supported by one fact the metadata cannot give, and ends on the work or on how it reached the
+Museum. The entry goes from looking to making, then to context, then to the work's place in the
+collection. An essay has a thesis in its first paragraph that a knowledgeable reader could dispute,
+and ends on the work, the artist or an open question, never on a slogan.
 
 ## Decisions
 

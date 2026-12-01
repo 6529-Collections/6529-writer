@@ -110,8 +110,10 @@ other package. Installing it from GitHub, in step 4, also needs pip.
    [skill](skills/6529-writer/SKILL.md). [docs/ci.md](docs/ci.md) has both.
 
 5. Run `6529-writer check` once on every page. Fix what it finds, and opt out only where a rule is
-   wrong for the line, with the reason. The changed-line mode keeps old pages from failing new pull
-   requests, so this step can wait.
+   wrong for the line, with the reason. In `changed` mode, the workflow's default, a strict rule
+   fails no page that a pull request leaves alone, so this step can wait. It can still fail a pull
+   request for a fault next to the lines the pull request changes, as
+   [docs/ci.md](docs/ci.md#changed-lines-only) explains.
 
 To move to a later release, change the tag in the workflow, the install line and the pre-commit
 `rev`, and read the [changelog](CHANGELOG.md): a release that makes a rule strict says so.
@@ -135,10 +137,10 @@ To move to a later release, change the tag in the workflow, the install line and
 ```
 
 The check exits 0 when no strict rule hits and 1 when one does. A malformed opt-out comment gives a
-strict `opt-out` hit. A file over 1 MB, or a selected JSON file with invalid syntax, gives a strict
-`unreadable` hit. The check exits 2 for a usage, config or git error, and for a named file that is
-missing, that the system refuses to read, or that links out of the repository. It reads bytes that
-are not UTF-8 as replacement characters and checks the rest.
+strict `opt-out` hit. A file over 1,000,000 bytes, or a selected JSON file with invalid syntax,
+gives a strict `unreadable` hit. The check exits 2 for a usage, config or git error, and for a named
+file that is missing, that the system refuses to read, or that links out of the repository. It reads
+bytes that are not UTF-8 as replacement characters and checks the rest.
 
 ## What the checker enforces
 
@@ -155,10 +157,11 @@ next block:
 <!-- writing: allow defensive-heading: the page exists to compare the two designs -->
 ```
 
-Name several rules with commas before the colon. A comma before the reason, in place of the colon,
-also works. An opt-out without a reason, one that names a rule that does not exist and one left
-without its closing `-->` each give a strict `opt-out` hit. The hit fails a full check, and a
-changed-lines check when the change touches its line.
+To name several rules, separate them with commas before the colon, as in `<!-- writing: allow
+banned, flagged: trade name -->`. A comma in place of that colon, before the reason, also works. An
+opt-out without a reason, one that names a rule that does not exist and one left without its closing
+`-->` each give a strict `opt-out` hit. The hit fails a full check, and a changed-lines check when
+the change touches its line.
 
 ## How the rules are measured
 

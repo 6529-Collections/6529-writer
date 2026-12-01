@@ -7,11 +7,11 @@ grades whether a sentence is true, whether a claim overstates and whether a labe
 museum's. A text passes at 8, and an untrue statement caps it at 1.
 
 6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
-`judge calibration` builds the calibration prompt, and `judge score` scores a model's grades
-against the calibration set. None of the three runs a model. A person sends the prompt to a model
-and checks the facts the answer rests on. The rubric, the prompt and the calibration set change
-only in a 6529 Writer release, so a repository that pins a release pins the judge too. Rubric 1.0
-ships with 6529 Writer 0.9.0.
+`judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
+the calibration set. None of the three runs a model. A person sends the prompt to a model and checks
+the facts the answer rests on. The rubric, the prompt and the calibration set change only in a 6529
+Writer release, so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529
+Writer 0.9.0.
 
 ## Build a prompt for a text
 
@@ -84,10 +84,10 @@ Run it again when you change the model or the 6529 Writer release.
 
 ## What the calibration set holds, and who graded it
 
-A Claude agent maintains this repository and grades for the repository's owner, punk6529 on
-GitHub. The agent works under the name 6529 Writer, which also names the release, and it graded
-the passages of every voice but curatorial. Each passage names who graded it in its `graded_by`
-field.
+Each passage names who graded it in its `graded_by` field. The language judge graded the curatorial
+passages, in its reviews of Museum pull requests. A Claude agent that maintains this repository and
+grades for its owner, punk6529 on GitHub, graded the passages of every other voice. The agent works
+under the name 6529 Writer, which also names the release.
 
 | Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
@@ -113,21 +113,22 @@ Each passage has a status:
   of 8. A disputed passage stays in the file until a ruling settles it, and stays out of the score
   and out of the examples.
 
-Codex, OpenAI's coding agent, gave 37 second opinions in its review of release 0.2.0 for the
-owner. On 1 December 2026 the owner ruled on the 22 passages those opinions had left disputed:
-12 curatorial passages and 10 of the 91 that 6529 Writer had graded on 29 November. The owner took
-Codex's grade on 18 and the passage's first grade on 4.
+Second grades came from three reviews.
 
-On 1 December 2026 two Claude agents gave a blind second grade to the 82 passages whose grade was
-then 6529 Writer's. They were the 81 of the 91 that the owner had not ruled on, and the one
-curatorial passage 6529 Writer had ruled on. The agents read the rubric, the prompt, the guide and
-each passage with its context, and never the earlier grade. Their grades were within one point of
-6529 Writer's on 79 passages and on the same side of 8 on 74. The blind grades disputed 8
-passages. The owner had asked 6529 Writer to review its own grades, and it ruled on those 8. It
-took the blind grade on 5 and its first grade on 2, and gave one a grade between the two. A third
-agent gave a blind second grade in the same way to the 16 passages added for 0.9.0. Its grades
-were within one point of 6529 Writer's on all 16 and on the same side of 8 on 14. On the other 2,
-6529 Writer took the agent's grade.
+- Codex, OpenAI's coding agent, gave 37 second opinions for the owner in its review of release
+  0.2.0. They left 22 passages disputed: 12 curatorial passages and 10 of the 91 that 6529 Writer
+  had graded on 29 November. On 1 December 2026 the owner ruled on all 22, and took Codex's grade
+  on 18 and the passage's first grade on 4.
+- On 1 December 2026 two Claude agents gave a blind second grade to the 82 passages whose grade was
+  then 6529 Writer's. Those were the 81 of the 91 that the owner had not ruled on, and the one
+  curatorial passage 6529 Writer had ruled on. The agents read the rubric, the prompt, the guide and
+  each passage with its context, and never the earlier grade. Their grades were within one point of
+  6529 Writer's on 79 passages and on the same side of 8 on 74, and they disputed 8. The owner had
+  asked 6529 Writer to review its own grades, and it ruled on those 8. It took the blind grade on 5
+  and its first grade on 2, and gave one a grade between the two.
+- A third agent gave a blind second grade in the same way to the 16 passages added for 0.9.0. Its
+  grades were within one point of 6529 Writer's on all 16 and on the same side of 8 on 14. On the
+  other 2, 6529 Writer took the agent's grade.
 
 Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed 6529 Writer's rulings, or its grades on
@@ -150,8 +151,10 @@ must give it 1. There are four:
 `tools/build_calibration.py` takes the judge's curatorial review passages graded 2 to 7, so it
 leaves out the 17 passages the judge graded 1. Of those grades, 14 rest on a record, a page or a
 video the set does not hold. The judge's reasons for the other 3 name a placeholder left in the
-text, which the passage itself shows. The three curatorial passages graded 1 reached that grade
-through a ruling.
+text, which the passage itself shows. The set does hold three curatorial passages graded 1, and each
+reached that grade through a ruling. Two are truth controls. The third has no context, so it is
+scored but is not a truth control: its grade rests on three `[fact: ...]` placeholders the passage
+itself shows.
 
 Prompt examples are passages marked `example`. They are never scored, so a model is not graded on
 a passage its prompt already showed it.
@@ -168,7 +171,7 @@ the passage's opinions it settles, in `opinions`, and can name the grade it repl
 A second opinion goes to `calibration/opinions.jsonl` the same way. When it differs by two or
 more, or falls on the other side of 8, it turns the passage disputed until a ruling settles it.
 
-## In CI
+## The judge in CI
 
 No CI runs the judge yet, and neither does the 6529 review bot. Under
 [a proposal](../docs/judge-integration.md), the bot would load these files from a pinned release

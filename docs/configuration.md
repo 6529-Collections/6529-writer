@@ -5,7 +5,7 @@ without the file, the check reads every Markdown page that git lists, in the tec
 format is JSON because Python's standard library reads it, and the checker installs nothing else.
 
 The check stops with exit status 2, and names the key, when the config holds any of these, so a
-typo cannot turn a rule off:
+misspelled key, voice or rule ID cannot turn a rule off:
 
 - an unknown key, voice or rule ID;
 - a value of the wrong type (`writer` and `$schema` must be strings, and `comment` is not read);
@@ -40,7 +40,7 @@ local copy. The schema does not check that a regular expression compiles in Pyth
 | `frozen` | Path pattern to the reason the check skips it. | none |
 | `word_lists` | Path pattern to `"all"` or a list of word rules: pages that list the words they retire, which those rules skip. A list names word rules only (`6529-writer rules` marks them); the page rules still read every page. | none |
 | `glossary` | The glossary page, inside the repository. Its "Words we do not use" table feeds the `glossary` rule, and the terms it defines are exempt from `process`. | none |
-| `glossary_patterns` | Regular expressions the `glossary` rule matches, together with the glossary page's terms. Either one is enough to run the rule. | none |
+| `glossary_patterns` | Regular expressions the `glossary` rule matches, together with the words in the glossary page's "Words we do not use" table. Either one is enough to run the rule. | none |
 | `proper_nouns` | Words that are names here. `flagged`, `banned` and `praise` skip a word spelled exactly as listed, capitals included. `"Safe"` is always one. | `["Safe"]` |
 | `strict` | The full list of strict rules, instead of each pattern's status. To change one rule, use `raise` or `relax`. `opt-out` and `unreadable` stay strict. | each pattern's status |
 | `raise` | Rules to make strict in this repository. | none |

@@ -17,10 +17,9 @@ change to a rule comes with the evidence for it.
 ## A pull request
 
 - One focused change, branched from `main`.
-- The description says what changed and why, and which checks you ran, with their output. It names
-  each rule that now hits more or less text, or fails where it did not, in a repository that pins a
-  release. If the change makes a rule hit more text or fail more pull requests, the description says
-  so.
+- The description says what changed and why, and which checks you ran, with their output. For a
+  repository that pins a release, it names each rule that now hits more or less text, and each rule
+  that can now fail a pull request that passed before.
 - A change to a rule updates its pattern page, its tests and the precision table in the same pull
   request: run `python tools/measure.py --write`.
 - A new rule ships flagged. It becomes strict only in a later release, once it meets the

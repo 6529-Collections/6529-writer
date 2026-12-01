@@ -65,9 +65,9 @@ Under `reviewKinds`, `initial` lists the kinds the bot runs when a pull request 
 or marked ready for review. `followup` lists the kinds it runs when a push updates the pull
 request's branch. `writer` is a 6529 Writer release tag. `config` is the repository's 6529 Writer
 config, which already maps paths and JSON fields to voices. `sources` are the records the text must
-agree with; the pass sends the ones a changed text names. `media` is where the works the text
-describes live; the pass sends their images, or frames from a video, to the model as image inputs.
-The proposal sets no rule yet for a source or media file that no text names.
+agree with; with each text it grades, the pass sends the sources that text names. `media` is where
+the works the text describes live; the pass sends their images, or frames from a video, to the model
+as image inputs. The proposal sets no rule yet for a source or media file that no text names.
 
 ## Loading the judge at a pinned release
 

@@ -1,10 +1,10 @@
 # Require the 6529 Writer check across an organization
 
-The 6529 Writer check is a workflow job that runs 6529 Writer's checker, `6529-writer check`, on
-the lines a pull request changes. The job fails when a strict rule hits a changed line. An
-organization ruleset can require one workflow on every pull request in the repositories it
-targets. With the ruleset these steps create, a pull request in a targeted
-repository cannot merge while it adds a strict hit under that repository's config, even before the
+The 6529 Writer check is a workflow job that runs 6529 Writer's checker, `6529-writer check`, on the
+lines a pull request changes. The job fails when a strict rule hits a changed line. An organization
+ruleset can require a workflow on every pull request into the branches it targets. Once the ruleset
+below is Active, which step 9 sets, a pull request into the default branch of a targeted repository
+cannot merge while it adds a strict hit under that repository's config. That holds even before the
 repository adds a workflow of its own. The `6529-Collections` organization has not created this
 ruleset.
 
@@ -48,7 +48,8 @@ rely on the organization ruleset.
    name starts with `v`, and its bypass list is empty. A person who can edit that repository's
    rulesets can still change or remove that ruleset.
 
-2. For the API command after step 9, find the repository ID:
+2. If you create the ruleset with the API command after step 9, find the repository ID. In the
+   organization's settings, skip this step:
 
    ```bash
    gh api repos/6529-Collections/6529-writer --jq .id
@@ -75,12 +76,16 @@ rely on the organization ruleset.
 
 9. After a week in Evaluate, read the rule insights. When the ruleset would have stopped no pull
    request that was right to merge, set the enforcement to Active. When it would have stopped one,
-   leave the enforcement at Evaluate, and find the strict hit in that pull request's run of
-   `Writing (required)`. Fix its cause in that repository. When the config gives the page the
-   wrong voice, or reads a page it was not meant to read, correct the config. When the rule is
-   wrong for that one line, add an [opt-out](../guide/core.md#where-the-rules-are-enforced) that
-   gives the reason. A JSON string takes no opt-out, so give its field another voice, or relax the
-   rule in the config. Then read the rule insights again after another week.
+   leave the enforcement at Evaluate, find the strict hit in that pull request's run of
+   `Writing (required)`, and fix its cause in that repository:
+   - When the text has the fault, fix the text.
+   - When the config gives the page the wrong voice, or reads a page it was not meant to read,
+     correct the config.
+   - When the rule is wrong for that one line, add an
+     [opt-out](../guide/core.md#where-the-rules-are-enforced) that gives the reason. A JSON string
+     takes no opt-out, so give its field another voice, or relax the rule in the config.
+
+   Then read the rule insights again after another week.
 
 To create the same ruleset through the API, run this command in place of steps 3 to 8, then go on
 with step 9. Check that `repository_id` holds the ID that step 2 prints. Put the commit from
