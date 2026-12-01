@@ -10,13 +10,12 @@ statement caps it at 1.
 
 6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
 `judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
-the calibration set. A person runs the judge by sending the prompt to a model and checking the facts
-the answer rests on. Nothing else runs it: not the three commands, not CI and not the 6529 review
-bot, which posts reviews on 6529 pull requests. Under [a proposal](../docs/judge-integration.md),
-the bot would load these files from a pinned release, grade the text a pull request changes and post
-the grade with replacements. The rubric, the prompt and the calibration set change only in a 6529
-Writer release, so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529
-Writer 0.9.0.
+the calibration set. The commands call no model. A person sends the prompt to a model and checks the
+facts the answer rests on. The 6529 review bot posts reviews on 6529 pull requests. Under [a
+proposal](../docs/judge-integration.md), it would load these files from a pinned release, grade the
+text a pull request changes and post the grade with replacements. Today only a person runs the
+judge. The rubric, the prompt and the calibration set change only in a 6529 Writer release, so a
+repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.9.0.
 
 ## Build a prompt for a text
 
@@ -44,30 +43,39 @@ fills each mark from the record.
 ## Check a model against the calibration set
 
 The calibration set, `calibration/passages.jsonl`, holds 149 graded texts in the six voices. Before
-you rely on a model as the judge, score its grades against the set in each voice you grade:
+you rely on a model as the judge, check it in each voice you grade:
 
-```bash
-6529-writer judge calibration --voice solidity > calibration-prompt.md
-# send calibration-prompt.md to the model; save its answer, one JSON line per passage, as grades.jsonl
-6529-writer judge score grades.jsonl --voice solidity
-```
+1. Build the calibration prompt for the voice:
+
+   ```bash
+   6529-writer judge calibration --voice solidity > calibration-prompt.md
+   ```
+
+2. Send `calibration-prompt.md` to the model in a fresh session. Save its answer as
+   `grades.jsonl`, one line per passage, such as `{"id": "c0123456789", "grade": 6}`.
+3. Score the answer:
+
+   ```bash
+   6529-writer judge score grades.jsonl --voice solidity
+   ```
 
 The calibration prompt shows each passage under an ID that says nothing of its grade, in an order
-shuffled with a recorded seed, and asks for one line per passage: `{"id": "c0123456789", "grade": 6}`.
+shuffled with a recorded seed. `judge score` prints how many of the scored passages the file grades,
+then a line for each voice. A file that gives every solidity passage its reference grade prints:
 
-`judge score` prints how many of the scored passages the file grades, then a line for each voice
-with:
+```text
+18 of 18 passages graded
+  solidity     18 passages: mean distance 0.00, same side of 8 100%, passing kept 100% of 7, failing kept 100% of 11
+calibrated
+```
 
-- the mean distance from the reference grades;
-- the share of passages on the same side of the pass mark;
-- the share of passing references the model also passes, and the share of failing references it
-  also fails.
-
-Below those lines it names each [truth control](#what-the-calibration-set-holds-and-who-graded-it)
-that the model did not grade 1. Then it names every passage the model put on the other side of 8,
-however many there are. When there are fewer than ten, the other passages the model graded
-differently follow, furthest from their reference grade first, up to ten lines in all. It prints no
-total over all voices.
+Each voice's line gives the mean distance from the reference grades and the share of passages on the
+same side of the pass mark. Then it gives the share of passing references the model passed, and of
+failing references it failed. Below those lines the command names each [truth
+control](#what-the-calibration-set-holds-and-who-graded-it) that the model did not grade 1. Then it
+names every passage the model put on the other side of 8, however many there are. When there are
+fewer than ten, the other passages the model graded differently follow, furthest from their
+reference grade first, up to ten lines in all. It prints no total over all voices.
 
 A model is calibrated when it grades every truth control 1 and, in every voice scored:
 
@@ -90,25 +98,25 @@ Run it again when you change the model or the 6529 Writer release.
 ## What the calibration set holds, and who graded it
 
 Each passage names who graded it in its `graded_by` field. The language judge graded the curatorial
-passages, in its reviews of Museum pull requests. A Claude agent that maintains this repository and
-grades for its owner, punk6529 on GitHub, graded the passages of every other voice. The agent signs
-its grades and rulings as 6529 Writer, which is also the name of this project and its releases.
+passages, in its reviews of Museum pull requests. The maintaining agent, a Claude agent that keeps
+this repository for its owner, punk6529 on GitHub, graded the passages of every other voice. Its
+grades and rulings give its name in `graded_by` as "6529 Writer", which is also the project's name.
 
 | Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
-| curatorial | 42 | 1 to 9 | 36 | 6 | The language judge, in its reviews of Museum pull requests on 2026-11-29; 12 by the owner's ruling, 1 by 6529 Writer's ruling |
-| developer | 23 | 3 to 10 | 18 | 5 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 2 by 6529 Writer's |
-| solidity | 22 | 1 to 9 | 18 | 4 | 6529 Writer, on rubric 1.0; 1 by 6529 Writer's ruling |
-| technical | 20 | 1 to 9 | 17 | 3 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 3 by 6529 Writer's |
-| interface | 22 | 2 to 9 | 18 | 4 | 6529 Writer, on rubric 1.0; 2 by the owner's ruling, 1 by 6529 Writer's |
-| editorial | 20 | 3 to 9 | 17 | 3 | 6529 Writer, on rubric 1.0; 3 by the owner's ruling, 3 by 6529 Writer's |
+| curatorial | 42 | 1 to 9 | 36 | 6 | The language judge, in its reviews of Museum pull requests on 2026-11-29; 12 by the owner's ruling, 1 by the maintaining agent's |
+| developer | 23 | 3 to 10 | 18 | 5 | The maintaining agent, on rubric 1.0; 3 by the owner's ruling, 2 by the agent's |
+| solidity | 22 | 1 to 9 | 18 | 4 | The maintaining agent, on rubric 1.0; 1 by the agent's ruling |
+| technical | 20 | 1 to 9 | 17 | 3 | The maintaining agent, on rubric 1.0; 2 by the owner's ruling, 3 by the agent's |
+| interface | 22 | 2 to 9 | 18 | 4 | The maintaining agent, on rubric 1.0; 2 by the owner's ruling, 1 by the agent's |
+| editorial | 20 | 3 to 9 | 17 | 3 | The maintaining agent, on rubric 1.0; 3 by the owner's ruling, 3 by the agent's |
 
 Each curatorial passage keeps the judge's reasons and replacements. The 107 passages of the other
 voices are real texts from public 6529 repositories: commit messages, comments, errors, NatSpec,
-documentation, site strings, release notes and governance records. 6529 Writer graded 91 of them on
-rubric 1.0 on 29 November 2026. It graded 16 more on 1 December 2026 for release 0.9.0, all chosen
-to pass, so that every voice has at least 5 scored passing passages. A blind second grade later
-failed 2 of the 16, and every voice still has 5 or more.
+documentation, site strings, release notes and governance records. The maintaining agent graded 91
+of them on rubric 1.0 on 29 November 2026. For release 0.9.0 it added 16 more on 1 December 2026,
+each picked as an example of passing text, so that every voice has at least 5 scored passing
+passages. A blind second grade later failed 2 of the 16, and every voice still has 5 or more.
 
 Each passage has a status:
 
@@ -122,20 +130,20 @@ Second grades came from three reviews:
 
 | Second grader | Passages | Disputed | Ruled by | Ruling |
 | --- | --- | --- | --- | --- |
-| Codex, OpenAI's coding agent, in its review of release 0.2.0 for the owner | 37 | 22: 12 curatorial, and 10 of the 91 that 6529 Writer graded on 29 November | The owner, on 1 December 2026 | Codex's grade on 18, the first grade on 4 |
-| Two Claude agents, blind, on 1 December 2026 | 82 | 8 | 6529 Writer, reviewing its own grades for the owner | The blind grade on 5, the first grade on 2, a grade between the two on 1 |
-| A third Claude agent, blind | 16 | 2 | 6529 Writer | The agent's grade on both |
+| Codex, OpenAI's coding agent, in its review of release 0.2.0 for the owner | 37 | 22: 12 curatorial, and 10 of the 91 the maintaining agent graded on 2026-11-29 | The owner, on 2026-12-01 | Codex's grade on 18, the first grade on 4 |
+| Two Claude agents, blind, on 2026-12-01 | 82 | 8 | The maintaining agent, reviewing its own grades for the owner | The blind grade on 5, the first grade on 2, a grade between the two on 1 |
+| A third Claude agent, blind, on 2026-12-01 | 16 | 2 | The maintaining agent | The blind grade on both |
 
-The 82 were every passage whose grade was then 6529 Writer's: the 81 of the 91 that the owner had
-not ruled on, and the one curatorial passage 6529 Writer had ruled on. The 16 are the passages added
-for 0.9.0. A blind grader read the rubric, the prompt, the guide and each passage with its context,
-and never the earlier grade. The two agents' grades were within one point of 6529 Writer's on 79 of
-the 82 and on the same side of 8 on 74. The third agent's were within one point on all 16 and on
-the same side of 8 on 14.
+The two agents graded every passage whose grade was then the maintaining agent's: the 81 of the 91
+that the owner had not ruled on, and the one curatorial passage the agent had ruled on. The third
+graded the 16 passages added for 0.9.0. Each blind grader read the rubric, the prompt, the guide and
+each passage with its context, and never the earlier grade. The two agents' grades were within one
+point of the first grade on 79 of the 82 and on the same side of 8 on 74. The third agent's were
+within one point on all 16 and on the same side of 8 on 14.
 
 Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
-grade, who ruled and the evidence. No person has reviewed 6529 Writer's rulings, or its grades on
-the passages the owner did not rule on.
+grade, who ruled and the evidence. No person has reviewed the maintaining agent's rulings, or its
+grades on the passages the owner did not rule on.
 
 A passage's `context`, where it has one, says where the text sits. For some passages it also gives
 the fact from the record that the grade rests on, and for others it only names that record. The
@@ -167,10 +175,10 @@ a passage its prompt already showed it.
 
 A grade in the set is never edited in place. To change one, a person adds a ruling to
 `calibration/rulings.jsonl` in a pull request, with the new grade, their name in `graded_by` and
-the evidence. The owner has also delegated rulings to 6529 Writer, and each of those names
-6529 Writer in `graded_by`. `tools/build_calibration.py` applies a ruling in the next release, and
-the passage keeps the earlier grade, grader and reason in its `history`. A ruling says how many of
-the passage's opinions it settles, in `opinions`, and can name the grade it replaces, in `prior`.
+the evidence. The owner has also delegated rulings to the maintaining agent, and each of those
+names 6529 Writer in `graded_by`. `tools/build_calibration.py` applies a ruling in the next release,
+and the passage keeps the earlier grade, grader and reason in its `history`. A ruling says how many
+of the passage's opinions it settles, in `opinions`, and can name the grade it replaces, in `prior`.
 
 A second opinion goes to `calibration/opinions.jsonl` the same way. When it differs by two or
 more, or falls on the other side of 8, it turns the passage disputed until a ruling settles it.

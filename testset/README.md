@@ -1,11 +1,10 @@
 # The test set
 
-The test set is passages from the history of 6529's own repositories, each labeled pass or fail. The
-checker's rules are measured against it, so a rule's precision threshold is checked on text written
-for 6529's own pages. Five rules need input the passages do not hold, and the measurement lists them
-as not measured. `python tools/measure.py --write` measures the rules and writes
-[docs/precision.md](../docs/precision.md); CI fails when that page is stale or a rule fails its
-threshold.
+The test set holds passages from the history of 6529's own repositories and examples from public
+style guides, each labeled pass or fail. The checker's rules are measured against them, and a rule's
+precision threshold rests on the passages written for 6529's own pages. `python tools/measure.py
+--write` measures the rules and writes [docs/precision.md](../docs/precision.md); CI fails when that
+page is stale or a rule fails its threshold.
 
 ## The files
 
@@ -48,9 +47,9 @@ improved the writing, and each labels the old text fail and the new text pass:
 - `rewrites`: paragraphs of the Markdown files that commits in
   `6529-Collections/6529seize-frontend`, `6529-Collections/6529seize-backend` and
   `6529-Collections/6529-stream` rewrote. One Stream commit, which rewrote the README and the docs
-  index, is in the technical voice. The other commits are in the developer voice: READMEs in code
-  folders, specifications, decision records, integrator, audit and operations pages, `AGENTS.md`
-  and `CONTRIBUTING.md` files, and a pull request report.
+  index, is in the technical voice. The other commits rewrote pages in the developer voice: READMEs
+  in code folders, specifications, decision records, integrator, audit and operations pages,
+  `AGENTS.md` and `CONTRIBUTING.md` files, and a pull request report.
 - `strings`: interface strings rewritten in the frontend's message files, `i18n/messages/*.json`:
   the same key with an old and a new value. Only English strings of three words or more that were
   reworded, not replaced, are kept. A string under a `museum` key is the Museum site's own copy, in
@@ -127,9 +126,10 @@ plain text, and code put in backticks. Each example keeps the license of its sou
 `tools/build_testset.py` rebuilds `passages.jsonl`, and a rebuild with the same inputs gives the
 same file. It reads:
 
-- `REVIEWS`, a folder of review files. Each holds the Markdown of one comment the judge posted on a
-  pull request in `6529-Collections/6529networkmuseum`, such as `pr-12.md`. The builder skips a file
-  named `judge-brief.md`.
+- `REVIEWS`, a folder of review files, such as `pr-12.md`. Each holds the Markdown of one comment on
+  a pull request in `6529-Collections/6529networkmuseum` that opens with `## Language review`. `gh
+  api repos/6529-Collections/6529networkmuseum/issues/12/comments` returns pull request 12's
+  comments with their Markdown. The builder skips a file named `judge-brief.md`.
 - `MUSEUM`, a clone of `6529-Collections/6529networkmuseum` that holds each reviewed pull request's
   head: `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'` fetches them.
 - `PROVENANCE`, `PROVENANCE_APP`, `FRONTEND`, `BACKEND` and `STREAM`, clones of
@@ -155,8 +155,9 @@ python tools/build_testset.py --reviews REVIEWS --museum MUSEUM \
   --comments FRONTEND@c0e2cd59eb0c
 ```
 
-The builder prints what it leaves out and why: replacements with a `[fact: ...]` mark, and graded
-pages missing at the commit their review names (42) or over 40,000 characters.
+The builder prints each text it leaves out and why: a replacement with a `[fact: ...]` mark, a
+graded page that is missing at the commit its review names, or a page over 40,000 characters. The
+build behind this release left out 42 graded pages as missing.
 
 ## How a hit is counted
 
@@ -167,11 +168,11 @@ is there. An em dash on a page the judge graded 8 as a whole is one such case. P
 a page's opening run on whole pages only, never on a passage cut from the middle of one. Each
 passage keeps the path of its file, so a rule that treats a README differently sees the name.
 
-A Claude agent made the four rulings in `adjudications.jsonl` for the repository's owner, punk6529
-on GitHub, who delegated them to it. The agent maintains this repository, grades for the owner and
-signs as 6529 Writer, which is also the name of this project and its releases. No person has ruled
-on them, and each ruling says so. `tools/measure.py` counts a ruling only when it names a passing
-passage, a rule that hits it, the verdict "fault", who ruled, the date, the line and the reason.
+The maintaining agent, a Claude agent that keeps this repository for its owner, punk6529 on GitHub,
+made the four rulings in `adjudications.jsonl`; the owner delegated them to it. The rulings give its
+name as "6529 Writer", which is also the project's name. No person has ruled on them, and each
+ruling says so. `tools/measure.py` counts a ruling only when it names a passing passage, a rule that
+hits it, the verdict "fault", who ruled, the date, the line and the reason.
 
 ## The faults the judge named
 
@@ -179,24 +180,25 @@ A failing review passage carries the judge's reason, which names its faults: "co
 pile; defensive close". `faults.jsonl` maps the words of those reasons to the rules meant to catch
 each fault. For each fault, `tools/measure.py` reports how many failing passages name it and how
 many of those a mapped rule hits. That is recall on the faults the judge named. A fault no rule
-covers is listed as a gap. The same agent, 6529 Writer, made the map by reading the judge's words.
+covers is listed as a gap. The maintaining agent made the map by reading the judge's words.
 
 ## Limits of the numbers
 
-- The count is agreement with a passage's label, not proof that a hit is right: a rule that fires
-  on a failing passage for the wrong reason still counts as true.
+- The count measures agreement with a passage's label. A rule that fires on a failing passage for
+  the wrong reason still counts as true.
 - Recall counts only the faults the judge named, and only in the curatorial voice, where its
   reviews come from. The judge names the faults that cost the most grade, not every one.
 - Passages from one page, one pull request or one commit are not independent, so a rule's count
   overstates the evidence behind it.
 - The strong sources hold 417 curatorial, 127 solidity and 68 technical passages, and none in the
   developer, editorial or interface voices. The `rewrites`, `strings` and `comments` sources reach
-  the developer and interface voices, and the calibration passages reach all three. Their labels are
-  weaker, so their numbers are for a person to weigh, and no rule's status rests on them. The
-  editorial voice has no passage from any of the eight sources above. Its evidence is the editorial
-  calibration passages and the public style guides' editorial examples: in release 0.9.0, 20
-  calibration passages (14 fail, 6 pass) and 107 examples (46 fail, 61 pass). The editorial row of
-  the voice table in [docs/precision.md](../docs/precision.md) gives the current total of the two.
+  the developer and interface voices, and the calibration passages reach the developer, editorial
+  and interface voices. Their labels are weaker, so their numbers are for a person to weigh, and no
+  rule's status rests on them. The editorial voice has no passage from any of the eight sources
+  above. Its evidence is the editorial calibration passages and the public style guides' editorial
+  examples: in release 0.9.0, 20 calibration passages (14 fail, 6 pass) and 107 examples (46 fail,
+  61 pass). The editorial row of the voice table in [docs/precision.md](../docs/precision.md) gives
+  the current total of the two.
 - `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a repository's
   config, a commit message or a whole file; [docs/precision.md](../docs/precision.md) marks them
   "not measured".
@@ -206,12 +208,12 @@ covers is listed as a gap. The same agent, 6529 Writer, made the map by reading 
 `tools/measure.py` also reads the agreed passages of `judge/calibration/passages.jsonl` in every
 voice but curatorial, whose passages come from this set already. A grade under 8 fails. A passage
 that is one interface or log string is read as a string; commit messages are left out, because the
-measurement does not run the commit-message check. 6529 Writer graded these passages on rubric 1.0
-for the owner. [The judge's
+measurement does not run the commit-message check. The maintaining agent graded these passages on
+rubric 1.0 for the owner. [The judge's
 README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) says how often the
 blind second grades agreed and who ruled on the passages they disputed, and
-`judge/calibration/rulings.jsonl` holds each ruling. No person has reviewed 6529 Writer's rulings,
-or its grades on the passages the owner did not rule on. The precision page reports these passages
+`judge/calibration/rulings.jsonl` holds each ruling. No person has reviewed the agent's rulings, or
+its grades on the passages the owner did not rule on. The precision page reports these passages
 under "Other evidence", apart from the thresholds.
 
 ## Measuring text from repositories that are not public
