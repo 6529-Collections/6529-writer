@@ -9,7 +9,7 @@ A repository calls the workflow at a release tag:
 ```yaml
 jobs:
   writing:
-    uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.6.0
+    uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.7.0
     with:
       config: .6529-writer.json   # the default
       mode: changed               # the default; "all" checks every page
@@ -60,7 +60,7 @@ The workflow is a thin wrapper around `action.yml`, which a repository can call 
   with:
     fetch-depth: 0
     persist-credentials: false
-- uses: 6529-Collections/6529-writer@v0.6.0
+- uses: 6529-Collections/6529-writer@v0.7.0
   with:
     mode: changed
 ```
@@ -77,7 +77,7 @@ few annotations of each kind on the diff; the job summary lists up to 200 hits i
 ## Locally
 
 ```bash
-pip install "git+https://github.com/6529-Collections/6529-writer@v0.6.0"
+pip install "git+https://github.com/6529-Collections/6529-writer@v0.7.0"
 6529-writer check --diff origin/main     # what CI will report on a pull request
 6529-writer check --since HEAD~1         # the lines changed since one commit, as a push compares
 6529-writer check docs/page.md --ask     # one page, with each rule's question
@@ -96,7 +96,7 @@ A repository that uses [pre-commit](https://pre-commit.com) adds both hooks:
 ```yaml
 repos:
   - repo: https://github.com/6529-Collections/6529-writer
-    rev: v0.6.0
+    rev: v0.7.0
     hooks:
       - id: 6529-writer
       - id: 6529-writer-commit-msg
