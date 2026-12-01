@@ -253,15 +253,15 @@ The rules that were strict before 0.9.0 set that bar keep their status. These fa
 | Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |
 | --- | --- | --- | --- |
 | `banned` | 0 | 0 | 326 |
-| `defensive-heading` | 0 | 0 | 326 |
-| `disclaimer-pile` | 4 | 4 | 326 |
+| `defensive-heading` | 0 | 0 | 39 |
+| `disclaimer-pile` | 4 | 3 | 326 |
 | `emoji` | 0 | 0 | 326 |
 | `exclaim` | 0 | 0 | 326 |
-| `ids` | 2 | 2 | 325 |
+| `ids` | 2 | 1 | 325 |
 | `mind-reading` | 1 | 1 | 326 |
 | `negative-close` | 3 | 3 | 326 |
-| `opening` | 1 | 1 | 326 |
-| `opening-caveat` | 1 | 1 | 326 |
+| `opening` | 1 | 1 | 39 |
+| `opening-caveat` | 1 | 1 | 39 |
 | `pointer-ending` | 1 | 1 | 326 |
 | `process` | 0 | 0 | 326 |
 | `self-reference` | 9 | 6 | 326 |

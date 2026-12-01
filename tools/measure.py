@@ -455,9 +455,9 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
 
 
 def source_of(r: dict) -> str:
-    """The page or pull request a passage comes from: its origin without a line number. Passages
-    from one page are not independent evidence."""
-    return re.sub(r":[0-9]+$", "", r["origin"])
+    """The page or pull request a passage comes from: its origin without a commit or a line number.
+    Passages from one page are not independent evidence, at one commit or at several."""
+    return re.sub(r":[0-9]+$", "", re.sub(r"@[0-9a-f]{6,40}\b", "", r["origin"]))
 
 
 def evidence(strong: list[dict], fired: dict[str, list[str]], found) -> dict[str, tuple[int, int, int]]:
@@ -468,7 +468,9 @@ def evidence(strong: list[dict], fired: dict[str, list[str]], found) -> dict[str
         if not p.checked or p.status != "strict" or p.id in NOT_MEASURED:
             continue
         hit = [r for r in strong if p.id in fired[r["id"]]]
-        quiet = sum(1 for r in strong if r["label"] == "pass" and r["voice"] in p.voices and p.id not in fired[r["id"]])
+        # A page-only rule never runs on an excerpt, so only whole pages show it staying quiet.
+        quiet = sum(1 for r in strong if r["label"] == "pass" and r["voice"] in p.voices and p.id not in fired[r["id"]]
+                    and (p.id not in PAGE_ONLY or r["kind"] == "page"))
         out[p.id] = (len(hit), len({source_of(r) for r in hit}), quiet)
     return out
 
@@ -487,10 +489,15 @@ def thresholds(table, found, ev: dict[str, tuple[int, int, int]] | None = None) 
         if p.status == "strict" and fp > allowed_fp(tp + fp):
             problems.append(f"`{p.id}` is strict with {fp} false hits of {tp + fp}; at most {allowed_fp(tp + fp)} are allowed")
         e = (ev or {}).get(p.id)
-        if p.status == "strict" and e and below_the_bar(e) and p.id not in STRICT_BEFORE_THE_BAR:
-            problems.append(f"`{p.id}` is strict on {e[0]} hits from {e[1]} pages or pull requests, quiet on {e[2]} "
-                            f"passing passages; becoming strict needs {PROMOTION_MIN_HITS} hits from "
-                            f"{PROMOTION_MIN_SOURCES} and {PROMOTION_MIN_QUIET} quiet")
+        if p.status == "strict" and p.id not in STRICT_BEFORE_THE_BAR and ev is not None:
+            if e is None:
+                # A rule the set cannot measure has no evidence, so it cannot become strict.
+                problems.append(f"`{p.id}` is strict, and the test set holds no evidence for it: it "
+                                f"{NOT_MEASURED.get(p.id, 'has no measurement')}")
+            elif below_the_bar(e):
+                problems.append(f"`{p.id}` is strict on {e[0]} hits from {e[1]} pages or pull requests, quiet on "
+                                f"{e[2]} passing passages; becoming strict needs {PROMOTION_MIN_HITS} hits from "
+                                f"{PROMOTION_MIN_SOURCES} and {PROMOTION_MIN_QUIET} quiet")
         if p.status == "flagged":
             for voice in sorted(p.voices):
                 tp_v, fp_v, _ = table[p.id][voice]

@@ -57,9 +57,10 @@ with:
 - the share of passing references the model also passes, and the share of failing references it
   also fails.
 
-Below those lines it names each truth control the model did not grade 1 and every passage the
-model put on the other side of 8. Then come the passages furthest from their reference grade, up
-to ten lines in all. It prints no total over all voices.
+Below those lines it names each truth control the model did not grade 1, and every passage the
+model put on the other side of 8, however many there are. The passages furthest from their
+reference grade follow, only while that list has fewer than ten lines. It prints no total over all
+voices.
 
 A model is calibrated when, in every voice scored:
 

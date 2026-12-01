@@ -119,11 +119,26 @@ class Promotion(unittest.TestCase):
         self.assertLessEqual(measure.STRICT_BEFORE_THE_BAR, rules.ALL_RULE_IDS)
 
     def test_hits_from_one_page_count_as_one_source(self):
-        strong = [{**row("a"), "origin": "repo@abc docs/page.md:3"}, {**row("b"), "origin": "repo@abc docs/page.md:9"},
-                  {**row("c", label="pass"), "origin": "repo@abc docs/other.md"}]
+        # The same page at two commits is still one page.
+        strong = [{**row("a"), "origin": "repo@abc1234 docs/page.md:3"}, {**row("b"), "origin": "repo@def5678 docs/page.md:9"},
+                  {**row("c", label="pass"), "origin": "repo@abc1234 docs/other.md"}]
         fired = {"a": ["banned"], "b": ["banned"], "c": []}
         found = {"banned": self.rule("banned")}
         self.assertEqual(measure.evidence(strong, fired, found)["banned"], (2, 1, 1))
+
+    def test_a_page_only_rule_is_quiet_only_on_whole_pages(self):
+        strong = [{**row("p", label="pass"), "origin": "repo docs/a.md"},
+                  {**row("g", label="pass"), "origin": "repo docs/b.md", "kind": "page"}]
+        fired = {"p": [], "g": []}
+        found = {"opening": self.rule("opening")}
+        self.assertEqual(measure.evidence(strong, fired, found)["opening"], (0, 0, 1))
+
+    def test_a_strict_rule_the_set_cannot_measure_cannot_be_promoted(self):
+        table = {"false-claim": {"all": (0, 0, 0)}}
+        found = {"false-claim": self.rule("false-claim")}
+        problems = measure.thresholds(table, found, {})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("no evidence", problems[0])
 
 
 class Faults(unittest.TestCase):
