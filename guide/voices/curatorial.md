@@ -5,8 +5,8 @@ narratives and the Museum site's strings are read by visitors to the 6529 Networ
 standard is the collection pages of MoMA, Tate and the Met: the work first, then facts in a fixed
 order, then a short text that makes one claim from evidence. No text tells the visitor what to feel.
 The Museum's own process appears only where it changes what a work or a public act means: a decision
-page, for one, says how the network voted for a gift. The rules come from two Museum standards:
-section 12, "Editorial voice and style", of the [curatorial publication
+page, for example, says how the 6529 Network voted for a gift. The rules come from two Museum
+standards: section 12, "Editorial voice and style", of the [curatorial publication
 standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/curatorial-publication-standard.md),
 and section 6.3, "Editorial voice", of the [public museum experience
 standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/public-museum-experience-standard.md).
@@ -17,9 +17,9 @@ The core guide holds where these rules do not override it.
 Check every sentence about what a photograph, a video or a generative work shows against the work
 itself, at the exact token or edition, not only against other texts. That covers direction, color,
 people, what happens and for how long. A description the media contradicts is untrue, and an untrue
-statement caps the text at 1. Describe selectively: name the few visual relations that organize the
-work, such as two colors that alternate row by row, and leave out the rest. For a time-based work,
-describe its behavior over time.
+statement caps the judge's grade of the text at 1, on its scale of 1 to 10. Describe selectively:
+name the few visual relations that organize the work, such as two colors that alternate row by row,
+and leave out the rest. For a time-based work, describe its behavior over time.
 
 ## Begin with the subject
 
@@ -37,17 +37,18 @@ sentence-by-sentence inventory. One short sentence may state a judgment outright
 
 ## Verbs that identify action
 
-"Explores", "engages", "interrogates", "reflects" and "speaks to" are useful only when the
-sentence names how. Prefer the operation: cuts, samples, reorders, repeats, withholds, redraws,
-records, accumulates, fails. An evaluative word ("important", "pioneering") comes with the
-evidence that earns it: the exhibition, the collection, the later practice it changed.
+"Explores", "engages", "interrogates", "reflects" and "speaks to" are useful only when the sentence
+names how. Prefer the operation: cuts, samples, reorders, repeats, withholds, redraws, records,
+accumulates, fails. An evaluative word ("important", "pioneering") comes with the evidence that
+earns it: the exhibition that showed the work, the collection that holds it or the later practice it
+changed.
 
 ## Attribute each source of a claim
 
-Artist statement, Museum interpretation, donor account, platform description and technical
-observation carry different authority. Attribute each, and never make an artist's statement carry
-the Museum's judgment or turn platform promotion into artist intent. Do not claim to know an
-intent the artist did not state.
+An artist's statement, the Museum's interpretation, a donor's account, a platform's description and
+a technical observation carry different authority. Attribute each claim to its source. Never let an
+artist's statement stand in for the Museum's judgment, and never present a platform's promotion as
+the artist's intent. Do not claim to know an intent the artist did not state.
 
 ## Write about the work without addressing the visitor
 
@@ -65,16 +66,17 @@ mint date, transfer date, observation date and publication date are different ev
 ## Internal data belongs in the Record section
 
 Internal statuses, field names, file names, IDs, evidence classes and chain data go in the Record
-section at the foot of the page. The prose and the headings above it are written for a visitor, who
-can follow every text there without opening the repository. Research metadata (version, status,
-research cutoff) goes under the essay: "Published 29 November 2026. Research to 1 September 2026."
+section at the foot of the page. Write the prose and the headings above it so that a visitor can
+follow them without opening the repository. Research metadata (version, status, research cutoff)
+goes under the essay: "Published 29 November 2026. Research to 1 September 2026."
 
 ## Strings and their order
 
-- Tombstone, each on its own line:
+- A tombstone gives these facts, each on its own line:
   - the artist, with nationality and dates where known;
   - the *Title* in italics, and the date of the work;
-  - the medium at the level of the artwork, material first, then the token;
+  - the medium of the artwork itself, its material first and the token after it, as in
+    "Photograph; digital image (JPEG), 3,056 × 4,600 px; ERC-721 token on Ethereum";
   - the edition;
   - the object number;
   - the credit line, ending with the year the Museum acquired the work.
@@ -83,17 +85,19 @@ research cutoff) goes under the essay: "Published 29 November 2026. Research to 
   Adopted, Not adopted, Open. Nothing else, and never a sentence.
 - Buttons name the destination or the action: "All works", "Casey Reas", "Read the essay".
 - Browser title: *Title, Artist · 6529 Network Museum* for a work.
-- Alt text: what a sighted visitor sees, starting with the kind of image, with no interpretation.
+- Alt text: what a sighted visitor sees, in up to about 250 characters, starting with the kind of
+  image, with no interpretation and no "image of".
 
 ## Lengths
 
 Section 9.4 of the curatorial publication standard sets two texts for each object that it counts as
-major: a label of about 100 to 200 words and an extended entry. The entry often runs 800 to 1,500
-words for a born-digital work that the standard counts as significant. The label opens on the work,
-makes one claim supported by one fact the metadata cannot give, and ends on the work or on how it
-reached the Museum. The entry goes from looking to making, then to context, then to the work's place
-in the collection. An essay has a thesis in its first paragraph that a knowledgeable reader could
-dispute, and ends on the work, the artist or an open question, never on a slogan.
+major: a label of about 100 to 200 words and an extended entry. For a born-digital work that the
+standard counts as significant, it says the entry often runs 800 to 1,500 words. The label opens on
+the work, makes one claim supported by one fact the metadata cannot give, and ends on the work or on
+how it reached the Museum. The entry describes what the work shows, then how it was made, then its
+context, then its place in the collection. An essay has a thesis in its first paragraph that a
+knowledgeable reader could dispute, and ends on the work, the artist or an open question, never on a
+slogan.
 
 ## Decisions
 
@@ -104,11 +108,11 @@ in this invented example:
 > On 6 November 2026 the 6529 Network voted for the gift; the Museum accepted it on
 > 29 November 2026, when the works arrived.
 
-The Wave where the network voted, the weight of each vote and the vote mechanics come after that
-opening, each explained once. A Wave is a discussion and voting forum on 6529.io. In the Museum
-Wave, each vote is weighted by TDH (Total Days Held), which [6529.io](https://6529.io/network/tdh)
-defines by the art a member holds from The Memes, Gradients and NextGen and how long they have held
-it.
+After that opening, the decision names the Wave where the network voted, then explains once how
+votes were weighted, the threshold the proposal had to reach and how many members voted. A Wave is a
+discussion and voting forum on 6529.io. In the Museum Wave, each vote is weighted by TDH (Total Days
+Held). [6529.io](https://6529.io/network/tdh) defines TDH by two things: the art a member holds from
+The Memes, Gradients and NextGen, and how long they have held it.
 
 ## Spelling, dates and numbers
 

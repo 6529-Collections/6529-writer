@@ -12,7 +12,7 @@ CI fails when that page is stale or a rule fails its threshold.
 | --- | --- |
 | `passages.jsonl` | Passages built by `tools/build_testset.py` from the judge's reviews and from git history |
 | `cases.jsonl` | Cases added by hand, each from a public repository's history |
-| `adjudications.jsonl` | Rulings that a passing passage holds the fault a rule names where the rule hits it, each with who ruled, when, the line and the reason |
+| `adjudications.jsonl` | Rulings that a rule's hit on a passing passage found the fault the rule names, each with who ruled, when, the line and the reason |
 | `guides.jsonl` | Examples that public style guides give as writing to avoid and writing to use, each with its source, page and license |
 | `faults.jsonl` | The faults the judge names in its reasons ("contrast formula", "noun pile"), each with the words that name it and the rules meant to catch it |
 
@@ -33,11 +33,12 @@ CI fails when that page is stale or a rule fails its threshold.
   commits that rewrote pages for the writing rules. These labels are weaker than the judge's,
   because a removed paragraph was not always wrong. The thresholds still rest on them, as on the
   other four strong sources.
-- `case`: four passages from 6529 Provenance, labeled fail before a rewrite and pass after it. Three
-  are quoted from the checker tests of `6529-Collections/6529-provenance-app`: the opening of its
-  design page before and after its rewrite, and its README before the rewrite of 28 November 2026.
-  The fourth, the README's opening and first section after that rewrite, comes from
-  `6529-Collections/6529-provenance` at commit `17c9649`.
+- `case`: four passages from 6529 Provenance, labeled fail before a rewrite and pass after it. All
+  four come from `6529-Collections/6529-provenance`, and the checker tests of
+  `6529-Collections/6529-provenance-app` quote three of them: the opening of its `docs/design.md`
+  before and after a rewrite, and its README before the rewrite of 28 November 2026. The fourth,
+  that README's opening and first section after the rewrite, comes from the repository itself at
+  commit `17c9649`.
 
 Those five sources are the strong ones: the thresholds rest on them. Three more reach the developer
 and interface voices, where the strong sources hold no passage, and add passages in the solidity,
@@ -115,11 +116,11 @@ the rules hit more than a fifth of the examples the guides call right in any voi
 | [18F Content Guide](https://github.com/18F/guides) | 16 | Public domain, with a CC0 1.0 dedication |
 | [Digital.gov plain language guidance](https://digital.gov/guides/plain-language/) and the PlainLanguage.gov archive | 50 | US federal work, free of copyright; the archive also CC0 1.0 |
 
-Contains public sector information licensed under the
-[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-The Google examples are © Google, licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and changed here only as described
-above. Each example keeps the license of its source.
+Contains public sector information licensed under the [Open Government Licence
+v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The Google
+examples are © Google, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The
+only changes to them are the ones made to every example: line breaks joined, links and emphasis made
+plain text, and code put in backticks. Each example keeps the license of its source.
 
 ## Rebuilding the set
 
@@ -135,7 +136,8 @@ same file. It reads:
   `6529-Collections/6529-provenance`, `6529-provenance-app`, `6529seize-frontend`,
   `6529seize-backend` and `6529-stream`.
 
-In a shell other than Bash, join the `--strings` list into one argument.
+The command is written for Bash: a line that ends in `\` continues on the next, so the `--strings`
+list, which runs over four lines, is one argument.
 
 ```bash
 python tools/build_testset.py --reviews REVIEWS --museum MUSEUM \

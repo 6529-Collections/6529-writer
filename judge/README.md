@@ -1,16 +1,18 @@
 # The language judge
 
 The judge is a language model that grades text on [the rubric](rubric.md) with [the grading
-prompt](prompt.md). The prompt gives it the core guide, the guide page for the text's voice, one of
-the six kinds of text the guide sets rules for, and graded examples from the calibration set. The
-checker, `6529-writer check`, finds only what a regular expression can find. The judge also grades
-whether a sentence is true, whether a claim overstates and whether a label reads like a museum's. A
-text passes at 8, and an untrue statement caps it at 1.
+prompt](prompt.md). The guide sets rules for six kinds of text, called voices. The prompt gives the
+model the core guide, the guide page for the text's voice and graded examples from [the calibration
+set](#what-the-calibration-set-holds-and-who-graded-it). The checker, `6529-writer check`, finds
+only what a regular expression can find. The judge also grades whether a sentence is true, whether a
+claim overstates and whether a label reads like a museum's. A text passes at 8, and an untrue
+statement caps it at 1.
 
 6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
 `judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
-the calibration set. None of the three runs a model. A person sends the prompt to a model and checks
-the facts the answer rests on. No CI runs the judge, and neither does the 6529 review bot. Under [a
+the calibration set. A person runs the judge by sending the prompt to a model and checking the facts
+the answer rests on. None of the three commands runs a model, and no CI runs the judge. The 6529
+review bot, which posts reviews on 6529 pull requests, does not run it either. Under [a
 proposal](../docs/judge-integration.md), the bot would load these files from a pinned release, grade
 the text a pull request changes and post the grade with replacements. The rubric, the prompt and the
 calibration set change only in a 6529 Writer release, so a repository that pins a release pins those
@@ -150,13 +152,14 @@ calibrated model must give it 1. There are four:
 - a technical README that says a deploy helper runs from anywhere in the repository, where the
   helper stops outside three named folders.
 
-`tools/build_calibration.py` takes the judge's curatorial review passages graded 2 to 7, and as
-passing texts the shortest whole pages it graded 8 or 9. It leaves out the 17 passages the judge
-graded 1. Of those grades, 14 rest on a record, a page or a video the set does not hold. The judge's
-reasons for the other 3 name a placeholder left in the text, which the passage itself shows. The set
-does hold three curatorial passages graded 1, and each reached that grade through a ruling. Two are
-truth controls. The third has no context, so it is scored but is not a truth control: its grade
-rests on three `[fact: ...]` placeholders the passage itself shows.
+`tools/build_calibration.py` builds the curatorial passages from the judge's reviews. It takes the
+passages the judge quoted and graded 2 to 7 and, as passing texts, the shortest whole pages the
+judge graded 8 or 9. It leaves out all 17 passages the judge graded 1, because a grade of 1 usually
+rests on something outside the passage. For 14 of them, that is a record, a page or a video the set
+does not hold. The judge's reasons for the other 3 name a placeholder the passage itself shows, and
+the builder leaves them out with the rest. Three curatorial passages in the set are graded 1, each
+by a ruling. Two are truth controls. The third has no context, so it is scored but is not a truth
+control: its grade rests on three `[fact: ...]` placeholders the passage itself shows.
 
 Prompt examples are passages marked `example`. They are never scored, so a model is not graded on
 a passage its prompt already showed it.
