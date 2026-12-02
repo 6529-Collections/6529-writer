@@ -6,18 +6,11 @@ public style guides. Each passage and example is labeled pass or fail. Each is i
 voices of the [6529 Writer guide](../guide/core.md), such as curatorial or developer, and that
 voice's rules apply to it. `tools/measure.py` measures the rules of the checker, `6529-writer
 check`, against the set. Each rule has a precision threshold: the largest share of its hits allowed
-to count as false. A hit on passing text counts as false unless a ruling found the rule's fault
-there. The thresholds rest only on the five [strong sources](#the-strong-sources), whose labels come
-from the judge's grades, from rewrites made for the guide's rules, and from the maintainers who
-confirm a case. `python tools/measure.py --write` writes the results to
-[docs/precision.md](../docs/precision.md); CI fails when that page is stale or a rule fails its
-threshold.
-
-Two parties make the rulings the measurement uses: on a calibration passage whose two grades
-disagree, and on whether passing text that a rule hit holds the rule's fault. One is the
-repository's owner, punk6529 on GitHub. The other is the maintaining agent, the Claude agent that
-keeps the repository for the owner. In `adjudications.jsonl` and the files of `judge/calibration/`,
-the agent goes by "6529 Writer", which is also the project's name.
+to [count as false](#how-a-hit-is-counted). The thresholds rest only on the five [strong
+sources](#the-strong-sources), whose labels come from the judge's grades, from rewrites made for the
+guide's rules, and from the maintainers who confirm a case. `python tools/measure.py --write` writes
+the results to [docs/precision.md](../docs/precision.md); CI fails when that page is stale or a rule
+fails its threshold.
 
 ## The files
 
@@ -47,11 +40,12 @@ the agent goes by "6529 Writer", which is also the project's name.
   fail label can mark text the judge would pass. The thresholds still rest on them, as on the other
   four strong sources.
 - `case`: a passage added by hand, labeled by the maintainer who confirms it. Release 0.9.0 holds
-  four, from `6529-Collections/6529-provenance`, labeled fail before a rewrite and pass after it.
-  They are the opening of its `docs/design.md` before and after a rewrite, its README before the
-  rewrite of 28 November 2026, and that README's opening and first section after it. The first three
-  are taken from `tools/test_check_writing.py` in `6529-Collections/6529-provenance-app`, whose
-  tests quote them. The fourth is taken from `6529-Collections/6529-provenance` at commit `17c9649`.
+  four, from `6529-Collections/6529-provenance`: the opening of its `docs/design.md` before and
+  after a rewrite, its README before the rewrite of 28 November 2026, and that README's opening and
+  first section after it. Each text from before a rewrite is labeled fail, and each from after it
+  pass. The first three are taken from `tools/test_check_writing.py` in
+  `6529-Collections/6529-provenance-app`, whose tests quote them. The fourth is taken from
+  `6529-Collections/6529-provenance` at commit `17c9649`.
 
 ## The rewrite sources
 
@@ -79,10 +73,10 @@ says they improved the writing, and each labels the old text fail and the new te
   voice. The measurement reads each one as a string, so the rules that read a whole page, such as
   `opening`, skip it.
 
-Those commits followed each repository's own conventions, not the 6529 Writer guide, so a commit's
-new text can keep a fault the guide names. The precision page reports their passages under "Other
-evidence". The set leaves out feature commits, renames and restored wording, because there the old
-text was not worse writing.
+Those commits followed each repository's own conventions, so a commit's new text can keep a fault
+the 6529 Writer guide names. The precision page reports their passages under "Other evidence". The
+set leaves out feature commits, renames and restored wording, because there the old text was not
+worse writing.
 
 ## Licenses
 
@@ -145,12 +139,12 @@ plain text, and code put in backticks. Each example keeps the license of its sou
 ## Rebuilding the set
 
 `tools/build_testset.py` rebuilds `passages.jsonl`, and a rebuild with the same inputs gives the
-same file. It reads these inputs, which the command below names in capitals:
+same file. It reads these inputs, which the build command names in capitals:
 
 - `REVIEWS`, the folder of the judge's review files, one Markdown review per file. It is not
-  published: the maintaining agent keeps it outside this repository. A build without it is partial
-  and writes only outside a git working tree, so it cannot replace `passages.jsonl`. The builder
-  skips a file named `judge-brief.md`, which holds no review.
+  published, and this repository does not hold it. A build without it is partial and writes only
+  outside a git working tree, so it cannot replace `passages.jsonl`. The builder skips a file named
+  `judge-brief.md`, which holds no review.
 - `MUSEUM`, a clone of `6529-Collections/6529networkmuseum` that holds each reviewed pull request's
   head: `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'` fetches them.
 - `PROVENANCE`, `PROVENANCE_APP`, `FRONTEND`, `BACKEND` and `STREAM`, clones of
@@ -190,10 +184,13 @@ page's opening, such as `opening`, run on whole pages only, never on a passage c
 of one. Each passage keeps the path of its file, so a rule that treats a README differently sees the
 name.
 
-`tools/measure.py` counts a ruling only when it names a passing passage, a rule that hits it, the
-verdict "fault", who ruled, the date, the line and the reason. The owner delegated the four rulings
-in `adjudications.jsonl` to the maintaining agent, which made them. No person has ruled on these
-four, and each ruling says so.
+Two parties make the rulings the measurement uses: the repository's owner, punk6529 on GitHub, and
+the maintaining agent, the Claude agent that keeps the repository for the owner. In
+`adjudications.jsonl` and the files of `judge/calibration/`, the agent goes by "6529 Writer", which
+is also the project's name. `tools/measure.py` counts a ruling only when it names a passing passage,
+a rule that hits it, the verdict "fault", who ruled, the date, the line and the reason. The owner
+delegated the four rulings in `adjudications.jsonl` to the maintaining agent, which made them. No
+person has ruled on these four, and each ruling says so.
 
 ## The faults the judge named
 
@@ -222,21 +219,22 @@ covers is listed as a gap. The maintaining agent made the map by reading the jud
 
 ## The calibration passages
 
-`tools/measure.py` also reads the language judge's calibration passages,
-`judge/calibration/passages.jsonl`, in every voice but curatorial, whose calibration passages
-`tools/build_calibration.py` takes from this set's `passages.jsonl`. The maintaining agent graded
-them on rubric 1.0, for the owner. Codex, OpenAI's coding agent, and Claude agents then graded them
-a second time. The measurement reads only the agreed passages: those whose second grade did not
-dispute the first, or that a ruling settled. A grade under 8 counts as fail. The measurement reads a
-passage that is one interface or log string as a string, and leaves out commit messages, because it
-does not run the commit-message check. The precision page reports these passages under "Other
-evidence".
+`tools/measure.py` also reads the language judge's
+[calibration passages](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it),
+`judge/calibration/passages.jsonl`, in every voice but curatorial. `tools/build_calibration.py`
+takes the curatorial calibration passages from this set's `passages.jsonl`, so the measurement
+reads them as test set passages.
 
-Across the whole calibration set, curatorial passages included, the owner made 22 rulings and the
-maintaining agent 11, and `judge/calibration/rulings.jsonl` holds each with its evidence. No person
-has reviewed the maintaining agent's rulings, or its grades on the passages the owner did not rule
-on. [The judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) gives
-how often the two grades agreed.
+The maintaining agent graded the other 107 on rubric 1.0, for the owner. Codex, OpenAI's coding
+agent, gave second opinions on 20 of them, and the owner ruled on the 10 it disputed. Claude agents
+then graded the other 97 again, blind, and the maintaining agent ruled on the 10 they disputed.
+`judge/calibration/rulings.jsonl` holds each ruling with its evidence. No person has reviewed the
+maintaining agent's rulings, or its grades on the passages the owner did not rule on.
+
+The measurement reads only the agreed passages: those whose second grade did not dispute the
+first, or that a ruling settled. A grade under 8 counts as fail. It reads a passage that is one
+interface or log string as a string, and leaves out commit messages, because it does not run the
+commit-message check. The precision page reports these passages under "Other evidence".
 
 ## Measuring text from repositories that are not public
 
@@ -261,9 +259,9 @@ The builder writes the output to a new file and then moves it onto the output pa
 path that is a hard link to a tracked file never changes that file.
 
 With `--extra`, the measurement prints counts to the terminal only, with no passage text or ID. It
-keys each row by its file and line, and a row it cannot use stops the run with the file, the line
-and the field. It refuses `--write`, `--check` and `--false`, so the measurement writes nothing from
-that file to any file. A file named with `--extra` that does not exist stops the run with exit
+keys each passage by its file and line, and a line it cannot use stops the run with the file, the
+line and the field. It refuses `--write`, `--check` and `--false`, so the measurement writes nothing
+from that file to any file. A file named with `--extra` that does not exist stops the run with exit
 status 2.
 
 The tests in `tests/test_review_fixes.py` (`PrivateText`) and `tests/test_measurement_integrity.py`
@@ -285,6 +283,5 @@ alarm or a missed fault, make it a case:
    so its label is `fail`.
 3. Run `python tools/measure.py --write`. It rewrites `docs/precision.md` and exits 0 when every
    rule meets its threshold. When a rule now breaks a threshold, it names the rule under `threshold
-   failures:` and exits 1, and CI fails. Fix the rule in the same pull request, or change its status
-   as [the thresholds](../docs/precision.md#thresholds) set out.
+   failures:` and exits 1, and CI fails. Fix the rule in the same pull request.
 4. Commit `cases.jsonl` with the rewritten `docs/precision.md`.
