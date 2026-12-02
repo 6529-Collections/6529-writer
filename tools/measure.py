@@ -163,6 +163,18 @@ def calibration_rows() -> list[dict]:
     return out
 
 
+def second_grades() -> dict[str, int]:
+    """Outside the curatorial voice: the passages, the second opinions by Codex and by Claude agents,
+    and the rulings by the owner and by the maintaining agent, as judge/calibration/ records them."""
+    rows = [c for c in load(CALIBRATION) if c["voice"] != "curatorial"]
+    ids = {c["id"] for c in rows}
+    rulings = [r for r in load(CALIBRATION.parent / "rulings.jsonl") if r["id"] in ids]
+    by = lambda prefix: sum(1 for c in rows if any(o["grader"].startswith(prefix) for o in c.get("opinions", [])))
+    owner = sum(1 for r in rulings if "punk6529" in r["graded_by"])
+    return {"passages": len(rows), "codex": by("Codex"), "claude": by("Claude"),
+            "owner": owner, "agent": len(rulings) - owner}
+
+
 def hits_of(r: dict, checker: Checker) -> list[dict]:
     """The checker's hits on one passage, read the way the measurement reads it."""
     if r["kind"] == "string":
@@ -259,16 +271,9 @@ def render_recall(faults, named, fired, unmatched: int = 0, failing: int = 0) ->
     lines = [
         "## The faults the judge named",
         "",
-        "Each review gives the judge's reason for a failing passage, such as \"contrast formula; noun",
-        "pile\". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the",
-        "rules meant to catch each fault. Caught counts the failing passages where one of those rules",
-        "hits; recall is caught over named. The judge names the faults that lowered a grade most and",
-        "leaves out smaller ones, so a rule's other hits are not counted against it here. Rules that read a",
-        "whole page, such as `opening`, run on whole pages only, and a review quotes an excerpt, so the",
-        "faults only those rules catch show a low recall. A fault with no rule is a gap: the judge grades",
-        "it, and no expression finds it. One reason often names several faults, so the Named column counts",
-        "a passage once per fault it names and does not sum to the number of passages. Every review in the",
-        "set is curatorial.",
+        *textwrap.wrap(
+            'Each review gives the judge\'s reason for a failing passage, such as "contrast formula; noun pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the rules meant to catch each fault. Caught counts the failing passages where one of those rules hits, and recall is Caught divided by Named. The judge names the faults that lowered a grade most and leaves out smaller ones, so a rule\'s other hits are not counted against it here. Rules that read a whole page, such as `opening`, run on whole pages only, and a review quotes an excerpt, so the faults only those rules catch show a low recall. A fault with no rule is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so the Named column counts a passage once per fault it names and does not sum to the number of passages. Every review in the set is curatorial.',
+            width=100, break_long_words=False, break_on_hyphens=False),
         "",
         "| Fault the judge named | Named | Caught | Recall | Rules | Pattern |",
         "| --- | --- | --- | --- | --- | --- |",
@@ -366,6 +371,7 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
     lines += [""] + list(recall_lines)
     if other is not None:
         calibration, rewrites, guides, coverage = other
+        sg = second_grades()
         lines += [
             "## Other evidence",
             "",
@@ -374,19 +380,23 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
             "and the public style guides' examples, in [Public style guides](#public-style-guides). None of",
             "them counts toward a threshold.",
             "",
-            "The maintaining agent, the Claude agent that keeps this repository and signs its grades as",
-            "\"6529 Writer\", graded the calibration passages on rubric 1.0 for the repository's owner,",
-            "punk6529. Codex, OpenAI's coding agent, gave second opinions on some of them, and the owner ruled",
-            "on each it disputed. Claude agents then graded the rest again, blind, and the maintaining agent",
-            "ruled on each they disputed. No person has reviewed the agent's rulings, or its grades on the",
-            "passages the owner did not rule on.",
+            *textwrap.wrap(
+                f"The maintaining agent, the Claude agent that keeps this repository and signs its grades as "
+                f"\"6529 Writer\", graded the {sg['passages']} calibration passages outside the curatorial "
+                f"voice on rubric 1.0 for the repository's owner, punk6529. Codex, OpenAI's coding agent, gave "
+                f"second opinions on {sg['codex']} of them, and the owner ruled on the {sg['owner']} it "
+                f"disputed. Claude agents then graded again, blind, every passage the owner had not ruled on, "
+                f"{sg['claude']} in all, and the maintaining agent ruled on the {sg['agent']} they disputed. "
+                f"No person has reviewed the agent's rulings, or its grades on the passages the owner did not "
+                f"rule on.",
+                width=100, break_long_words=False, break_on_hyphens=False),
             "",
             "The rewritten passages are the `rewrites`, `strings` and `comments` sources. They come from commits",
             "in other public 6529 repositories whose subject says they improved the writing. They are README and",
             "docs paragraphs, interface strings in the frontend's message files, and code comments. The old text",
             "counts as failing and the new text as passing. Those commits followed each repository's own",
             "conventions, so the new text can keep a fault the 6529 Writer guide names. A low number in these",
-            "columns asks a person to read its hits, and no rule's status rests on it.",
+            "columns is a reason for a person to read the rule's hits there, and no rule's status rests on it.",
             "",
             "Each column reads these passages:",
             "",

@@ -109,16 +109,15 @@ cases.
 
 ## The faults the judge named
 
-Each review gives the judge's reason for a failing passage, such as "contrast formula; noun
-pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the
-rules meant to catch each fault. Caught counts the failing passages where one of those rules
-hits; recall is caught over named. The judge names the faults that lowered a grade most and
-leaves out smaller ones, so a rule's other hits are not counted against it here. Rules that read a
-whole page, such as `opening`, run on whole pages only, and a review quotes an excerpt, so the
-faults only those rules catch show a low recall. A fault with no rule is a gap: the judge grades
-it, and no expression finds it. One reason often names several faults, so the Named column counts
-a passage once per fault it names and does not sum to the number of passages. Every review in the
-set is curatorial.
+Each review gives the judge's reason for a failing passage, such as "contrast formula; noun pile".
+[testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the rules meant
+to catch each fault. Caught counts the failing passages where one of those rules hits, and recall is
+Caught divided by Named. The judge names the faults that lowered a grade most and leaves out smaller
+ones, so a rule's other hits are not counted against it here. Rules that read a whole page, such as
+`opening`, run on whole pages only, and a review quotes an excerpt, so the faults only those rules
+catch show a low recall. A fault with no rule is a gap: the judge grades it, and no rule finds it.
+One reason often names several faults, so the Named column counts a passage once per fault it names
+and does not sum to the number of passages. Every review in the set is curatorial.
 
 | Fault the judge named | Named | Caught | Recall | Rules | Pattern |
 | --- | --- | --- | --- | --- | --- |
@@ -164,19 +163,19 @@ evidence cover those voices: the calibration passages, the passages other reposi
 and the public style guides' examples, in [Public style guides](#public-style-guides). None of
 them counts toward a threshold.
 
-The maintaining agent, the Claude agent that keeps this repository and signs its grades as
-"6529 Writer", graded the calibration passages on rubric 1.0 for the repository's owner,
-punk6529. Codex, OpenAI's coding agent, gave second opinions on some of them, and the owner ruled
-on each it disputed. Claude agents then graded the rest again, blind, and the maintaining agent
-ruled on each they disputed. No person has reviewed the agent's rulings, or its grades on the
-passages the owner did not rule on.
+The maintaining agent, the Claude agent that keeps this repository and signs its grades as "6529
+Writer", graded the 107 calibration passages outside the curatorial voice on rubric 1.0 for the
+repository's owner, punk6529. Codex, OpenAI's coding agent, gave second opinions on 20 of them, and
+the owner ruled on the 10 it disputed. Claude agents then graded again, blind, every passage the
+owner had not ruled on, 97 in all, and the maintaining agent ruled on the 10 they disputed. No
+person has reviewed the agent's rulings, or its grades on the passages the owner did not rule on.
 
 The rewritten passages are the `rewrites`, `strings` and `comments` sources. They come from commits
 in other public 6529 repositories whose subject says they improved the writing. They are README and
 docs paragraphs, interface strings in the frontend's message files, and code comments. The old text
 counts as failing and the new text as passing. Those commits followed each repository's own
 conventions, so the new text can keep a fault the 6529 Writer guide names. A low number in these
-columns asks a person to read its hits, and no rule's status rests on it.
+columns is a reason for a person to read the rule's hits there, and no rule's status rests on it.
 
 Each column reads these passages:
 
