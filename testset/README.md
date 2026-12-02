@@ -6,16 +6,18 @@ public style guides. Each passage and example is labeled pass or fail. Each is i
 voices of the [6529 Writer guide](../guide/core.md), such as curatorial or developer, and that
 voice's rules apply to it. `tools/measure.py` measures the rules of the checker, `6529-writer
 check`, against the set. Each rule has a precision threshold: the largest share of its hits allowed
-on passing text. The thresholds rest only on the five [strong sources](#the-strong-sources), whose
-labels come from the judge's grades, from rewrites made for the guide's rules, and from the
-maintainers who confirm a case. `python tools/measure.py --write` writes the results to
+to count as false. A hit on passing text counts as false unless a ruling found the rule's fault
+there. The thresholds rest only on the five [strong sources](#the-strong-sources), whose labels come
+from the judge's grades, from rewrites made for the guide's rules, and from the maintainers who
+confirm a case. `python tools/measure.py --write` writes the results to
 [docs/precision.md](../docs/precision.md); CI fails when that page is stale or a rule fails its
 threshold.
 
-Two parties rule on a disputed grade, and on whether passing text that a rule hit has the fault the
-rule names. One is the repository's owner, punk6529 on GitHub. The other is the maintaining agent,
-the Claude agent that keeps the repository for the owner. In `adjudications.jsonl` and the files of
-`judge/calibration/`, the agent goes by "6529 Writer", which is also the project's name.
+Two parties make the rulings the measurement uses: on a calibration passage whose two grades
+disagree, and on whether passing text that a rule hit holds the rule's fault. One is the
+repository's owner, punk6529 on GitHub. The other is the maintaining agent, the Claude agent that
+keeps the repository for the owner. In `adjudications.jsonl` and the files of `judge/calibration/`,
+the agent goes by "6529 Writer", which is also the project's name.
 
 ## The files
 
@@ -213,27 +215,28 @@ covers is listed as a gap. The maintaining agent made the map by reading the jud
   [calibration passages](#the-calibration-passages) hold developer, editorial and interface
   passages. The editorial voice's only evidence is its calibration passages and the public style
   guides' editorial examples: in release 0.9.0, 20 calibration passages (14 fail, 6 pass) and 107
-  examples (46 fail, 61 pass). The editorial row of the voice table in
-  [docs/precision.md](../docs/precision.md) gives the current total of the two.
-- The rules `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` need a
-  repository's config, a commit message or a whole file; [docs/precision.md](../docs/precision.md)
-  marks them "not measured".
+  examples (46 fail, 61 pass).
+- The rules `glossary`, `false-claim`, `commit-subject`, `opt-out` and `unreadable` are not
+  measured: they need a repository's config, a commit message or a whole file, which the set does
+  not hold.
 
 ## The calibration passages
 
 `tools/measure.py` also reads the language judge's calibration passages,
-`judge/calibration/passages.jsonl`, in every voice but curatorial, whose passages already come from
-this set. The maintaining agent graded them on rubric 1.0, for the owner, and Codex and Claude
-agents graded them a second time. The measurement reads only the agreed passages: those whose second
-grade did not dispute the first, or that a ruling settled. A grade under 8 counts as fail. The
-measurement reads a passage that is one interface or log string as a string, and leaves out commit
-messages, because it does not run the commit-message check. The precision page reports these
-passages under "Other evidence".
+`judge/calibration/passages.jsonl`, in every voice but curatorial, whose calibration passages
+`tools/build_calibration.py` takes from this set's `passages.jsonl`. The maintaining agent graded
+them on rubric 1.0, for the owner. Codex, OpenAI's coding agent, and Claude agents then graded them
+a second time. The measurement reads only the agreed passages: those whose second grade did not
+dispute the first, or that a ruling settled. A grade under 8 counts as fail. The measurement reads a
+passage that is one interface or log string as a string, and leaves out commit messages, because it
+does not run the commit-message check. The precision page reports these passages under "Other
+evidence".
 
-[The judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) says how
-often the two grades agreed. Where they disagreed, the owner ruled on 22 passages and the
-maintaining agent on 11; `judge/calibration/rulings.jsonl` holds each ruling. No person has reviewed
-the maintaining agent's rulings, or its grades on the passages the owner did not rule on.
+Across the whole calibration set, curatorial passages included, the owner made 22 rulings and the
+maintaining agent 11, and `judge/calibration/rulings.jsonl` holds each with its evidence. No person
+has reviewed the maintaining agent's rulings, or its grades on the passages the owner did not rule
+on. [The judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) gives
+how often the two grades agreed.
 
 ## Measuring text from repositories that are not public
 
