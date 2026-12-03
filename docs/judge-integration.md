@@ -12,9 +12,11 @@ These facts about the bot hold at its commit `2df909c317`, of 6 November 2026:
 - The review kinds are the `REVIEW_KINDS` list in `src/github-webhook.cjs`. It has no language
   kind.
 - A repository opts in through `.github/6529bot.yml`, which the bot reads from the pull request's
-  base ref. The file's `reviewKinds.allowed` key lists the kinds the repository allows.
-  `src/repository-config.cjs` accepts only kinds in `REVIEW_KINDS` there, and a file without the
-  key allows all of them. The same module rejects a top-level key it does not know.
+  base ref. Its `reviewKinds` key holds three lists. `allowed` names the kinds the repository
+  allows. `initial` names the kinds the bot runs when a pull request is opened, reopened or marked
+  ready for review, and `followup` the kinds it runs when a push updates the branch.
+  `src/repository-config.cjs` accepts only kinds in `REVIEW_KINDS` there, and a file without the key
+  allows all of them. The same module rejects a top-level key it does not know.
 - `buildComment` in `src/review-bot.cjs` writes each review comment, opening with a
   `<!-- 6529-review-bot:{...} -->` marker whose JSON holds `version`, `marker`, `kind`, `lane`,
   `provider`, `model`, `headSha`, `repo`, `pr` and the change's size. `extractReviewHistory` reads
@@ -24,6 +26,11 @@ These facts about the bot hold at its commit `2df909c317`, of 6 November 2026:
   The App cannot set a commit status.
 - The webhook handles the pull request actions `opened`, `synchronize`, `reopened` and
   `ready_for_review`. It does not handle `edited`.
+- The admission policy decides whether an event starts a review. In a public repository, only a
+  trusted actor's event starts one: a member of the organization, a member of a trusted
+  organization or team, or a person with write permission or more. The bot skips automatic
+  events on a draft pull request; a trusted comment command such as `/6529bot review general`
+  can still start a review of a draft.
 - The bot's operator runs its central App and maintains its central config: the settings every
   repository shares, including the models the bot is allowed to call and its budget caps. A
   repository's config can narrow that policy, and cannot add a model or raise a cap.
@@ -61,13 +68,13 @@ language:
   media: records/**/media/**
 ```
 
-Under `reviewKinds`, `initial` lists the kinds the bot runs when a pull request is opened, reopened
-or marked ready for review. `followup` lists the kinds it runs when a push updates the pull
-request's branch. `writer` is a 6529 Writer release tag. `config` is the repository's 6529 Writer
-config, which already maps paths and JSON fields to voices. `sources` are the records the text must
-agree with; with each text it grades, the pass sends the sources that text names. `media` is where
-the works the text describes live; the pass sends their images, or frames from a video, to the model
-as image inputs. The proposal sets no rule yet for a source or media file that no text names.
+The proposal adds `language` to the `initial` and `followup` lists, and adds the `writer`, `config`,
+`sources` and `media` keys. `writer` is a 6529 Writer release tag. `config` is the repository's 6529
+Writer config, which already maps paths and JSON fields to voices. `sources` are the records the
+text must agree with. A text names a source when it links to the file or gives its path, and with
+each text it grades, the pass sends the sources that text names. `media` is where the works the text
+describes live; the pass sends their images, or frames from a video, to the model as image inputs.
+The proposal sets no rule yet for a source or media file that no text names.
 
 ## Loading the judge at a pinned release
 
@@ -103,7 +110,8 @@ differently.
 
 The pass reads the pull request's diff and keeps:
 
-- Markdown files the config includes and does not freeze, with each file's voice;
+- Markdown files the config includes and does not list under `frozen`, the pages it leaves
+  unchecked, with each file's voice;
 - JSON files the config names under `json`, with the changed string fields and their voices;
 - the pull request's title and description, each as one text with the ID `pr:title` or
   `pr:body`, in the developer voice, whose page covers commit messages and pull request
@@ -176,12 +184,15 @@ its current permissions on that account, and the pass cannot set the status ther
 | Over the budget cap | error | "over the budget: not graded" |
 | The pass did not run | error | the reason, in one line |
 
-The status is for one snapshot: the head commit, with the title and description as they were
-when the pass started. The pass makes one call per voice, so a snapshot has one validated answer
-for each voice in it. The status is `success` only when every voice has its answer and every text
-the pass found in the snapshot has a grade of 8 or above. A push sets the status back to `pending`
-until the new grades are in. So does an edit of the title or description, which keeps the same
-head commit; for that, the proposal has the webhook handle the `edited` action as well.
+The status is for one snapshot: the head commit, with the title and description as they were when
+the pass started. The pass makes one call per voice, so a snapshot has one validated answer for each
+voice in it. Runs of one model grade an unchanged text differently, so a text near 8 can pass one
+run and fail the next. The release checklist takes the median of three runs for that reason; the
+proposal keeps the bot at one run per voice. The status is `success` only when every voice has its
+answer and every text the pass found in the snapshot has a grade of 8 or above. A push sets the
+status back to `pending` until the new grades are in. So does an edit of the title or description,
+which keeps the same head commit; for that, the proposal has the webhook handle the `edited` action
+as well.
 
 Two passes can run on the same head commit when the title or description changes during a pass.
 Before it posts the comment or sets the status, a pass reads the head commit, title and description
@@ -208,13 +219,10 @@ rule too. A person who can edit the ruleset can still change the list.
 
 ## Cost and admission
 
-The pass uses the bot's existing budget caps and its admission policy, which decides whether an
-event starts a review. By default, in a public repository, only a trusted person's action starts
-one, such as opening a pull request or posting a comment command. A trusted person is a member of
-the organization that owns the repository, or a person with write permission on it. A pull request
-that changes no text the config includes and no file under `sources` or `media` still has its
-title and description to grade. Every pass therefore makes at least one call to the model, in the
-developer voice. A draft pull request is graded only on a comment command, `/6529bot language`.
+The pass uses the bot's existing budget caps and admission policy. A pull request that changes no
+text the config includes and no file under `sources` or `media` still has its title and description
+to grade. Every pass therefore makes at least one call to the model, in the developer voice. A draft
+pull request is graded only when a trusted person posts `/6529bot review language`.
 
 ## Edits and approvals
 

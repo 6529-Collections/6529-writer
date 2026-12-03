@@ -17,12 +17,16 @@ one under its own heading.
 
 ## Steps
 
+Only a maintainer can create a release tag, so a maintainer runs these steps, in a clone with
+Python 3.10 or later and git.
+
 1. On a branch, set the version in `src/writer6529/__init__.py` and in every place a consumer
    copies it from. `tests/test_release.py` lists them, and fails until all of them agree:
    - the rubric's first paragraph, `judge/README.md` and `SECURITY.md`;
    - the action references in `.github/workflows/writing.yml` and `required-writing.yml`;
    - the README, and `docs/ci.md` (workflow, action, install line and pre-commit `rev`);
-   - `docs/org-ruleset.md`, `docs/judge-integration.md` and the tag commands in step 6;
+   - `docs/org-ruleset.md`, `docs/judge-integration.md`, the tag commands in step 6 and the
+     install line in step 8;
    - the false-alarm issue template.
 
    The changelog keeps the old versions: it is history.
@@ -53,15 +57,16 @@ one under its own heading.
         skills/6529-writer/SKILL.md
       ```
 
-   4. A page passes when the median of its three grades is 8 or more. Two runs of the same model
-      can grade an unchanged page a point or two apart, so one grade decides nothing. Fix each page
-      whose median is below 8, and grade it three times again.
-5. Open a pull request, with the three grades of each page from step 4 and the model that gave
-   them in its description. Its required checks are `checks`, `python 3.10`, `package` and `DCO`.
-   The `checks` job runs the action from the candidate checkout; `python 3.10` runs the tests, and
-   `package` installs the package and runs the command from outside the checkout. The
-   `Writing (required)` workflow skips this repository: it calls the action at the new tag, which
-   does not exist until the pull request merges.
+   4. A page passes when the median of its three grades is 8 or more. Runs of one model grade an
+      unchanged page differently: three runs graded one page 8, 9 and then 7. One grade therefore
+      decides nothing. Fix each page whose median is below 8, and grade it three times again.
+5. Open a pull request, with the three grades of each page from step 4 and the model that gave them
+   in its description. Its required checks are `checks`, `python 3.10`, `package` and `DCO`, which
+   checks that every commit is [signed off](../CONTRIBUTING.md#sign-your-work). The `checks` job
+   runs the action from the pull request's checkout; `python 3.10` runs the tests, and `package`
+   installs the package and runs the command from outside the checkout. The `Writing (required)`
+   workflow skips this repository: it calls the action at the new tag, which does not exist until
+   the pull request merges.
 6. When it merges, fetch `main` and tag the commit the merge made there, then push the tag. Put
    that commit's SHA in place of `MERGE_COMMIT`:
 
@@ -72,13 +77,21 @@ one under its own heading.
    ```
 
 7. Create the GitHub release from the tag, with the changelog entry as its notes.
-8. Smoke-test the published tag from outside this checkout. Install it into a fresh environment with
-   `pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"`, then run `6529-writer
-   --version` and `6529-writer check` on a page. The tag works when `--version` prints `6529-writer`
-   and the new version, and the check prints a count line, such as `0 hits in 0 of 1 files`. Exit
-   status 2 means a usage, config or git error, or a named file that is missing, that the system
-   refuses to read, or that links out of the repository. Run the CI workflow on `main` once more: it
-   runs the action from the merged commit.
+8. Smoke-test the published tag from outside this checkout:
+   1. Create a fresh environment and install the tag:
+
+      ```bash
+      python -m venv smoke && smoke/bin/pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"
+      ```
+
+   2. Run `smoke/bin/6529-writer --version`. It prints `6529-writer` and the new version.
+   3. In a clone of any repository, run `6529-writer check README.md` with that environment's
+      command. It prints a count line, such as `0 hits in 0 of 1 files`. Exit status 2 means a
+      usage, config or git error, or a named file that is missing, that the system refuses to read,
+      or that links out of the repository. The error message names the cause: fix it and run the
+      check again.
+   4. Run the `CI` workflow on `main` once more, from the repository's Actions tab. It runs the
+      action from the merged commit.
 
 The repository's tag rulesets keep a release tag from being moved or deleted, with no bypass, and
 let only maintainers create one. Anyone with admin access to the repository can still edit or
@@ -91,8 +104,9 @@ tag, and nothing downstream can verify a signature on it.
 A flagged rule can become strict once it meets all three conditions:
 
 - It clears the strict threshold in [precision.md](precision.md#thresholds): at most 10% of its hits
-  counted as false, rounded down. A hit on passing text counts as true when a ruling found the
-  rule's fault there ([how a hit is counted](../testset/README.md#how-a-hit-is-counted)).
+  counted as false, with that 10% rounded down to a whole number of hits. A hit on passing text
+  counts as true when a ruling found the rule's fault there, as [the test set's
+  README](../testset/README.md#how-a-hit-is-counted) sets out.
 - It has run on real pull requests for at least one release.
 - It has evidence in the test set's strong sources: the judge's reviews, replacements and graded
   pages, the 6529 Provenance commits that rewrote pages for these rules, and the hand-made cases.
@@ -100,10 +114,10 @@ A flagged rule can become strict once it meets all three conditions:
   and at least 5 passing passages in its voices that it stays quiet on. A rule with no hits clears
   the threshold, so the threshold alone says nothing about it.
 
-`python tools/measure.py --check` fails a strict rule below that evidence bar, and a strict rule the
-test set cannot measure. The rules that were strict when 6529 Writer 0.9.0 set the bar keep their
-status. The check exempts them from both, including the three the test set cannot measure, and
-[precision.md](precision.md#thresholds) lists those that fall short of it.
+`python tools/measure.py --check` fails a strict rule that lacks the evidence the third condition
+asks for, and a strict rule the test set cannot measure. The rules that were strict when 6529 Writer
+0.9.0 set the bar keep their status. The check exempts them from both, including the three the test
+set cannot measure, and [precision.md](precision.md#thresholds) lists those that fall short of it.
 
 To promote a rule, change its pattern page's status line, regenerate the table with
 `python tools/measure.py --write`, and name the promotion in the changelog.
