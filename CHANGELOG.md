@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.9.0 (2026-12-01)
+## 0.9.0 (2026-12-03)
 
 The owner's answers to Codex's two open design questions: how much evidence a strict rule needs, and
 how many references a voice needs before a model can be called calibrated in it.
@@ -21,6 +21,11 @@ how many references a voice needs before a model can be called calibrated in it.
 - The release checklist grades these pages with the judge before every release. Each page is
   graded three times, in three fresh sessions, and passes when the median grade is 8 or more:
   three runs of one model graded an unchanged page 8, 9 and then 7.
+- 20 of the 22 pages reach a median of 8. Two stay at a median of 7, and the owner chose to ship
+  them: `testset/README.md` and `docs/precision.md`, both long reference pages with no untrue
+  statement. Each run named small faults, such as a term used before it is defined, and fixing them
+  moved the next run's notes to other lines, over 11 rounds for the first page and 4 for the second.
+  The pull request for this release lists each page's three grades and the commit they graded.
 - Correction to 0.7.0: its changelog says 6529 Writer's first grade won 4 of the owner's 22
   rulings. One of the 4 kept the language judge's grade, so the passage's first grade won 4.
 
