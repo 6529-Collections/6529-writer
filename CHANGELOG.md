@@ -21,11 +21,13 @@ how many references a voice needs before a model can be called calibrated in it.
 - The release checklist grades these pages with the judge before every release. Each page is
   graded three times, in three fresh sessions, and passes when the median grade is 8 or more:
   three runs of one model graded an unchanged page 8, 9 and then 7.
-- 20 of the 22 pages reach a median of 8. Two stay at a median of 7, and the owner chose to ship
-  them: `testset/README.md` and `docs/precision.md`, both long reference pages with no untrue
-  statement. Each run named small faults, such as a term used before it is defined, and fixing them
-  moved the next run's notes to other lines, over 11 rounds for the first page and 4 for the second.
-  The pull request for this release lists each page's three grades and the commit they graded.
+- 19 of the 22 pages reach a median of 8. Three stay at a median of 7, and the owner chose to ship
+  them: `testset/README.md`, `docs/precision.md` and `docs/releasing.md`, with no untrue statement
+  on any of them. Each run named small faults, such as a term used before it is defined, and fixing
+  them moved the next run's notes to other lines. The test set's README held at 7 over 11 rounds of
+  three runs and the precision page over 4. The release page passed at 8 three times, then held at 7
+  over 4 rounds after fixes to the release's review comments changed it. The pull request for this
+  release lists each page's three grades and the commit they graded.
 - Correction to 0.7.0: its changelog says 6529 Writer's first grade won 4 of the owner's 22
   rulings. One of the 4 kept the language judge's grade, so the passage's first grade won 4.
 
