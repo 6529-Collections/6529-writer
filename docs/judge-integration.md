@@ -196,8 +196,10 @@ Two windows stay open. From an edit of the title or description until the bot se
 earlier `success` stands, and a merge in that time uses grades for the earlier text. The same holds
 for an edit between a pass's last read and its write. The proposal does not close these windows.
 GitHub's rule that dismisses stale approvals reacts to new commits, and an edit of the title or
-description is not one. A repository that needs the windows closed therefore relies on a person: the
-reviewer who approves checks that the title and description have not changed since the last pass.
+description is not one. A repository can narrow the windows by having the approving reviewer check
+that the title and description have not changed since the last pass. That check does not close them:
+an edit after the approval keeps the approval, and the earlier `success` stands until the bot sets
+`pending`.
 
 A repository makes the status required in its ruleset. A status of `error` blocks the merge like a
 failure, so an outage of the model cannot let text through ungraded. An actor on the ruleset's
