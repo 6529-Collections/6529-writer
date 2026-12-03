@@ -17,8 +17,10 @@ one under its own heading.
 
 ## Steps
 
-Only a maintainer can create a release tag, so a maintainer runs these steps, in a clone with
-Python 3.10 or later and git.
+Only a maintainer can create a release tag, so a maintainer runs these steps. They need a clone of
+this repository with Python 3.10 or later and git, the `6529-writer` command installed from the
+clone with `pip install .`, and access to the model that grades the pages in step 4. The commands
+are written for Bash, such as Git Bash on Windows.
 
 1. On a branch, set the version in `src/writer6529/__init__.py` and in every place a consumer
    copies it from. `tests/test_release.py` lists them, and fails until all of them agree:
@@ -29,21 +31,22 @@ Python 3.10 or later and git.
      install line in step 8;
    - the false-alarm issue template.
 
-   The changelog keeps the old versions: it is history.
+   Leave the old version numbers in the changelog: each names the release its entry records.
 2. Move the changelog's Unreleased entries under the new version's heading, with the date.
 3. Rebuild what the change affects, in this order, and commit what each command writes:
-   - If the test set's sources changed (new judge reviews, new rewrite commits), or
-     `tools/build_testset.py` changed, rebuild the test set with it, using the command and the
-     pinned commits in [testset/README.md](../testset/README.md#rebuilding-the-set).
-   - If the test set, a calibration file or `tools/build_calibration.py` changed, run
-     `python tools/build_calibration.py`.
-   - If a rule, the test set, the calibration set or `tools/measure.py` changed, run
-     `python tools/measure.py --write`.
-4. Grade this repository's own pages with the language judge. The checker finds only what a
-   pattern can, and a page can pass it and still fail its reader.
+   1. If the test set's sources or `tools/build_testset.py` changed, rebuild the test set with it,
+      using the command and the pinned commits in
+      [testset/README.md](../testset/README.md#rebuilding-the-set). New judge reviews, or new
+      commits for the `rewrites`, `strings` or `comments` sources, change the sources.
+   2. If the test set, a calibration file or `tools/build_calibration.py` changed, run
+      `python tools/build_calibration.py`.
+   3. If a rule, the test set, the calibration set or `tools/measure.py` changed, run
+      `python tools/measure.py --write`.
+4. Grade this repository's own pages with the language judge. The checker finds only what a regular
+   expression can find, so a page with no hits can still grade below 8.
 
    1. `6529-writer judge calibration --voice technical > calibration.md` writes the calibration
-      test. Send it to the model you mean to grade the pages with, and save its answer as
+      prompt. Send it to the model you mean to grade the pages with, and save its answer as
       `grades.jsonl`, one `{"id": ..., "grade": N}` line per passage.
    2. `6529-writer judge score grades.jsonl --voice technical` must print `calibrated`. When it
       prints `not calibrated`, it exits 1 and names the passages the model missed; use another
@@ -58,15 +61,18 @@ Python 3.10 or later and git.
       ```
 
    4. A page passes when the median of its three grades is 8 or more. Runs of one model grade an
-      unchanged page differently: three runs graded one page 8, 9 and then 7. One grade therefore
-      decides nothing. Fix each page whose median is below 8, and grade it three times again.
-5. Open a pull request, with the three grades of each page from step 4 and the model that gave them
-   in its description. Its required checks are `checks`, `python 3.10`, `package` and `DCO`, which
-   checks that every commit is [signed off](../CONTRIBUTING.md#sign-your-work). The `checks` job
-   runs the action from the pull request's checkout; `python 3.10` runs the tests, and `package`
-   installs the package and runs the command from outside the checkout. The `Writing (required)`
-   workflow skips this repository: it calls the action at the new tag, which does not exist until
-   the pull request merges.
+      unchanged page differently: on 1 December 2026, three runs of Claude Opus 5.5 graded the same
+      text of `README.md` 8, 7 and 8. A single grade therefore does not settle whether a page
+      passes. Fix each page whose median is below 8, and grade it three times again.
+5. Open a pull request. In its description, give the three grades of each page from step 4 and
+   the model that gave them. The pull request has four required checks:
+   - `checks` runs the action from the pull request's checkout;
+   - `python 3.10` runs the tests;
+   - `package` installs the package and runs `6529-writer` from outside the checkout;
+   - `DCO` checks that every commit is [signed off](../CONTRIBUTING.md#sign-your-work).
+
+   The `Writing (required)` workflow skips this repository: it calls the action at the new tag,
+   which does not exist until step 6 pushes it.
 6. When it merges, fetch `main` and tag the commit the merge made there, then push the tag. Put
    that commit's SHA in place of `MERGE_COMMIT`:
 
@@ -84,14 +90,16 @@ Python 3.10 or later and git.
       python -m venv smoke && smoke/bin/pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"
       ```
 
-   2. Run `smoke/bin/6529-writer --version`. It prints `6529-writer` and the new version.
-   3. In a clone of any repository, run `6529-writer check README.md` with that environment's
-      command. It prints a count line, such as `0 hits in 0 of 1 files`. Exit status 2 means a
-      usage, config or git error, or a named file that is missing, that the system refuses to read,
-      or that links out of the repository. The error message names the cause: fix it and run the
+   2. Run `smoke/bin/6529-writer --version`. It prints `6529-writer` and the new version. On
+      Windows, the folder is `smoke/Scripts` in place of `smoke/bin`.
+   3. In a clone of any repository, run `smoke/bin/6529-writer check README.md`. It prints a count
+      line, such as `0 hits in 0 of 1 files`. Exit status 2 means an error, and the message names
+      its cause. The causes are a usage, config or git error, or a named file that is missing, that
+      the system refuses to read, or that links out of the repository. Fix the cause and run the
       check again.
    4. Run the `CI` workflow on `main` once more, from the repository's Actions tab. It runs the
-      action from the merged commit.
+      action from the merged commit, and passes when every job shows a green check. When a job
+      fails, fix the cause on a branch and publish it as the next patch release.
 
 The repository's tag rulesets keep a release tag from being moved or deleted, with no bypass, and
 let only maintainers create one. Anyone with admin access to the repository can still edit or
@@ -115,9 +123,10 @@ A flagged rule can become strict once it meets all three conditions:
   the threshold, so the threshold alone says nothing about it.
 
 `python tools/measure.py --check` fails a strict rule that lacks the evidence the third condition
-asks for, and a strict rule the test set cannot measure. The rules that were strict when 6529 Writer
-0.9.0 set the bar keep their status. The check exempts them from both, including the three the test
-set cannot measure, and [precision.md](precision.md#thresholds) lists those that fall short of it.
+asks for, and a strict rule the test set cannot measure. The rules that were already strict when
+6529 Writer 0.9.0 added the third condition stay strict, and the check fails none of them for either
+reason. Three of them are rules the test set cannot measure. [precision.md](precision.md#thresholds)
+lists the others that lack the evidence.
 
 To promote a rule, change its pattern page's status line, regenerate the table with
 `python tools/measure.py --write`, and name the promotion in the changelog.

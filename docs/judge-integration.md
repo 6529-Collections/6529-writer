@@ -1,11 +1,11 @@
 # Proposal: language review in the 6529 review bot
 
-The 6529 review bot, `6529-Collections/6529reviewbot`, posts reviews on pull requests as 6529bot.
-A new review kind, `language`, would have the bot grade the language of a pull request with 6529
+The 6529 review bot, `6529-Collections/6529reviewbot`, posts reviews on pull requests as 6529bot. A
+new review kind, `language`, would have the bot grade the language of a pull request with 6529
 Writer's language judge. The judge is a language model given 6529 Writer's rubric and grading
 prompt. It grades each text from 1 to 10, passes it at 8 and caps it at 1 for an untrue statement
-([the judge](../judge/README.md)). The `language` kind is a proposal: nothing in the bot is
-changed yet, and no repository runs the judge in CI.
+([the judge](../judge/README.md)). The `language` kind is a proposal: nothing in the bot has changed
+for it, and no repository runs the judge in CI.
 
 These facts about the bot hold at its commit `2df909c317`, of 6 November 2026:
 
@@ -68,13 +68,13 @@ language:
   media: records/**/media/**
 ```
 
-The proposal adds `language` to the `initial` and `followup` lists, and adds the `writer`, `config`,
-`sources` and `media` keys. `writer` is a 6529 Writer release tag. `config` is the repository's 6529
-Writer config, which already maps paths and JSON fields to voices. `sources` are the records the
-text must agree with. A text names a source when it links to the file or gives its path, and with
-each text it grades, the pass sends the sources that text names. `media` is where the works the text
-describes live; the pass sends their images, or frames from a video, to the model as image inputs.
-The proposal sets no rule yet for a source or media file that no text names.
+In this example, the repository adds `language` to its `initial` and `followup` lists. The proposal
+adds four keys under `language`: `writer`, `config`, `sources` and `media`. `writer` is a 6529
+Writer release tag. `config` is the repository's 6529 Writer config, which already maps paths and
+JSON fields to voices. `sources` are the records the text must agree with. A text names a source
+when it links to the file or gives its path, and with each text it grades, the pass sends the
+sources that text names. `media` is where the works the texts describe live. The proposal sets no
+rule for a source or media file that no text names.
 
 ## Loading the judge at a pinned release
 
@@ -110,8 +110,8 @@ differently.
 
 The pass reads the pull request's diff and keeps:
 
-- Markdown files the config includes and does not list under `frozen`, the pages it leaves
-  unchecked, with each file's voice;
+- Markdown files the config includes, with each file's voice, except the pages it lists under
+  `frozen` and so leaves unchecked;
 - JSON files the config names under `json`, with the changed string fields and their voices;
 - the pull request's title and description, each as one text with the ID `pr:title` or
   `pr:body`, in the developer voice, whose page covers commit messages and pull request
@@ -122,27 +122,27 @@ names the file. It keeps such a text even when the text itself is unchanged, bec
 record can make an unchanged label untrue.
 
 Each text has a stable ID: its path, its path and JSON pointer, `pr:title` or `pr:body`. The pass
-grades each text whole, unchanged lines included. It sends the model every text it keeps, and
-the model's answer grades each one. The review therefore lists the texts the pull request changed,
-the texts whose sources or media it changed, and the title and description.
+grades each text whole, unchanged lines included. It sends the model every text it keeps, and the
+model's answer grades each one.
 
 ## Grading
 
 - The pass makes one call to the model per voice, with the texts of that voice and their sources.
-- It sends a text that describes artwork with its media: the images, or frames from a video, as
-  image inputs. A description the media contradicts is untrue.
+- It sends a text that describes a work with its media as image inputs: the images, or frames from a
+  video. The proposal leaves the number of frames to the operator's central config. A description
+  the media contradicts is untrue.
 - The model answers in the form `judge/prompt.md` sets, ending with one JSON line:
   `{"grade": 6, "before_cap": 6, "passes": false, "texts": {...}, "untrue": [...]}`.
 - The pass rejects an answer without that line, an answer whose `texts` does not grade every text
   it sent, by ID, and an answer whose grade differs from the lowest text grade. It retries once,
   then sets the status to `error`.
 
-The model comes from the central config's allowed models, as for every other review kind. Before
-the bot's operator allows a model for `language` at a 6529 Writer release, the operator builds
-the calibration prompt with `6529-writer judge calibration` from that release and sends it to the
-model. The operator then runs `6529-writer judge score` on the model's answers, and allows the
-model only when the command prints `calibrated` and exits with status 0. The bot records the
-calibration result with the model ID and the release.
+The model comes from the central config's allowed models, as for every other review kind. Before the
+bot's operator allows a model for `language` at a 6529 Writer release, the operator checks it in all
+six voices. The operator runs `6529-writer judge calibration` from that release, with no `--voice`,
+and sends the prompt it prints to the model. The operator then runs `6529-writer judge score` on the
+model's answers, and allows the model only when the command prints `calibrated` and exits with
+status 0. The bot records the calibration result with the model ID and the release.
 
 ## The review comment
 
@@ -187,12 +187,12 @@ its current permissions on that account, and the pass cannot set the status ther
 The status is for one snapshot: the head commit, with the title and description as they were when
 the pass started. The pass makes one call per voice, so a snapshot has one validated answer for each
 voice in it. Runs of one model grade an unchanged text differently, so a text near 8 can pass one
-run and fail the next. The release checklist takes the median of three runs for that reason; the
-proposal keeps the bot at one run per voice. The status is `success` only when every voice has its
-answer and every text the pass found in the snapshot has a grade of 8 or above. A push sets the
-status back to `pending` until the new grades are in. So does an edit of the title or description,
-which keeps the same head commit; for that, the proposal has the webhook handle the `edited` action
-as well.
+run and fail the next. [The release steps](releasing.md#steps) take the median of three runs for
+that reason. The proposal keeps the bot at one run per voice. The status is `success` only when
+every voice has its answer and every text the pass found in the snapshot has a grade of 8 or above.
+After a push, the bot sets `pending` on the new head commit until the new grades are in. An edit of
+the title or description keeps the same head commit, and the bot sets that commit's status back to
+`pending`. For that, the proposal has the webhook handle the `edited` action as well.
 
 Two passes can run on the same head commit when the title or description changes during a pass.
 Before it posts the comment or sets the status, a pass reads the head commit, title and description
@@ -200,29 +200,28 @@ again. When any of them differs from its snapshot, it discards its answers and p
 pass that started for the newer snapshot sets the status. GitHub's status API has no
 compare-and-set, so an edit can still land between that read and the write. After it writes
 `success`, a pass therefore reads the title and description once more. When they changed, it sets
-`pending` and starts a new pass for the current snapshot, so a status that a stale pass set back to
-`pending` is always followed by a new pass.
+`pending` and starts a new pass for the current snapshot.
 
-Two windows stay open. From an edit of the title or description until the bot sets `pending`, the
-earlier `success` stands, and a merge in that time uses grades for the earlier text. The same holds
-for an edit between a pass's last read and its write. The proposal does not close these windows.
-GitHub's rule that dismisses stale approvals reacts to new commits, and an edit of the title or
-description is not one. A repository can narrow the windows by having the approving reviewer check
-that the title and description have not changed since the last pass. That check does not close them:
-an edit after the approval keeps the approval, and the earlier `success` stands until the bot sets
-`pending`.
+From an edit of the title or description until the bot sets `pending`, the earlier `success` stands,
+and a merge in that time uses grades for the earlier text. The same holds for an edit that lands
+after a pass reads the title and description and before it writes `success`. The proposal does not
+close these two windows. GitHub's rule that dismisses stale approvals reacts to new commits, and an
+edit of the title or description is not one. A repository can narrow the windows by having the
+approving reviewer check that the title and description have not changed since the last pass. That
+check does not close them: an edit after the approval keeps the approval, and the earlier `success`
+stands until the bot sets `pending`.
 
 A repository makes the status required in its ruleset. A status of `error` blocks the merge like a
 failure, so an outage of the model cannot let text through ungraded. An actor on the ruleset's
-bypass list can still merge without the status; with that list empty, administrators meet the
-rule too. A person who can edit the ruleset can still change the list.
+bypass list can still merge without the status. With that list empty, the rule applies to
+administrators too. A person who can edit the ruleset can still change the list.
 
 ## Cost and admission
 
 The pass uses the bot's existing budget caps and admission policy. A pull request that changes no
 text the config includes and no file under `sources` or `media` still has its title and description
-to grade. Every pass therefore makes at least one call to the model, in the developer voice. A draft
-pull request is graded only when a trusted person posts `/6529bot review language`.
+to grade. Every pass therefore makes at least one call to the model, in the developer voice. The
+pass grades a draft pull request only when a trusted actor posts `/6529bot review language`.
 
 ## Edits and approvals
 
