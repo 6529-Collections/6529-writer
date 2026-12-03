@@ -101,9 +101,10 @@ slogan.
 
 ## Decisions
 
-A decision opens on what was decided, by whom and when. A gift vote selects the gift, and the
-Museum accepts it later, when the works arrive. The opening gives both acts with their dates, as
-in this invented example:
+A decision opens on what was decided, by whom and when. A gift vote selects the gift, and the Museum
+accepts it later, when the works arrive. Until then, the opening gives the vote and its date and
+says the Museum has not accepted the gift. Once the Museum has accepted it, the opening gives both
+acts with their dates, as in this invented example:
 
 > On 6 November 2026 the 6529 Network voted for the gift; the Museum accepted it on
 > 29 November 2026, when the works arrived.

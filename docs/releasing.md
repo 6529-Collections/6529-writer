@@ -28,11 +28,12 @@ one under its own heading.
    The changelog keeps the old versions: it is history.
 2. Move the changelog's Unreleased entries under the new version's heading, with the date.
 3. Rebuild what the change affects, in this order, and commit what each command writes:
-   - If the test set's sources changed (new judge reviews, new rewrite commits), rebuild the test
-     set with `tools/build_testset.py`, using the command and the pinned commits in
-     [testset/README.md](../testset/README.md#rebuilding-the-set).
-   - If the test set or a calibration file changed, run `python tools/build_calibration.py`.
-   - If a rule, the test set or the calibration set changed, run
+   - If the test set's sources changed (new judge reviews, new rewrite commits), or
+     `tools/build_testset.py` changed, rebuild the test set with it, using the command and the
+     pinned commits in [testset/README.md](../testset/README.md#rebuilding-the-set).
+   - If the test set, a calibration file or `tools/build_calibration.py` changed, run
+     `python tools/build_calibration.py`.
+   - If a rule, the test set, the calibration set or `tools/measure.py` changed, run
      `python tools/measure.py --write`.
 4. Grade this repository's own pages with the language judge. The checker finds only what a
    pattern can, and a page can pass it and still fail its reader.
@@ -89,8 +90,9 @@ tag, and nothing downstream can verify a signature on it.
 
 A flagged rule can become strict once it meets all three conditions:
 
-- It clears the strict threshold in [precision.md](precision.md#thresholds): at most 10% of its
-  hits on passing text, rounded down.
+- It clears the strict threshold in [precision.md](precision.md#thresholds): at most 10% of its hits
+  counted as false, rounded down. A hit on passing text counts as true when a ruling found the
+  rule's fault there ([how a hit is counted](../testset/README.md#how-a-hit-is-counted)).
 - It has run on real pull requests for at least one release.
 - It has evidence in the test set's strong sources: the judge's reviews, replacements and graded
   pages, the 6529 Provenance commits that rewrote pages for these rules, and the hand-made cases.

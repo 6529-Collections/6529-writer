@@ -184,9 +184,14 @@ until the new grades are in. So does an edit of the title or description, which 
 head commit; for that, the proposal has the webhook handle the `edited` action as well.
 
 Two passes can run on the same head commit when the title or description changes during a pass.
-Before it posts the comment or sets the status, a pass reads the head commit, title and
-description again. When any of them differs from its snapshot, it discards its answers and posts
-nothing: the pass that started for the newer snapshot sets the status.
+Before it posts the comment or sets the status, a pass reads the head commit, title and description
+again. When any of them differs from its snapshot, it discards its answers and posts nothing: the
+pass that started for the newer snapshot sets the status. GitHub's status API has no
+compare-and-set, so an edit can still land between that read and the write. After it writes
+`success`, a pass therefore reads the title and description once more, and sets `pending` again when
+they changed.
+
+Two windows stay open. From an edit of the title or description until the bot sets `pending`, the earlier `success` stands, and a merge in that time uses grades for the earlier text. The same holds for an edit between a pass's last read and its write. The proposal does not close these windows; a repository that needs them closed can also require an approving review after the last edit.
 
 A repository makes the status required in its ruleset. A status of `error` blocks the merge like a
 failure, so an outage of the model cannot let text through ungraded. An actor on the ruleset's
