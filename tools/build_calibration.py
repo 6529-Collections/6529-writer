@@ -41,7 +41,10 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CAL = ROOT / "judge" / "calibration"
 PER_GRADE = 5
-PASSING = 8
+# Passing pages: the shortest the judge graded 8 or 9, up to this many characters. 0.9.0 raised both
+# so every voice has at least five scored passing passages (judge.MIN_PER_CLASS).
+PASSING = 12
+PASSING_MAX_CHARS = 5000
 MAX_CHARS = 2400
 EXAMPLE_GRADES = {2, 4, 6, 7, 8, 9}
 JUDGE = "the language judge, in its reviews of Museum pull requests on 29 November 2026"
@@ -79,7 +82,7 @@ def curatorial(rows: list[dict]) -> list[dict]:
                            "replacement": replacement.get((r["origin"], r["note"]), ""), "context": "",
                            "example": grade in EXAMPLE_GRADES and i == 0, "origin": r["origin"], "graded_by": JUDGE})
     pages = sorted((r for r in rows if r["source"] == "page" and r["grade"] and r["grade"] >= 8
-                    and len(r["text"]) <= 3200), key=lambda r: (len(r["text"]), r["id"]))
+                    and len(r["text"]) <= PASSING_MAX_CHARS), key=lambda r: (len(r["text"]), r["id"]))
     for i, r in enumerate(pages[:PASSING]):
         chosen.append({"voice": r["voice"], "kind": "text", "grade": r["grade"], "why": f"passed: {r['note']}",
                        "text": r["text"], "replacement": "", "context": "", "example": i < 2,

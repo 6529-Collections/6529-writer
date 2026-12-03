@@ -2,6 +2,61 @@
 
 ## Unreleased
 
+## 0.9.0 (2026-12-03)
+
+The owner's answers to Codex's two open design questions: how much evidence a strict rule needs, and
+how many references a voice needs before a model can be called calibrated in it.
+
+### This repository's own pages
+
+- Until now the repository held its own pages only to the checker. The checker finds what a
+  pattern can, and the README passed it while leading with its release count and three
+  negatives. For 0.9.0 the language judge graded every page a reader meets, with a model that
+  `judge score` calibrated in the technical voice. All but one page failed, four of them capped
+  at 1 for an untrue statement. The untrue statements were in the CI page, the judge README, the
+  test set's README and the precision page. Every page was rewritten from the judge's notes, with
+  each fact checked against the code, the data or GitHub, and graded again.
+- The README opens with what the checker finds and a real run of it, and its status moves to a
+  section of its own.
+- The release checklist grades these pages with the judge before every release. Each page is
+  graded three times, in three fresh sessions, and passes when the median grade is 8 or more:
+  three runs of one model graded an unchanged page 8, 9 and then 7.
+- 19 of the 22 pages reach a median of 8. Three stay at a median of 7, and the owner chose to ship
+  them: `testset/README.md`, `docs/precision.md` and `docs/releasing.md`, with no untrue statement
+  on any of them. Each run named small faults, such as a term used before it is defined, and fixing
+  them moved the next run's notes to other lines. The test set's README held at 7 over 11 rounds of
+  three runs and the precision page over 4. The release page passed at 8 three times, then held at 7
+  over 4 rounds after fixes to the release's review comments changed it. The pull request for this
+  release lists each page's three grades and the commit they graded.
+- Correction to 0.7.0: its changelog says 6529 Writer's first grade won 4 of the owner's 22
+  rulings. One of the 4 kept the language judge's grade, so the passage's first grade won 4.
+
+### Evidence for a strict rule
+
+- A rule becomes strict only with evidence in the strong sources, as well as the precision bound:
+  at least 10 hits, on passages from at least 3 different pages or pull requests, and at least 5
+  passing passages in its voices that it stays quiet on. A rule with no hits clears the precision
+  bound alone. `tools/measure.py --check` fails a strict rule below the bar. The 19 rules strict
+  before this release keep their status, and the precision page lists the 15 below it. The owner
+  adopted this answer to Codex's T77.
+
+### Calibrating a model
+
+- `judge score` calibrates a voice only when the model passes at least 80% of its passing
+  references and fails at least 80% of its failing ones, and the voice has at least 5 scored
+  passages of each. A voice with 2 passing texts among 11 could hide a miss behind 91% same-side
+  agreement. The command names every passage the model put on the other side of 8. The owner
+  adopted this answer to Codex's T78.
+- The calibration set takes the 12 shortest pages the judge passed, up to 5,000 characters, so the
+  curatorial voice has 8 scored passing passages.
+- 16 new passing passages from public 6529 repositories give the other voices enough references:
+  commit messages, NatSpec and custom errors, setup and reference sections, interface strings, a
+  changelog entry and two repository policies. 6529 Writer graded them for the owner, and a fresh
+  Claude agent graded them again blind. It agreed within one point on all 16 and on the side of 8
+  on 14. 6529 Writer ruled on the 2 it disputed and took its grade. Each voice now has at least 5
+  scored passing passages and 10 failing ones. The set holds 149 passages, all agreed, with 124
+  scored.
+
 ## 0.8.0 (2026-12-01)
 
 The fixes from Codex's review of 0.5.0 and of pull request 14, and a blind second grade for every

@@ -94,6 +94,53 @@ class Adjudications(unittest.TestCase):
                 measure.ADJUDICATIONS = saved
 
 
+class Promotion(unittest.TestCase):
+    """T77: a rule becomes strict only on enough independent evidence."""
+
+    def rule(self, id_: str):
+        import types
+        return types.SimpleNamespace(id=id_, checked=True, status="strict", voices=frozenset({"technical"}))
+
+    def test_a_new_strict_rule_needs_hits_sources_and_quiet_passes(self):
+        table = {"newrule": {"all": (3, 0, 0)}, "banned": {"all": (0, 0, 0)}}
+        found = {"newrule": self.rule("newrule"), "banned": self.rule("banned")}
+        thin = {"newrule": (3, 2, 40), "banned": (0, 0, 40)}
+        problems = measure.thresholds(table, found, thin)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("`newrule` is strict on 3 hits from 2 pages", problems[0])
+        enough = {"newrule": (12, 3, 5), "banned": (0, 0, 40)}
+        self.assertEqual(measure.thresholds(table, found, enough), [])
+
+    def test_the_rules_strict_before_the_bar_stay_as_listed(self):
+        # The list exempts its rules from the bar, so a stale or misspelt name would hide a
+        # failure. It holds the 19 rules strict at 0.9.0, and a promotion never adds to it.
+        from writer6529 import rules
+        self.assertEqual(len(measure.STRICT_BEFORE_THE_BAR), 19)
+        self.assertLessEqual(measure.STRICT_BEFORE_THE_BAR, rules.ALL_RULE_IDS)
+
+    def test_hits_from_one_page_count_as_one_source(self):
+        # The same page at two commits is still one page.
+        strong = [{**row("a"), "origin": "repo@abc1234 docs/page.md:3"}, {**row("b"), "origin": "repo@def5678 docs/page.md:9"},
+                  {**row("c", label="pass"), "origin": "repo@abc1234 docs/other.md"}]
+        fired = {"a": ["banned"], "b": ["banned"], "c": []}
+        found = {"banned": self.rule("banned")}
+        self.assertEqual(measure.evidence(strong, fired, found)["banned"], (2, 1, 1))
+
+    def test_a_page_only_rule_is_quiet_only_on_whole_pages(self):
+        strong = [{**row("p", label="pass"), "origin": "repo docs/a.md"},
+                  {**row("g", label="pass"), "origin": "repo docs/b.md", "kind": "page"}]
+        fired = {"p": [], "g": []}
+        found = {"opening": self.rule("opening")}
+        self.assertEqual(measure.evidence(strong, fired, found)["opening"], (0, 0, 1))
+
+    def test_a_strict_rule_the_set_cannot_measure_cannot_be_promoted(self):
+        table = {"false-claim": {"all": (0, 0, 0)}}
+        found = {"false-claim": self.rule("false-claim")}
+        problems = measure.thresholds(table, found, {})
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("no evidence", problems[0])
+
+
 class Faults(unittest.TestCase):
     def test_a_pile_of_verbs_is_not_a_noun_pile(self):
         # T08

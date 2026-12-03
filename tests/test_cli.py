@@ -229,6 +229,15 @@ class Judge(unittest.TestCase):
         self.assertEqual(out.returncode, 1)
         self.assertIn("NOT CALIBRATED", out.stdout)
 
+    def test_a_voice_must_keep_its_passing_texts(self):
+        # T78: failing two of the curatorial voice's passing passages leaves same-side agreement
+        # above 90%, and still fails the class.
+        passing = [r["id"] for r in self.scored if r["voice"] == "curatorial" and r["grade"] >= 8][:2]
+        out = self._score({**self.exact, **{i: 5 for i in passing}})
+        self.assertEqual(out.returncode, 1, out.stdout)
+        self.assertIn("NOT CALIBRATED", out.stdout)
+        self.assertIn("other side of 8", out.stdout)
+
     def test_malformed_grades_exit_2(self):
         first = next(iter(self.exact))
         for bad in ({first: 11}, {first: True}, {first: "8"}, {"not-an-id": 5}):

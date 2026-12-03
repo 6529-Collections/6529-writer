@@ -1,10 +1,10 @@
 # Solidity and blockchain
 
-Contracts hold money and records that their owners cannot easily take back, so their texts are
-read by people deciding whether to trust them: auditors, integrators, signers and the institutions
-that deploy them. NatSpec, custom errors, specifications, security notes, gas figures and
-deployment records follow the [developer voice](developer.md) and the core guide, with these rules
-added.
+Contracts hold money and records, and every finalized transaction that changes them stays in the
+chain's history. A contract's texts are read by people deciding whether to trust it: auditors,
+integrators, signers and the institutions that deploy them. NatSpec, custom errors, specifications,
+security notes, gas figures and deployment records follow the [developer voice](developer.md) and
+the core guide, with these rules added.
 
 ## Security and permanence claims name the threat, the mechanism and the limit
 
@@ -22,12 +22,13 @@ paragraph. SECURITY.md lists every known limit.
   publisher key can publish until the owner revokes it; every version it published stays
   attributed to it."
 
-## Status is stated once, and truly
+## Audit and deployment status
 
 A contract's audit and deployment status is a fact, stated once where the reader needs it:
 "Release `v1.0.0-beta.1` runs on Sepolia. It has not been audited, and no audit is planned." Never
 write that a contract is audited, on mainnet, or about to be, unless it is. A repository lists the
-claims that are untrue for it in `false_claims`, and the checker finds them.
+claims that are untrue for it in `false_claims`, in `.6529-writer.json` at its root, and
+`6529-writer check` finds them.
 
 ## NatSpec
 
@@ -52,8 +53,8 @@ from the chain or the tool, never from a guess.
 ## Specifications
 
 A specification states the contract's behavior in enough detail for a second implementation. Each
-rule is a present-tense fact with an ID, such as `PUB-3`, and names the tests that prove it. Pages
-cite rules by their IDs, which every reader can open.
+rule is a present-tense fact with an ID, such as `PUB-3`, and names the tests that check it. Pages
+cite rules by their IDs, from a specification every reader can open.
 
 ## Deployments and amounts
 

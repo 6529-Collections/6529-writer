@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Measure every rule against the labelled test set, write docs/precision.md, and enforce the
+"""Measure every rule against the labeled test set, write docs/precision.md, and enforce the
 thresholds that decide which rules may be strict and where flagged rules run.
 
     python tools/measure.py            # print the table
@@ -10,7 +10,7 @@ thresholds that decide which rules may be strict and where flagged rules run.
 The thresholds, and the reasons for them, are in docs/precision.md under "Thresholds".
 
 A hit counts once per passage: a rule either hits a passage or it does not. A hit on a passage
-labelled "fail" is a true positive. A hit on a passage labelled "pass" is a false positive, unless
+labeled "fail" is a true positive. A hit on a passage labeled "pass" is a false positive, unless
 testset/adjudications.jsonl records that a person looked at it and found the fault the rule names
 (house style the judge let through, such as an em dash on a page graded 8).
 """
@@ -24,6 +24,7 @@ import math
 import pathlib
 import re
 import sys
+import textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -45,6 +46,20 @@ STRICT_MAX_FP = 0.10
 # once it has this many hits in that voice.
 FLAGGED_MIN_PRECISION = 0.5
 FLAGGED_MIN_HITS = 5
+# A rule becomes strict only on enough independent evidence in the strong sources: this many hits,
+# on passages from this many different pages or pull requests, and this many passing passages in
+# its voices that it stays quiet on. A zero-hit rule clears the precision bound, so the bound alone
+# says nothing about a rule nobody has tested.
+PROMOTION_MIN_HITS = 10
+PROMOTION_MIN_SOURCES = 3
+PROMOTION_MIN_QUIET = 5
+# The rules that were strict when 0.9.0 set that bar. They keep their status; the precision page
+# lists those with less evidence than the bar asks.
+STRICT_BEFORE_THE_BAR = frozenset({
+    "banned", "defensive-heading", "disclaimer-pile", "emdash", "emoji", "exclaim", "glossary", "ids",
+    "mind-reading", "negative-close", "opening", "opening-caveat", "opt-out", "pointer-ending", "process",
+    "self-reference", "slogan-opener", "unreadable", "what-why",
+})
 # Rules that need the whole page: measured on whole pages only, never on a passage cut from one.
 # Rules no passage in the set can exercise: they need a repository's config, a commit message, an
 # opt-out comment or an unreadable file. The table says so instead of reporting zero hits.
@@ -148,6 +163,18 @@ def calibration_rows() -> list[dict]:
     return out
 
 
+def second_grades() -> dict[str, int]:
+    """Outside the curatorial voice: the passages, the second opinions by Codex and by Claude agents,
+    and the rulings by the owner and by the maintaining agent, as judge/calibration/ records them."""
+    rows = [c for c in load(CALIBRATION) if c["voice"] != "curatorial"]
+    ids = {c["id"] for c in rows}
+    rulings = [r for r in load(CALIBRATION.parent / "rulings.jsonl") if r["id"] in ids]
+    by = lambda prefix: sum(1 for c in rows if any(o["grader"].startswith(prefix) for o in c.get("opinions", [])))
+    owner = sum(1 for r in rulings if "punk6529" in r["graded_by"])
+    return {"passages": len(rows), "codex": by("Codex"), "claude": by("Claude"),
+            "owner": owner, "agent": len(rulings) - owner}
+
+
 def hits_of(r: dict, checker: Checker) -> list[dict]:
     """The checker's hits on one passage, read the way the measurement reads it."""
     if r["kind"] == "string":
@@ -244,15 +271,9 @@ def render_recall(faults, named, fired, unmatched: int = 0, failing: int = 0) ->
     lines = [
         "## The faults the judge named",
         "",
-        "Each review gives the judge's reason for a failing passage, such as \"contrast formula; noun",
-        "pile\". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the",
-        "rules meant to catch each fault. Caught counts the failing passages where one of those rules",
-        "hits; recall is caught over named. The judge names the faults that cost the most grade, not",
-        "every fault, so a rule's other hits are not counted against it here. Page rules read whole",
-        "pages only, and a review quotes an excerpt, so faults only page rules catch show a low recall",
-        "on excerpts. A fault with no rule is a gap: the judge grades it, and no expression finds it yet.",
-        "One reason often names several faults, so the Named column counts a passage once per fault it",
-        "names and does not sum to the number of passages. The reviews so far are all curatorial.",
+        *textwrap.wrap(
+            'Each review gives the judge\'s reason for a failing passage, such as "contrast formula; noun pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the rules meant to catch each fault. Caught counts the failing passages where one of those rules hits, and recall is Caught divided by Named. The judge names the faults that lowered a grade most and leaves out smaller ones, so a rule\'s other hits are not counted against it here. Rules that read a whole page, such as `opening`, run on whole pages only, and a review quotes an excerpt, so the faults only those rules catch show a low recall. A fault with no rule is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so the Named column counts a passage once per fault it names and does not sum to the number of passages. Every review in the set is curatorial.',
+            width=100, break_long_words=False, break_on_hyphens=False),
         "",
         "| Fault the judge named | Named | Caught | Recall | Rules | Pattern |",
         "| --- | --- | --- | --- | --- | --- |",
@@ -278,24 +299,28 @@ def allowed_fp(hits: int) -> int:
     return math.floor(STRICT_MAX_FP * hits)
 
 
-def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
+def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -> str:
     counts = collections.Counter((r["source"], r["label"]) for r in rows)
     voices = collections.Counter((r["voice"], r["label"]) for r in rows)
     lines = [
         "# Label precision of each rule",
         "",
-        "<!-- Generated by `python tools/measure.py --write` from testset/passages.jsonl. Edit the test set or the",
-        "rules, not this page; CI fails when it is stale. -->",
+        "<!-- Generated by `python tools/measure.py --write` from testset/ and judge/calibration/. Edit the",
+        "test set or the rules to change it; CI fails when it is stale. -->",
         "",
-        f"The test set holds {sum(1 for r in rows if r['source'] not in ('calibration', GUIDE_SOURCE))} passages: "
-        f"{sum(1 for r in rows if r['source'] in STRONG)} from the strong sources the thresholds rest on, and "
-        f"{sum(1 for r in rows if r['source'] in WEAK)} from rewrites in other",
-        f"repositories. The measurement also reads {sum(1 for r in rows if r['source'] == 'calibration')} graded "
-        f"calibration passages and {sum(1 for r in rows if r['source'] == GUIDE_SOURCE)} examples from public style guides. "
-        "In all, "
-        f"{sum(v for (s, l), v in counts.items() if l == 'fail')} fail and "
-        f"{sum(v for (s, l), v in counts.items() if l == 'pass')} pass.",
-        "[testset/README.md](../testset/README.md) says where each one comes from and how it is labelled.",
+        *textwrap.wrap(
+            f"The [test set](../testset/README.md) holds "
+            f"{sum(1 for r in rows if r['source'] not in ('calibration', GUIDE_SOURCE))} passages and "
+            f"{sum(1 for r in rows if r['source'] == GUIDE_SOURCE)} examples from public style guides. Of the "
+            f"passages, {sum(1 for r in rows if r['source'] in STRONG)} come from the "
+            f"[strong sources](../testset/README.md#the-strong-sources) the thresholds rest on, and "
+            f"{sum(1 for r in rows if r['source'] in WEAK)} from the `rewrites`, `strings` and "
+            f"`comments` sources, which come from commits in other repositories. The measurement also reads "
+            f"{sum(1 for r in rows if r['source'] == 'calibration')} graded passages from the language judge's "
+            f"[calibration set](../testset/README.md#the-calibration-passages). In all, "
+            f"{sum(v for (s, l), v in counts.items() if l == 'fail')} fail and "
+            f"{sum(v for (s, l), v in counts.items() if l == 'pass')} pass.",
+            width=100, break_long_words=False, break_on_hyphens=False),
         "",
         "| Source | Fail | Pass |",
         "| --- | --- | --- |",
@@ -310,17 +335,19 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
         "",
         "## Each rule",
         "",
-        "A rule counts once per passage. A hit on a passage labelled fail counts as true, whether or not the",
-        "rule found the fault the passage was failed for. A hit on a passage labelled pass counts as false,",
+        "A rule counts once per passage. A hit on a passage labeled fail counts as true, whether or not the",
+        "rule found the fault the passage was failed for. A hit on a passage labeled pass counts as false,",
         "unless a recorded ruling found the fault the rule names there (listed as adjudicated). Label",
-        "precision is true hits over all hits: agreement with the passages' labels, not proof that each hit",
-        "is right, and it says nothing of the faults a rule misses. A dash means the rule has zero hits in",
-        "this evidence pool, so the pool gives no precision for it. Passages from one page or pull request",
+        "precision is true hits over all hits. It measures agreement with the passages' labels; it does not",
+        "show that each hit is right, and it says nothing of the faults a rule misses. The number in",
+        "parentheses after a precision is the count of hits it rests on. A dash means the rule has zero hits",
+        "in that column's passages, so they give no precision for it. Passages from one page or pull request",
         "are not independent, so a small count is weak evidence either way.",
         "",
-        "This table and the thresholds read the strong sources only: the judge's reviews, replacements and",
-        "graded pages, the rewrites made for these rules, and the hand-made cases. The other sources are",
-        "in [Other evidence](#other-evidence).",
+        "This table and the thresholds read only the strong sources, and the rest appear under",
+        "[Other evidence](#other-evidence). The strong sources are the judge's reviews, replacements and",
+        "graded pages, the 6529 Provenance commits that rewrote pages for these rules, and the hand-made",
+        "cases.",
         "",
         "| Rule | Status | Hits | True | False | Adjudicated | Label precision | Curatorial | Technical and Solidity |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -344,23 +371,36 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
     lines += [""] + list(recall_lines)
     if other is not None:
         calibration, rewrites, guides, coverage = other
+        sg = second_grades()
         lines += [
             "## Other evidence",
             "",
-            "Three sources reach the voices the strong set barely covers, and none counts toward a threshold.",
-            "The calibration passages were graded by 6529 Writer for the owner, on rubric 1.0, and graded again",
-            "blind by Claude agents. The disputed ones have rulings, by the owner or by 6529 Writer for the owner,",
-            "and no person has reviewed the others yet. The rewrites come from",
-            "commits in other public 6529 repositories whose subject says they improved the writing: README and",
-            "docs paragraphs, interface strings in the frontend's message files, and NatSpec. A removed",
-            "paragraph counts as failing and an added one as",
-            "passing. Those commits followed each repository's own conventions, so the new text can keep a",
-            "fault the 6529 Writer guide names. Read a low number here as a question for a person, not as a",
-            "verdict on the rule. The public style guides' examples are the third source, described below.",
+            "The strong sources hold no passage in the developer, editorial or interface voice. Three kinds of",
+            "evidence cover those voices: the calibration passages, the passages other repositories rewrote,",
+            "and the public style guides' examples, in [Public style guides](#public-style-guides). None of",
+            "them counts toward a threshold.",
+            "",
+            *textwrap.wrap(
+                f"The maintaining agent, the Claude agent that keeps this repository and signs its grades as "
+                f"\"6529 Writer\", graded the {sg['passages']} calibration passages outside the curatorial "
+                f"voice on rubric 1.0 for the repository's owner, punk6529. Codex, OpenAI's coding agent, gave "
+                f"second opinions on {sg['codex']} of them, and the owner ruled on the {sg['owner']} it "
+                f"disputed. Claude agents then graded again, blind, every passage the owner had not ruled on, "
+                f"{sg['claude']} in all, and the maintaining agent ruled on the {sg['agent']} they disputed. "
+                f"No person has reviewed the agent's rulings, or its grades on the passages the owner did not "
+                f"rule on.",
+                width=100, break_long_words=False, break_on_hyphens=False),
+            "",
+            "The rewritten passages are the `rewrites`, `strings` and `comments` sources. They come from commits",
+            "in other public 6529 repositories whose subject says they improved the writing. They are README and",
+            "docs paragraphs, interface strings in the frontend's message files, and code comments. The old text",
+            "counts as failing and the new text as passing. Those commits followed each repository's own",
+            "conventions, so the new text can keep a fault the 6529 Writer guide names. A low number in these",
+            "columns is a reason for a person to read the rule's hits there, and no rule's status rests on it.",
             "",
             "Each column reads these passages:",
             "",
-            "- Calibration: every calibration passage.",
+            "- Calibration: every calibration passage the measurement reads.",
             "- Developer rewrites: the `rewrites` source in the developer voice.",
             "- Interface strings: the `strings` source in the interface voice.",
             "- Solidity comments: the `comments` source in the solidity voice, NatSpec and other comments.",
@@ -369,7 +409,8 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
             "  curatorial voice.",
             "- Public style guides: every example from the public style guides.",
             "",
-            "Each weak column reads one source in one voice. The `comments` rows in the developer voice, code",
+            "Each column but Calibration and Public style guides reads one source in one voice. The five",
+            "`comments` passages in the developer voice, three Python comments from 6529 Stream and two TypeScript",
             "comments from the frontend, fall in no column.",
             "",
             "| Rule | Calibration | Developer rewrites | Interface strings | Solidity comments | Technical rewrites | Museum site strings | Public style guides |",
@@ -388,13 +429,14 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
             "### Public style guides",
             "",
             "[testset/guides.jsonl](../testset/guides.jsonl) holds examples that GOV.UK, Google, 18F and",
-            "Digital.gov publish as writing to avoid and writing to use, under open licenses. Their labels are",
-            "independent of 6529, but they follow those organisations' house styles, which differ from the",
-            "6529 Writer guide in places (GOV.UK avoids \"can't\"; Google recommends it). For each voice: how",
-            "many examples the guides call wrong, how many of those any rule hits, and how many examples they",
-            "call right that a rule hits anyway.",
+            "Digital.gov publish as writing to avoid and writing to use, under open licenses or in the public",
+            "domain. Their labels are",
+            "independent of 6529, but they follow those organizations' house styles, which differ from one",
+            "another (GOV.UK avoids \"can't\"; Google recommends it) and in places from the 6529 Writer guide.",
+            "Each row counts, for one voice, the examples the guides call wrong and how many of those any rule",
+            "hits, then the examples they call right and how many of those a rule hits anyway.",
             "",
-            "| Voice | Wrong | Hit by a rule | Right | Hit by a rule |",
+            "| Voice | Wrong | Wrong, hit by a rule | Right | Right, hit by a rule |",
             "| --- | --- | --- | --- | --- |",
         ]
         for voice in patterns.VOICES:
@@ -409,27 +451,67 @@ def render(rows, table, found, problems, recall_lines=(), other=None) -> str:
         f"opt-out comment that gives a reason. A JSON string takes no comment, so keeping it means another voice",
         f"for its field or relaxing the rule ([configuration](configuration.md#json-string-fields)). The",
         f"`opt-out` and `unreadable` hits cannot be kept at all. A false hit therefore costs the author work, and",
-        f"a rule that is wrong often teaches people to opt out without reading. A strict rule is allowed at most",
-        f"{STRICT_MAX_FP:.0%} of its hits on passing text, rounded down, so a rule with fewer than 10 hits in the",
-        f"set is allowed none. The bound is on hits the set's labels count as false; the set does not record what",
-        f"authors do with a hit.",
+        f"a rule that is often wrong can teach people to opt out without reading; the set does not record what",
+        f"authors do with a hit. A strict rule is allowed at most {STRICT_MAX_FP:.0%} of its hits counted as false,",
+        f"rounded down, so a rule with fewer than 10 hits in the set is allowed none.",
         "",
         f"A flagged rule fails nothing; it prints a hit for a person to read. It still costs that person's",
         f"attention, so a flagged rule runs in a voice only while at least {FLAGGED_MIN_PRECISION:.0%} of its hits",
         f"there land on failing text, once it has {FLAGGED_MIN_HITS} hits in that voice. Below that, more of its",
-        f"hits are wrong than right, and the voice's pattern page says the judge grades the pattern instead.",
+        f"hits are wrong than right, and the rule's pattern page says the judge grades it in that voice instead.",
         "",
         "A new rule ships flagged. It becomes strict when it clears the strict threshold on this set and has",
         "run on real pull requests for at least one release, in a release whose changelog names the promotion",
-        "([releasing.md](releasing.md#promoting-a-rule)).",
+        "([releasing.md](releasing.md#promoting-a-rule)). A rule with no hits clears that threshold, so it",
+        f"also needs evidence. It needs at least {PROMOTION_MIN_HITS} hits in the strong sources, on passages from at least",
+        f"{PROMOTION_MIN_SOURCES} different pages or pull requests. It also needs at least {PROMOTION_MIN_QUIET} passing passages in its",
+        "voices that it stays quiet on.",
         "",
     ]
+    thin = sorted((i, e) for i, e in (ev or {}).items() if i in STRICT_BEFORE_THE_BAR and below_the_bar(e))
+    if thin:
+        lines += [
+            *textwrap.wrap(
+                "Release 0.9.0 set that bar, and the rules that were strict before it keep their status. "
+                "`glossary`, `opt-out` and `unreadable` are strict and the set holds nothing they can hit. "
+                "These measured rules fall short of the bar:",
+                width=100, break_long_words=False, break_on_hyphens=False),
+            "",
+            "| Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |",
+            "| --- | --- | --- | --- |",
+        ] + [f"| `{i}` | {h} | {src} | {q} |" for i, (h, src, q) in thin] + [""]
     if problems:
         lines += ["## Rules that fail a threshold", ""] + [f"- {p}" for p in problems] + [""]
     return "\n".join(lines)
 
 
-def thresholds(table, found) -> list[str]:
+def source_of(r: dict) -> str:
+    """The page or pull request a passage comes from: its origin without a commit or a line number.
+    Passages from one page are not independent evidence, at one commit or at several."""
+    return re.sub(r":[0-9]+$", "", re.sub(r"@[0-9a-f]{6,40}\b", "", r["origin"]))
+
+
+def evidence(strong: list[dict], fired: dict[str, list[str]], found) -> dict[str, tuple[int, int, int]]:
+    """For each measured strict rule: its hits on the strong sources, the pages or pull requests
+    those hits come from, and the passing passages in its voices it stays quiet on."""
+    out = {}
+    for p in found.values():
+        if not p.checked or p.status != "strict" or p.id in NOT_MEASURED:
+            continue
+        hit = [r for r in strong if p.id in fired[r["id"]]]
+        # A page-only rule never runs on an excerpt, so only whole pages show it staying quiet.
+        quiet = sum(1 for r in strong if r["label"] == "pass" and r["voice"] in p.voices and p.id not in fired[r["id"]]
+                    and (p.id not in PAGE_ONLY or r["kind"] == "page"))
+        out[p.id] = (len(hit), len({source_of(r) for r in hit}), quiet)
+    return out
+
+
+def below_the_bar(e: tuple[int, int, int]) -> bool:
+    hits, sources, quiet = e
+    return hits < PROMOTION_MIN_HITS or sources < PROMOTION_MIN_SOURCES or quiet < PROMOTION_MIN_QUIET
+
+
+def thresholds(table, found, ev: dict[str, tuple[int, int, int]] | None = None) -> list[str]:
     problems = []
     for p in found.values():
         if not p.checked:
@@ -437,6 +519,16 @@ def thresholds(table, found) -> list[str]:
         tp, fp, _ = table[p.id]["all"]
         if p.status == "strict" and fp > allowed_fp(tp + fp):
             problems.append(f"`{p.id}` is strict with {fp} false hits of {tp + fp}; at most {allowed_fp(tp + fp)} are allowed")
+        e = (ev or {}).get(p.id)
+        if p.status == "strict" and p.id not in STRICT_BEFORE_THE_BAR and ev is not None:
+            if e is None:
+                # A rule the set cannot measure has no evidence, so it cannot become strict.
+                problems.append(f"`{p.id}` is strict, and the test set holds no evidence for it: it "
+                                f"{NOT_MEASURED.get(p.id, 'has no measurement')}")
+            elif below_the_bar(e):
+                problems.append(f"`{p.id}` is strict on {e[0]} hits from {e[1]} pages or pull requests, quiet on "
+                                f"{e[2]} passing passages; becoming strict needs {PROMOTION_MIN_HITS} hits from "
+                                f"{PROMOTION_MIN_SOURCES} and {PROMOTION_MIN_QUIET} quiet")
         if p.status == "flagged":
             for voice in sorted(p.voices):
                 tp_v, fp_v, _ = table[p.id][voice]
@@ -515,10 +607,11 @@ def main(argv: list[str]) -> int:
         i = 0 if r["label"] == "fail" else 2
         cell[i] += 1
         cell[i + 1] += bool(fired[r["id"]])
-    problems = thresholds(table, found)
+    ev = evidence(strong, fired, found)
+    problems = thresholds(table, found, ev)
     faults, named = named_faults(rows, found)
     text = render(rows, table, found, problems, render_recall(faults, named, fired, len(unmatched_reasons(rows, faults)),
-                                                           sum(r['source'] == 'review' and r['label'] == 'fail' for r in rows)), (calibration, rewrites, guides, coverage))
+                                                           sum(r['source'] == 'review' and r['label'] == 'fail' for r in rows)), (calibration, rewrites, guides, coverage), ev)
     if a.false:
         by_id = {r["id"]: r for r in rows}
         for i in false_hits.get(a.false, []):

@@ -3,48 +3,54 @@
 Labels, object entries, essays, artist studies, tombstones, captions, credit lines, acquisition
 narratives and the Museum site's strings are read by visitors to the 6529 Network Museum. The
 standard is the collection pages of MoMA, Tate and the Met: the work first, then facts in a fixed
-order, then a short text that makes one claim from evidence. Nothing on the page tells the visitor
-what to feel or how the institution works. The rules come from the Museum's curatorial publication
-standard, section 12, and its public museum experience standard, section 6.3. The core guide
-holds where they do not override it.
+order, then a short text that makes one claim from evidence. No text tells the visitor what to feel.
+The Museum's own process appears only where it changes what a work or a public act means: a decision
+page, for example, says how the 6529 Network voted for a gift. The rules come from two Museum
+standards: section 12, "Editorial voice and style", of the [curatorial publication
+standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/curatorial-publication-standard.md),
+and section 6.3, "Editorial voice", of the [public museum experience
+standard](https://github.com/6529-Collections/6529networkmuseum/blob/main/docs/public-museum-experience-standard.md).
+The core guide holds where these rules do not override it.
 
 ## Describe only what the work shows, and check it against the media
 
-Every sentence about what a photograph, a video or a generative work shows is checked against the
-work itself, at the exact token or edition, not only against other texts. That covers direction,
-colour, people, what happens and for how long. A description the media contradicts is untrue, and an
-untrue statement caps the text at 1. Close looking is selective: name the formal relations that
-drive the work, not an inventory. For a time-based work, describe its behavior over time.
+Check every sentence about what a photograph, a video or a generative work shows against the work
+itself, at the exact token or edition, not only against other texts. That covers direction, color,
+people, what happens and for how long. A description the media contradicts is untrue, and an untrue
+statement caps the judge's grade of the text at 1, on its scale of 1 to 10. Describe selectively:
+name the few visual relations that organize the work, such as two colors that alternate row by row,
+and leave out the rest. For a time-based work, describe its behavior over time.
 
 ## Begin with the subject
 
-Open on a work, an observed formal problem, an event or a material fact. Do not open on the
-Museum's process, a statement of importance, or what the page "explores". An object entry lets the
-visitor meet the object before the record around it; an acquisition narrative states what entered
-the collection and what the group makes possible.
+Open on a work, a problem of form you can see in it, an event or a material fact. Do not open on the
+Museum's process, a statement of importance, or what the page "explores". An object entry describes
+the object before it gives the record around it. An acquisition narrative states what entered the
+collection and what the public can now see or study because of it.
 
 ## Build paragraphs around claims
 
-A paragraph makes one claim and develops it through description or evidence. A quotation is
-interpreted; a name does analytical work; a technical fact changes the account of the work.
-Metadata can anchor a paragraph but never becomes a sentence-by-sentence inventory. A short
-sentence may fix a judgment, once.
+A paragraph makes one claim and develops it through description or evidence. Interpret every
+quotation you use. Give a name only when it supports the claim, and a technical fact only when it
+changes the account of the work. Metadata can anchor a paragraph but never becomes a
+sentence-by-sentence inventory. One short sentence may state a judgment outright, once.
 
 ## Verbs that identify action
 
-"Explores", "engages", "interrogates", "reflects" and "speaks to" are useful only when the
-sentence names how. Prefer the operation: cuts, samples, reorders, repeats, withholds, redraws,
-records, accumulates, fails. An evaluative word ("important", "pioneering") comes with the
-evidence that earns it: the exhibition, the collection, the later practice it changed.
+"Explores", "engages", "interrogates", "reflects" and "speaks to" are useful only when the sentence
+names how. Prefer the operation: cuts, samples, reorders, repeats, withholds, redraws, records,
+accumulates, fails. An evaluative word ("important", "pioneering") comes with the evidence that
+earns it: the exhibition that showed the work, the collection that holds it or the later practice it
+changed.
 
-## Keep voices apart
+## Attribute each source of a claim
 
-Artist statement, Museum interpretation, donor account, platform description and technical
-observation carry different authority. Attribute each, and never make an artist's statement carry
-the Museum's judgment or turn platform promotion into artist intent. Do not claim to know an
-intent the artist did not state.
+An artist's statement, the Museum's interpretation, a donor's account, a platform's description and
+a technical observation carry different authority. Attribute each claim to its source. Never let an
+artist's statement stand in for the Museum's judgment, and never present a platform's promotion as
+the artist's intent. Do not claim to know an intent the artist did not state.
 
-## Speak about the work, not to the visitor
+## Write about the work without addressing the visitor
 
 No "you" in wall text, labels or entries, and no "invites the viewer", "asks us" or "rewards close
 looking". Say what the work does: "The grid breaks at the lower right." "We" appears only for an
@@ -52,56 +58,71 @@ institutional commitment or a disclosed interpretation.
 
 ## Give uncertainty an exact state
 
-Use a controlled state when the evidence permits: documented, inferred, provisional, disputed,
-reconstructed, superseded, unavailable, unknown. Name the evidence, and state the uncertainty once,
-next to the claim it affects. Keep dates in their roles: work date, mint date, transfer date,
-observation date and publication date are different events.
+Give each uncertain claim one state from this fixed list, the one its evidence supports: documented,
+inferred, provisional, disputed, reconstructed, superseded, unavailable, unknown. Name the evidence,
+and state the uncertainty once, next to the claim it affects. Keep dates in their roles: work date,
+mint date, transfer date, observation date and publication date are different events.
 
-## The record stays in the record
+## Internal data belongs in the Record section
 
-Internal statuses, field names, file names, IDs as headings, evidence classes and chain data in
-prose belong to the Record section at the foot of the page. A visitor never needs the repository
-to follow a text. Research metadata (version, status, research cutoff) goes under the essay:
-"Published 29 November 2026. Research to 1 September 2026."
+Internal statuses, field names, file names, IDs, evidence classes and chain data go in the Record
+section at the foot of the page. Write the prose and the headings above it so that a visitor can
+follow them without opening the repository. Research metadata (version, status, research cutoff)
+goes under the essay: "Published 29 November 2026. Research to 1 September 2026."
 
 ## Strings and their order
 
-- Tombstone, each on its own line:
+- A tombstone gives these facts, each on its own line:
   - the artist, with nationality and dates where known;
   - the *Title* in italics, and the date of the work;
-  - the medium at the level of the artwork, material first, then the token;
+  - the medium of the artwork itself, its material first and the token after it, as in
+    "Photograph; digital image (JPEG), 3,056 × 4,600 px; ERC-721 token on Ethereum";
   - the edition;
   - the object number;
   - the credit line, ending with the year the Museum acquired the work.
 - Caption: artist, *Title*, date. Credit and copyright go on a second, smaller line.
 - Status words for works and acquisitions: In the Collection, Coming, Proposed. For decisions:
   Adopted, Not adopted, Open. Nothing else, and never a sentence.
-- Buttons name the destination: "All works", "Casey Reas", "Read the essay".
+- Buttons name the destination or the action: "All works", "Casey Reas", "Read the essay".
 - Browser title: *Title, Artist · 6529 Network Museum* for a work.
-- Alt text: what a sighted visitor sees, starting with the kind of image, with no interpretation.
+- Alt text: what a sighted visitor sees, in up to about 250 characters, starting with the kind of
+  image, with no interpretation and no "image of".
 
 ## Lengths
 
-A label runs 100 to 200 words: it opens on the work, makes one claim supported by one fact the
-metadata cannot give, and ends on the work or on how it reached the Museum. An extended entry for a
-significant work runs 800 to 1,500 words: looking first, then making, then context, then the
-Museum's copy. An essay has a thesis in its first paragraph that a knowledgeable reader could
-dispute, and ends on the work, the artist or an open question, never on a slogan.
+Section 9.4 of the curatorial publication standard sets two texts for each object that it counts as
+major: a label of about 100 to 200 words and an extended entry. For a born-digital work that the
+standard counts as significant, it says the entry often runs 800 to 1,500 words. The label opens on
+the work, makes one claim supported by one fact the metadata cannot give, and ends on the work or on
+how it reached the Museum. The entry describes what the work shows, then how it was made, then its
+context, then its place in the collection. An essay has a thesis in its first paragraph that a
+knowledgeable reader could dispute, and ends on the work, the artist or an open question, never on a
+slogan.
 
 ## Decisions
 
-A decision opens on what was decided, by whom and when. A gift vote selects the gift; the Museum
-accepts it later, when the works arrive: "On 6 November 2026 the 6529 Network voted for the gift;
-the Museum accepted it on 29 November, when the works arrived." The Wave, TDH and the vote
-mechanics come after, once, explained.
+A decision opens on what was decided, by whom and when. A gift vote selects the gift, and the Museum
+accepts it later, when the works arrive. Until then, the opening gives the vote and its date and
+says the Museum has not accepted the gift. Once the Museum has accepted it, the opening gives both
+acts with their dates, as in this invented example:
+
+> On 6 November 2026 the 6529 Network voted for the gift; the Museum accepted it on
+> 29 November 2026, when the works arrived.
+
+After that opening, the decision names the Wave where the network voted, then explains once how
+votes were weighted, the threshold the proposal had to reach and how many members voted. A Wave is a
+discussion and voting forum on 6529.io. In the Museum Wave, each vote is weighted by TDH (Total Days
+Held). [6529.io](https://6529.io/network/tdh) defines TDH by two things: the art a member holds from
+The Memes, Gradients and NextGen, and how long they have held it.
 
 ## Spelling, dates and numbers
 
 These override the core guide for Museum texts.
 
-- One spelling within each lot. The Museum has not chosen a house spelling between American and
-  British forms.
-- Dates day first, in words: 31 December 2027.
+- One spelling within each lot, a group of works the Museum accessions together under one
+  number, such as 6529NM.2026.002. The Museum has not chosen a house spelling between American
+  and British forms.
+- Dates day first, with the month in words: 31 December 2027.
 - Numbers up to one hundred in words in prose ("sixteen photographs"), larger ones in figures
   ("160 works"). Figures in tombstones, card counts and edition numbers.
 - Titles of works in italics, in their own spelling and punctuation.

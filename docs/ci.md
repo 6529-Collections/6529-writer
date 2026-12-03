@@ -11,7 +11,7 @@ A repository calls the workflow at a release tag:
 ```yaml
 jobs:
   writing:
-    uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.8.0
+    uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.9.0
     with:
       config: .6529-writer.json   # the default
       mode: changed               # the default; "all" checks every page
@@ -26,8 +26,20 @@ so the check also runs on each queued group.
 ## Changed lines only
 
 In `changed` mode the check reads the whole page, so the page rules see the page's structure, and
-reports only the hits that touch a line the change added or edited. A new strict rule therefore
-fails only the pull requests that write the fault, never every old page at once.
+reports only the hits whose span holds a changed line. A new strict rule therefore fails no page
+that a change leaves alone. A strict rule can still fail a pull request for a fault the pull
+request did not write. The check reports a `disclaimer-pile` paragraph in which the change edits
+one line, and a fault on a line next to lines the change removes.
+
+A hit spans the lines its match covers: one line for a word, two or more for a phrase or a claim
+that crosses a line break. Some rules cover a larger span: a `long` hit spans its sentence, a
+`disclaimer-pile` or `negative-close` hit its paragraph, and a `gas-figure` hit runs from the
+figure to the end of its paragraph. Page rules such as `opening` and `pointer-ending` mark one
+line. A hit counts as changed when any line in its span changed, except a `rebuttal` hit, which
+counts only when a line that holds one of its phrases changed. Where a change only removes lines,
+the line before the gap and the line after it count as changed, because they now meet. A JSON file
+that loses its closing brace therefore gets an `unreadable` hit. A change to the lines around a
+hit, with none inside its span, does not report it.
 
 What the change is compared with depends on the event:
 
@@ -39,24 +51,18 @@ What the change is compared with depends on the event:
 | `push` of a new branch | the merge base with the default branch, as a fetch returns it | `--diff` with the fetched commit |
 | any other event, such as `workflow_dispatch` | nothing: every file the config names is checked, and a notice says so | |
 
-A private repository whose checkout kept no credentials cannot fetch its default branch. The check
-then compares with the copy the checkout fetched, and a warning names that commit.
+On a push of a new branch, a private repository whose checkout kept no credentials cannot fetch
+its default branch. The check then compares with the copy of that branch the checkout fetched, and
+a warning names that commit.
 
-The `base` input replaces the event's commit, with a merge-base comparison. `--diff` needs the
-history back to the merge base: check out with `fetch-depth: 0`, or the check stops with exit
-status 2 and says so instead of checking the wrong lines.
+The composite action's `base` input, which the reusable workflow does not pass, replaces the
+event's commit. The check then compares with the merge base of that commit and the checked-out
+commit, as `--diff` does. `--diff` needs the history back to the merge base: check out with
+`fetch-depth: 0`, or the check stops with exit status 2 and an error that asks for the full
+history.
 
-A hit spans the lines its match spans: a word, or a phrase or claim across a line break. A
-`long` hit spans its sentence, `disclaimer-pile` and `negative-close` their paragraph,
-and `rebuttal` the lines from its first contributing phrase to its last. The other page rules,
-such as `opening` or `pointer-ending`, mark one line. The hit counts as changed when any line in
-its span changed. Where a change only removes lines, the line before the gap and the line after it
-count as changed, because they now meet. A JSON file that loses its closing brace is therefore
-reported. Any other change to the lines around a hit, without one inside its span, does not report
-it.
-
-A repository that wants every page clean runs `mode: all` in a second job, as 6529 Writer does on
-itself.
+To keep every page clean, run the check with `mode: all` in a second job. 6529 Writer's own CI
+checks all its pages with `mode: all`.
 
 ## The composite action
 
@@ -67,7 +73,7 @@ The workflow is a thin wrapper around `action.yml`, which a repository can call 
   with:
     fetch-depth: 0
     persist-credentials: false
-- uses: 6529-Collections/6529-writer@v0.8.0
+- uses: 6529-Collections/6529-writer@v0.9.0
   with:
     mode: changed
 ```
@@ -75,17 +81,18 @@ The workflow is a thin wrapper around `action.yml`, which a repository can call 
 Pin `actions/checkout` to a commit, as the shipped workflow does, and keep `persist-credentials:
 false`: the check needs no token.
 
-The action sets up Python and runs the checker from the action's own folder, so nothing is
-installed. It starts Python with `-I`, so no module in the checkout can stand in for one of the
+The action sets up Python and runs the checker from the action's own folder, without installing
+it. It starts Python with `-I`, so no module in the checkout can stand in for one of the
 checker's. Hits print as GitHub annotations: strict hits as errors, flagged hits as warnings, each
-with the rule's question and a link to its pattern page at the release. GitHub shows only the first
-few annotations of each kind on the diff; the job summary lists up to 200 hits in a table.
+with the rule's question and a link to its pattern page at the release. GitHub limits how many
+annotations it shows on the diff. The job summary lists up to 200 hits in a table, and the job log
+holds every hit.
 
 ## Locally
 
 ```bash
-pip install "git+https://github.com/6529-Collections/6529-writer@v0.8.0"
-6529-writer check --diff origin/main     # what CI will report on a pull request
+pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"
+6529-writer check --diff origin/main     # the lines a pull request changes, as CI compares them
 6529-writer check --since HEAD~1         # the lines changed since one commit, as a push compares
 6529-writer check docs/page.md --ask     # one page, with each rule's question
 ```
@@ -93,7 +100,7 @@ pip install "git+https://github.com/6529-Collections/6529-writer@v0.8.0"
 Installing from GitHub needs Git and pip. Use the repository's own default branch in place of
 `origin/main`.
 
-From a clone of this repository, `PYTHONPATH=src python -m writer6529 check` runs the same command
+From a clone of 6529 Writer, `PYTHONPATH=src python -m writer6529 check` runs the same command
 without installing anything.
 
 ## Pre-commit
@@ -103,17 +110,17 @@ A repository that uses [pre-commit](https://pre-commit.com) adds both hooks:
 ```yaml
 repos:
   - repo: https://github.com/6529-Collections/6529-writer
-    rev: v0.8.0
+    rev: v0.9.0
     hooks:
       - id: 6529-writer
       - id: 6529-writer-commit-msg
 ```
 
 The first runs `6529-writer check --selected` on the text files a commit stages. `--selected` reads
-a named file only if a full check would read it. It skips a file git does not list, such as an
-ignored one, a page outside `include`, and a frozen page. It checks every line of each staged file,
-where CI checks only the changed lines. To report only the lines changed since the last commit, as
-CI does, give the hook `args: [--diff, HEAD]`.
+a named file only if a full check would read it, so it skips a page outside `include`, a frozen page
+and any file git does not list, such as an ignored one. The hook checks every line of each staged
+file, where CI in `changed` mode checks only the changed lines. Give the hook `args: [--diff, HEAD]`
+to report only the lines changed since the last commit.
 
 The second hook runs `6529-writer commit-msg` on the commit message; install it with
 `pre-commit install --hook-type commit-msg`, beside the ordinary `pre-commit install`. It fails a
@@ -123,5 +130,6 @@ its hits and lets the commit through unless the config raises `commit-subject`.
 ## Claude Code
 
 Copy [skills/6529-writer/SKILL.md](../skills/6529-writer/SKILL.md) to `.claude/skills/6529-writer/`
-in the repository. An agent then loads the voice's guide before it writes, and runs the check
-before it hands over. The `AGENTS.md` line in the README does the same for any agent.
+in the repository. The skill tells a Claude Code agent to load the voice's guide before it writes
+and to run the check before it hands over. The lines for `AGENTS.md` in 6529 Writer's
+[README](../README.md) give the same instructions to any agent that reads that file.

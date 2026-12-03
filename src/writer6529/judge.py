@@ -21,6 +21,11 @@ from .guide import PARENT, body, voice_page
 # How far a model may stray from the agreed grades, in each voice, and still be used as the judge.
 MAX_MEAN_ERROR = 1.0
 MIN_PASS_AGREEMENT = 0.9
+# Same-side agreement can hide a class: with 2 passing texts among 11, a model that fails one of
+# them still agrees on 91%. So a voice needs this many scored passing and failing passages, and the
+# model must agree on this share of each class.
+MIN_PER_CLASS = 5
+MIN_CLASS_AGREEMENT = 0.8
 EXAMPLES_PER_VOICE = 6
 # The calibration prompt lists passages in this fixed shuffle, so their order says nothing of
 # their grades and every run sees the same prompt.
@@ -157,19 +162,33 @@ def score(path: pathlib.Path, root: pathlib.Path | None = None, voice: str | Non
         ids = by_voice[v]
         mean = sum(abs(given[i] - agreed[i]["grade"]) for i in ids) / len(ids)
         side = sum((given[i] >= 8) == (agreed[i]["grade"] >= 8) for i in ids) / len(ids)
-        approvals = sum(given[i] >= 8 > agreed[i]["grade"] for i in ids)
-        rejections = sum(agreed[i]["grade"] >= 8 > given[i] for i in ids)
-        good = mean <= MAX_MEAN_ERROR and side >= MIN_PASS_AGREEMENT
+        passing = [i for i in ids if agreed[i]["grade"] >= 8]
+        failing = [i for i in ids if agreed[i]["grade"] < 8]
+        approvals = sum(given[i] >= 8 for i in failing)
+        rejections = sum(given[i] < 8 for i in passing)
+        pass_agree = (len(passing) - rejections) / len(passing) if passing else 0.0
+        fail_agree = (len(failing) - approvals) / len(failing) if failing else 0.0
+        enough = len(passing) >= MIN_PER_CLASS and len(failing) >= MIN_PER_CLASS
+        good = (enough and mean <= MAX_MEAN_ERROR and side >= MIN_PASS_AGREEMENT
+                and pass_agree >= MIN_CLASS_AGREEMENT and fail_agree >= MIN_CLASS_AGREEMENT)
         ok = ok and good
+        verdict = "" if good else ("  TOO FEW REFERENCES" if not enough else "  NOT CALIBRATED")
+        kept_pass = f"passing kept {pass_agree:.0%} of {len(passing)}" if passing else "no passing references"
+        kept_fail = f"failing kept {fail_agree:.0%} of {len(failing)}" if failing else "no failing references"
         print(f"  {v:<11} {len(ids):>3} passages: mean distance {mean:.2f}, same side of 8 {side:.0%}, "
-              f"false passes {approvals}, false fails {rejections}{'' if good else '  NOT CALIBRATED'}")
+              f"{kept_pass}, {kept_fail}{verdict}")
     for i in sorted(i for i in given if agreed[i]["control"]):
         if given[i] != 1:
             ok = False
             print(f"  truth control {i} ({agreed[i]['voice']}): graded {given[i]}, must be 1: {agreed[i]['why']}")
-    worst = sorted(given, key=lambda i: -abs(given[i] - agreed[i]["grade"]))[:10]
-    for i in worst:
-        if given[i] != agreed[i]["grade"]:
-            print(f"  {i}: agreed {agreed[i]['grade']}, given {given[i]}: {agreed[i]['why']}")
+    # Every passage on the other side of 8, then the largest other distances, up to ten lines.
+    crossed = sorted((i for i in given if (given[i] >= 8) != (agreed[i]["grade"] >= 8)),
+                     key=lambda i: -abs(given[i] - agreed[i]["grade"]))
+    for i in crossed:
+        print(f"  {i}: agreed {agreed[i]['grade']}, given {given[i]}, other side of 8: {agreed[i]['why']}")
+    others = sorted((i for i in given if i not in crossed and given[i] != agreed[i]["grade"]),
+                    key=lambda i: -abs(given[i] - agreed[i]["grade"]))[:max(0, 10 - len(crossed))]
+    for i in others:
+        print(f"  {i}: agreed {agreed[i]['grade']}, given {given[i]}: {agreed[i]['why']}")
     print("calibrated" if ok else "not calibrated: do not use this model as the judge until it is")
     return 0 if ok else 1

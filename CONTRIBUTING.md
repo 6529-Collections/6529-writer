@@ -1,7 +1,7 @@
 # Contributing
 
-6529 Writer holds the writing guide, the checker and the language judge that 6529 repositories
-share. A change here changes what every adopting repository is held to at its next upgrade, so a
+6529 Writer holds the writing guide, the checker and the language judge for 6529 repositories. A
+change here changes what each repository that pins a release is held to when it upgrades, so a
 change to a rule comes with the evidence for it.
 
 ## What to send
@@ -17,14 +17,14 @@ change to a rule comes with the evidence for it.
 ## A pull request
 
 - One focused change, branched from `main`.
-- The description says what changed and why, which checks you ran with their output, and which
-  repositories' results the change moves: a rule that hits more, or fails more, says so.
+- The description says what changed and why, and which checks you ran, with their output. For a
+  repository that pins a release, it names each rule that now hits more or less text, and each rule
+  that can now fail a pull request that passed before.
 - A change to a rule updates its pattern page, its tests and the precision table in the same pull
   request: run `python tools/measure.py --write`.
-- A new rule ships flagged. It becomes strict only when it clears the strict threshold in
-  [docs/precision.md](docs/precision.md) and has run on real pull requests for at least one
-  release, in a release whose changelog names the promotion
-  ([docs/releasing.md](docs/releasing.md#promoting-a-rule)).
+- A new rule ships flagged. It becomes strict only in a later release, once it meets the
+  conditions in [docs/releasing.md](docs/releasing.md#promoting-a-rule), and that release's
+  changelog names the promotion.
 - Every commit is signed off.
 
 ## Checks
@@ -36,8 +36,8 @@ PYTHONPATH=src python -m writer6529 check
 ```
 
 CI runs the same three on Python 3.12, the tests on Python 3.10, and installs the package into a
-fresh environment to run it from outside the checkout. The check of this repository's own pages
-must pass: 6529 Writer follows its own guide.
+fresh environment to run it from outside the checkout. Its `checks` job runs the third through the
+composite action with `mode: all`, so a strict hit on any page of this repository fails it.
 
 ## Sign your work
 
@@ -54,34 +54,36 @@ first with `git config --get user.name` and `git config --get user.email`. Never
 another person. To add a missing sign-off to the commits on your branch, run
 `git rebase --signoff main` and force-push your branch.
 
-GitHub's [DCO app](https://github.com/apps/dco), installed for every 6529-Collections repository,
-checks every pull request here and reports the `DCO` check. The check fails a pull request with a
-commit that lacks a sign-off from its author. The app does not check merge commits or commits by
-bots, so reviewers read the sign-off on those.
+The [DCO app](https://github.com/apps/dco), a GitHub App installed for every 6529-Collections
+repository, checks every pull request here and reports the `DCO` check. The check fails a pull
+request with a commit that lacks a sign-off from its author. The app does not check merge commits
+or commits by bots, so reviewers read the sign-off on those.
 
 ## How a change is merged
 
-- `main` takes changes only through pull requests. Nobody pushes to it directly, and its history
-  is never rewritten.
+- `main` takes changes only through pull requests. Its two rulesets block direct pushes and
+  force-pushes to it, and its deletion.
 - Every merge needs the required checks to pass on a branch that is up to date with `main`:
-  `checks`, `python 3.10`, `package` and `DCO`. They sit in the rule set "main: required checks,
-  no bypass", which has no bypass for anyone, administrators included.
+  `checks`, `python 3.10`, `package` and `DCO`. They sit in the ruleset "main: required checks, no
+  bypass", which has no bypass for anyone, administrators included. A person who can edit this
+  repository's rulesets, a repository admin or an organization owner, can still change or remove
+  that ruleset.
 - A pull request also needs every review conversation resolved and one approval from a member of
   the `6529provenance-maintainers` team, the team that maintains the 6529 Provenance repositories.
   A push after the approval needs a new one. These rules, and the rule that only maintainers update
-  `main`, are in a second rule set, "main: maintainer review and merge".
+  `main`, are in a second ruleset, "main: maintainer review and merge".
 - Only maintainers merge, with a squash merge.
-- GitHub does not let the author of a pull request approve it. The second rule set lets the
+- GitHub does not let the author of a pull request approve it. The second ruleset lets the
   maintainers team bypass it through a pull request: a maintainer can then merge without the
-  approval, with conversations unresolved and after a later push. The first rule set has no bypass,
-  so the required checks still decide. Each bypass shows in the rule history. Maintainers use it
-  only while the team has one active reviewer, and resolve each review conversation before they
-  merge.
+  approval, with conversations unresolved and after a later push. The first ruleset has no bypass,
+  so the required checks still decide. GitHub lists each bypass in the repository's rule insights.
+  Maintainers use the bypass only while the team has a single active reviewer, who cannot approve
+  their own pull requests, and resolve each review conversation before they merge.
 
 ## Writing
 
-Pages, comments and commit messages here follow the guide they define. A commit's first line names
-the area and what changed, in at most 72 characters.
+Pages, comments and commit messages here follow the guide this repository defines. A commit's first
+line names the area and what changed, in at most 72 characters.
 
 ## Security
 

@@ -1,30 +1,32 @@
 # The core guide
 
-Every text in a 6529 repository follows these rules: READMEs, documentation, code comments, error
-messages, commit messages, interface strings, posts, proposals, Museum labels and essays. They
-apply to people and to AI agents alike. A voice page adds the rules for one kind of text, and each
-pattern page explains one fault and the question to ask about it, with examples where a sentence
-can show it.
+These rules apply to every text in a repository that adopts 6529 Writer: READMEs, documentation,
+code comments, error messages, commit messages, interface strings, posts, proposals, and the 6529
+Network Museum's labels and essays. They hold for people and AI agents alike. A voice page, such as
+[technical](voices/technical.md), adds the rules for one kind of text. Each pattern page explains
+one fault and the question to ask about it, with examples where a sentence can show it.
 
 Readers come to 6529 texts to check them: what a contract stores, what a signer is about to
 approve, what a work shows, when a vote closes. A sentence that does not survive a reader who
-checks it costs the project that reader's trust. Whether a person or a model wrote the sentence
-does not matter. What matters is what the reader loses.
+checks it costs the project that reader's trust, whether a person or a model wrote it.
 
 ## What weighs most
 
 Seven faults stop a text, whatever else it does well:
 
 1. An untrue statement: a claim the record contradicts, or that its cited source shows false. The
-   language judge caps the grade at 1 ([untrue](patterns/untrue.md)).
-2. A claim nobody checked: a command never run, a flag `--help` does not list, a function the code
-   does not have, a number nobody measured ([unchecked](patterns/unchecked.md),
+   language judge, a language model that grades texts on [the rubric](../judge/rubric.md), caps
+   the grade at 1 ([untrue](patterns/untrue.md)).
+2. A claim nobody checked: a command never run, a flag nobody looked up in `--help`, a function
+   nobody looked up in the code, a number nobody measured ([unchecked](patterns/unchecked.md),
    [unmeasured](patterns/unmeasured.md)).
 3. A security, privacy or permanence claim without its limit
    ([security-claim](patterns/security-claim.md)).
 4. A plan written as if it were built ([plan-as-built](patterns/plan-as-built.md)).
 5. An internal ID, or a reference to a document the reader cannot open ([ids](patterns/ids.md)).
-6. Talk about how the work was done: review rounds, scores, who decided ([process](patterns/process.md)).
+6. Talk about how the work was done: review rounds, scores, which reviewer or agent decided what
+   ([process](patterns/process.md)). A text about a public decision, such as a vote, still names
+   who decided.
 7. An opening that describes the page instead of the subject, or a page that argues against other
    designs before it says what its own does ([opening](patterns/opening.md),
    [defensive-heading](patterns/defensive-heading.md)).
@@ -42,7 +44,8 @@ fact and add none: a replacement may state a fact only if its source states it, 
 Where a fact is missing, write `[fact: what is missing]` for the author to fill, and never publish
 the placeholder.
 
-A claim nobody has checked yet is not untrue. It is unfinished: check it before the text ships.
+A claim that is still unchecked is unfinished. The judge does not cap it as untrue, and the text
+ships only after someone checks it.
 
 ### 2. Describe it as it is today
 
@@ -63,9 +66,10 @@ choice, or none.
 
 ### 4. A security or permanence claim names the threat, the mechanism and the limit
 
-Never write "secure", "safe", "private", "verified", "immutable", "permanent", "guaranteed" or
-"trustless" on their own. Say what an attacker cannot do, what stops them, and what the mechanism
-does not cover, in the same paragraph. List every known limit in SECURITY.md.
+Never write "secure", "safe", "private", "verified", "immutable", "permanent" or "guaranteed" on
+their own, and never write "trustless", a [banned word](#banned-and-flagged-words). Say what an
+attacker cannot do, what stops them, and what the mechanism does not cover, in the same paragraph.
+List every known limit in SECURITY.md.
 
 - Bad: "Verified content is authentic."
 - Good: "A match shows that the fetched bytes hash to the digest the registry holds for that
@@ -95,11 +99,11 @@ identifier a reader can look up, such as a Wikidata item, is fine with its name.
 
 ### 8. Use the glossary's words, one name per idea
 
-Each repository keeps a glossary: one term for each idea, and the words it does not use, with the
-reason. Use its terms. If the code and a page name one thing differently, say both once, then keep
-to one.
+A repository that adopts 6529 Writer keeps a glossary: one term for each idea, and the words it does
+not use, with the reason. Use its terms. If the code and a page name one thing differently, say both
+once, then keep to one.
 
-Spell in American English, unless a voice page sets another house spelling. Write dates as
+Spell in American English, unless a voice page sets another spelling rule. Write dates as
 "29 November 2026" in prose and "2026-11-29" in tables and logs. Write times in UTC. Write amounts
 of ether with their unit: 0.06529 ETH.
 
@@ -111,8 +115,8 @@ unless every reader of the page knows it.
 
 ### 10. Plain words
 
-Use the plain word. Never use the banned words below; each flagged word needs a reason you can
-state. Filler that adds nothing goes too.
+Use the plain word. Never use the [banned words](#banned-and-flagged-words), and give each flagged
+word a reason you can state. Filler that adds nothing goes too.
 
 - Bad: "Utilize `setPublisher` in order to leverage a dedicated release key."
 - Good: "Use `setPublisher` to authorize a key that publishes releases."
@@ -124,10 +128,10 @@ state. Filler that adds nothing goes too.
 Check every sentence over 25 words, and split any over 35 that is not a list. No more than two
 semicolons in a sentence, and no parentheses inside parentheses. Steps are a numbered list.
 
-A clause hung on the end to sound thoughtful (", ensuring every record is checked") goes: say it
-as its own sentence, or cut it. A sentence that announces the section goes: the heading already
-says it. Vary the length for the sense, not for the sound. A page where every sentence has 15
-words reads like a machine, and so does a page that alternates short and long by rule.
+A clause hung on the end to sound thoughtful (", ensuring every record is checked") goes: say it as
+its own sentence, or cut it. A sentence that announces the section goes: the heading already says
+it. Let the sense set the length of each sentence. A page where every sentence has 15 words reads
+like a machine, and so does a page that alternates short and long by rule.
 
 ### 12. Cut facts, keep the small words
 
@@ -142,8 +146,9 @@ squeezing.
 ### 13. Name the actor
 
 Name who does what. Current behavior takes the present tense: "the registry reverts", "the Safe
-signs". A dated act takes the past: "the 6529 Network voted on 3 May". A passive is fine when the actor is unknown or does not matter; it is a fault when
-it hides who decided. Use "we" only for 6529 as an organization. The voice pages say whether to
+signs". A dated act takes the past, as in this invented example: "the 6529 Network voted on
+3 May 2026". A passive is fine when the actor is unknown or does not matter; it is a fault when it
+hides who decided. Use "we" only for 6529 as an organization. The voice pages say whether to
 address the reader as "you".
 
 - Bad: "Mismatches are reported." Who reports them?
@@ -164,8 +169,9 @@ detail". Keep such a phrase only when it says something the sentence otherwise l
 
 ### 15. Numbers over adjectives
 
-Give the number, the size or the limit: "labels of up to 128 bytes", never "short labels"; "the
-vote closes at 18:00 UTC on 4 December", never "the vote closes soon".
+Give the number, the size or the limit: "labels of up to 128 bytes", never "short labels". For an
+invented vote, write "the vote closes at 18:00 UTC on 4 December 2026", never "the vote closes
+soon".
 
 ## Structure
 
@@ -197,8 +203,8 @@ code that runs."
 ### 20. Do not answer objections nobody raised
 
 Do not guess what the reader thinks ("a reviewer is likely to ask", "you might wonder"), and do not
-reassure. State each limit plainly where it belongs: that is information, not defensiveness. Give
-one status line, not a pile of disclaimers.
+reassure. State each limit plainly, once, where it belongs. Give a project's status, such as whether
+it is audited or deployed, in one line ([disclaimer-pile](patterns/disclaimer-pile.md)).
 
 ### 21. No navigation prose
 
@@ -206,17 +212,18 @@ A page does not describe itself ("this page", "this section", "below you find") 
 or close by pointing at other pages. Link inline, where the reader needs the fact; an index page
 does navigation.
 
-## Patterns that mark machine-written text
+## Patterns common in machine-written text
 
-Text written on autopilot has tells: words and shapes that stand where a fact should be. Studies of
-large corpora measure their spread. From the excess vocabulary in more than 15 million PubMed abstracts, Kobak and colleagues
-estimate that at least 13.5% of those from 2024 were processed with a language model
-([Science Advances, 2025](https://arxiv.org/abs/2406.07016)). Juzek and Ward find 21 words whose
-rise in scientific abstracts is likely the result of such use
-([COLING 2025](https://aclanthology.org/2025.coling-main.426/)). Those studies describe
-populations. One word in one text says nothing about who wrote it, and a precise "intricate" in a
-description of a drawing can be right. The rules here are about what the reader loses, and the
-pattern pages say when a sentence that matches is right.
+Text written without attention, by a person or a model, puts stock words and sentence shapes where a
+fact should be. Studies of large corpora measure how far some of those words have spread. Kobak and
+colleagues study the excess vocabulary in more than 15 million PubMed abstracts. They estimate that
+at least 13.5% of those from 2024 were processed with a language model ([arXiv
+preprint](https://arxiv.org/abs/2406.07016), published in Science Advances in 2025). Juzek and Ward
+find 21 words whose rise in scientific abstracts is likely the result of such use ([COLING
+2025](https://aclanthology.org/2025.coling-main.426/)). Those studies describe populations. One word
+in one text says nothing about who wrote it, and a precise "intricate" in a description of a drawing
+can be right. The rules here are about what the reader loses, and the pattern pages say when a
+sentence that matches is right.
 
 | Pattern | Looks like | Write instead | Page |
 | --- | --- | --- | --- |
@@ -279,9 +286,9 @@ These words are flagged, and each one needs a reason:
   isolated;
 - hedges and promises: may, might, could, should, generally, typically, will.
 
-A word inside a name, a code name, a quoted label, a cited title or a technical term is fine. That
-covers "Safe" for the multisig wallet, "private" in "private key" or "private vulnerability
-reporting", "may" that means "is allowed to", and a work titled *Journey*.
+A word inside a name, an identifier in code, a quoted label, a cited title or a technical term is
+fine. That covers "Safe" for the multisig wallet, "private" in "private key" or "private
+vulnerability reporting", "may" that means "is allowed to", and a work titled *Journey*.
 
 ## What to keep
 
@@ -300,16 +307,18 @@ These cases come up most often:
 ## Where the rules are enforced
 
 The checker, `6529-writer check`, finds the patterns a regular expression can find. Its strict
-rules fail CI on a changed line, and its flagged rules print a hit for a person to read. To keep a
-line a rule hits, say why in an HTML comment on the line or just before the block:
+rules fail a continuous integration run when they hit a changed line, and its flagged rules print
+a hit for a person to read. To keep a line a rule hits, say why in an HTML comment on the line or
+just before the block:
 
 ```markdown
-<!-- writing: allow defensive-heading, the page exists to compare the two designs -->
+<!-- writing: allow defensive-heading: the page exists to compare the two designs -->
 ```
 
-An opt-out says why the rule is wrong for that line. It does not keep a fault because fixing it
-takes work.
+An opt-out says why the rule is wrong for that line. Do not opt out of a rule to avoid the work of
+fixing the line.
 
 The checker cannot tell whether a sentence is true, whether a claim overstates, or whether a label
-reads like a museum's. The language judge grades those, on a scale where 8 passes and an untrue
-statement caps the grade at 1 ([the rubric](../judge/rubric.md)).
+reads like a museum's. The [language judge](../judge/README.md) grades those on a scale of 1 to 10,
+and a text passes at 8. A person runs the judge with `6529-writer judge prompt`, which builds the
+grading prompt for a model.

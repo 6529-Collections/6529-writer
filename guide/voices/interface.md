@@ -1,9 +1,10 @@
 # Interface
 
 Strings in an app are read in passing, often once, by someone in the middle of a task. They are
-buttons, headings, statuses, errors, empty states, alt text, page titles and meta descriptions. Each one
-has a job and a shape, and the judge grades them string by string. The core guide holds where it
-fits a string; the sentence-length and paragraph rules do not apply to a two-word label.
+buttons, headings, statuses, errors, empty states, alt text, page titles and meta descriptions. Each
+kind of string has its own rules, and the [language judge](../../judge/README.md) grades each string
+as hard as an essay. The core guide holds where it fits a string; the sentence-length and paragraph
+rules do not apply to a two-word label.
 
 ## Match the words to the layer
 
@@ -14,14 +15,16 @@ A screen has up to three layers, and each has its own words.
    "nonce", "payload", "deterministic" or "canonical".
 2. Mechanism: hints, disclosures and the details behind a summary. They may name the check, in a
    sentence a careful non-engineer can follow.
-3. Bytes: expert disclosures, exports and verification data. Full precision: hashes, selectors,
-   ISO timestamps. Never simplified, never translated.
+3. Bytes: expert disclosures, exports and verification data. They show hashes, selectors and ISO
+   timestamps at full precision, and nothing in them is simplified or translated.
 
 ## Say it once
 
-One reassurance per screen. A subtitle adds information or goes: "Safety checks" over "Automatic
-safety checks confirm the transfer is safe" says nothing twice. An empty state is one sentence
-about what to do.
+A screen carries at most one reassurance, and only one that gives the user a fact with its limit:
+"You can undo this for 30 seconds." Interface strings are the one exception to the core guide's "do
+not reassure". A subtitle adds information or goes. Under the heading "Safety checks", the subtitle
+"Automatic safety checks confirm the transfer is safe" repeats the heading and adds nothing. An
+empty state is one sentence about what to do.
 
 ## Buttons and links name the action or the destination
 
@@ -37,9 +40,10 @@ A success message never runs ahead of the state.
 
 ## Errors say what failed and how to recover
 
-GOV.UK's design system puts the rule plainly: explain what went wrong and how to fix it. Say what
-failed, what was kept, and what the reader can do now. "Oops! Something went wrong." gives them
-nothing.
+The GOV.UK Design System's
+[guidance on error messages](https://design-system.service.gov.uk/components/error-message/) says
+to explain what went wrong and how to fix it. Say what failed, what was kept, and what the reader
+can do now. "Oops! Something went wrong." gives them nothing.
 
 ## Warnings have a severity
 
@@ -59,8 +63,9 @@ the transfer"), never a red alert.
 
 ## Alt text, titles and descriptions
 
-Alt text depends on what the image is for. W3C's guidance on informative images: the text
-alternative conveys the meaning or content the image displays.
+Alt text depends on what the image is for. The W3C's
+[tutorial on informative images](https://www.w3.org/WAI/tutorials/images/informative/) says the
+text alternative of such an image conveys "the meaning or content that is displayed visually".
 
 - An artwork or a photograph: what a sighted visitor sees, in one or two sentences of up to about
   250 characters, starting with the kind of image ("Photograph of", "Generative drawing of").
@@ -70,12 +75,10 @@ alternative conveys the meaning or content the image displays.
   reader does not read the label twice.
 - An image that only decorates: empty alt text (`alt=""`), so a screen reader skips it.
 
-A browser title is the item's name and the
-site's. A meta description is one or two sentences, 110 to 160 characters, written for that page.
+A browser title is the item's name and the site's. A meta description is one or two sentences,
+110 to 160 characters, written for that page.
 
 ## Before you add a string
 
 1. Would a careful first-time user know what to do after reading it?
-2. Does it say anything its heading did not already say?
-3. Could it appear in a screenshot of the product without embarrassment?
-4. Is every technical word in it doing work a plain word could not?
+2. Would it still be true in a screenshot that shows it without the rest of the screen?

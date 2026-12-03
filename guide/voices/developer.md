@@ -1,9 +1,9 @@
 # Developer
 
-Code comments, error and log messages, commit messages, pull request descriptions, the READMEs in
-code folders and an agent's hand-over report are written for the next person to change the code.
-That reader has the code open, checks a claim against it, and acts on it if it holds. The core
-guide holds; these rules add to it.
+Code comments, error and log messages, commit messages, pull request descriptions and the READMEs
+in code folders are written for the next person to change the code. That reader has the code open,
+checks a claim against it, and acts on it if it holds. An agent's hand-over report is written for
+the person who asked for the work. The core guide holds; these rules add to it.
 
 ## Comments say why
 
@@ -34,8 +34,12 @@ operation, the identifiers that let them find the record, and the outcome.
 
 A commit's first line names the area, then what changed, in at most 72 characters:
 "verify: say whether the digest covers the whole file or one member". The body says why, and what
-the change costs or risks. It does not list every file touched. `6529-writer commit-msg` checks
-the first line; a repository can run it as a commit-msg hook.
+the change costs or risks. It does not list every file touched.
+
+`6529-writer commit-msg` checks a commit message: the first line against the
+[commit-subject](../patterns/commit-subject.md) rule, and the body against the developer voice's
+word and phrase rules. A repository runs it as a commit-msg hook through pre-commit, as
+[the page on running the check](../../docs/ci.md) shows.
 
 ## Pull requests
 

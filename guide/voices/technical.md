@@ -1,9 +1,9 @@
-# Technical writer
+# Technical
 
 Documentation for integrators, publishers and operators is read by people with a task: build a
-viewer, sign a release, run a node, check a record by hand. They know their own field. They have
-not read the code. They will follow the steps literally, so every step has to work as written.
-The core guide holds; these rules add to it.
+viewer, sign a release, run a node, check a record by hand. They know their own field. They have not
+read the code. They follow the steps literally, so every step has to work as written. The core guide
+holds; these rules add to it.
 
 ## Know who reads each page
 
@@ -29,9 +29,10 @@ institution." "`verifyBytes` returns `digestMatch: false`." Use the imperative f
 
 ## One page, one job
 
-A page is a tutorial, a how-to, a reference or an explanation. A how-to gives steps and links to
-the reasons; a reference describes; an explanation gives the reasons. Release history, who built
-which part and test logs belong on none of them. Each fact has one owner page.
+A page is a tutorial, a how-to, a reference or an explanation, and each fact has one owner page, as
+[the core guide](../core.md#18-one-page-one-job) sets out. A how-to gives steps and links to the
+reasons; a reference describes; an explanation gives the reasons. Release history, who built which
+part and test logs belong on none of them.
 
 ## Say what was tested
 
