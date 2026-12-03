@@ -188,10 +188,16 @@ Before it posts the comment or sets the status, a pass reads the head commit, ti
 again. When any of them differs from its snapshot, it discards its answers and posts nothing: the
 pass that started for the newer snapshot sets the status. GitHub's status API has no
 compare-and-set, so an edit can still land between that read and the write. After it writes
-`success`, a pass therefore reads the title and description once more, and sets `pending` again when
-they changed.
+`success`, a pass therefore reads the title and description once more. When they changed, it sets
+`pending` and starts a new pass for the current snapshot, so a status that a stale pass set back to
+`pending` is always followed by a new pass.
 
-Two windows stay open. From an edit of the title or description until the bot sets `pending`, the earlier `success` stands, and a merge in that time uses grades for the earlier text. The same holds for an edit between a pass's last read and its write. The proposal does not close these windows; a repository that needs them closed can also require an approving review after the last edit.
+Two windows stay open. From an edit of the title or description until the bot sets `pending`, the
+earlier `success` stands, and a merge in that time uses grades for the earlier text. The same holds
+for an edit between a pass's last read and its write. The proposal does not close these windows.
+GitHub's rule that dismisses stale approvals reacts to new commits, and an edit of the title or
+description is not one. A repository that needs the windows closed therefore relies on a person: the
+reviewer who approves checks that the title and description have not changed since the last pass.
 
 A repository makes the status required in its ruleset. A status of `error` blocks the merge like a
 failure, so an outage of the model cannot let text through ungraded. An actor on the ruleset's
