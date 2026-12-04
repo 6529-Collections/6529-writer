@@ -63,7 +63,7 @@ reviewKinds:
   followup: [followup, language]
 
 language:
-  writer: v0.10.0
+  writer: v0.10.1
   config: .6529-writer.json
   sources:
     - records/**/*.json
@@ -154,7 +154,7 @@ kind, and `extractReviewHistory` finds it. The language kind adds three fields t
 `writer`, `grade` and `texts`:
 
 ```text
-<!-- 6529-review-bot:{"version":1,"marker":"...","kind":"language","lane":"...","headSha":"<sha>",...,"writer":"v0.10.0","grade":6,"texts":["docs/a.md","pr:title"]} -->
+<!-- 6529-review-bot:{"version":1,"marker":"...","kind":"language","lane":"...","headSha":"<sha>",...,"writer":"v0.10.1","grade":6,"texts":["docs/a.md","pr:title"]} -->
 ## 6529bot Language review - <short sha>
 ...
 ```

@@ -16,7 +16,7 @@ answer rests on. The 6529 review bot can grade a repository's pull requests with
 repository turns on the bot's `language` review; [the proposal it started
 from](../docs/judge-integration.md) gives the design. The rubric, the prompt and the calibration set
 change only in a 6529 Writer release, so a repository that pins a release pins those files too.
-Rubric 1.0 ships with 6529 Writer 0.10.0.
+Rubric 1.0 ships with 6529 Writer 0.10.1.
 
 ## Build a prompt for a text
 
@@ -156,7 +156,7 @@ first graded 9. Each has more suspect patterns than grade 8 allows. Each ruling 
 gives the blind second grade, 7 and 8. The maintaining agent made both rulings under the owner's
 delegation, after every model it tried failed both passages.
 
-Every passage in release 0.10.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
+Every passage in release 0.10.1 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed the maintaining agent's rulings, or its
 grades on the passages the owner did not rule on.
 

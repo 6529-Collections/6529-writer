@@ -1,10 +1,29 @@
 # Changelog
 
-## Unreleased
+## 0.10.1 (2026-12-04)
 
-- The curatorial voice links the Museum's two writing standards as they stood before the Museum
-  took their voice rules out on 4 December 2026, and says that 6529 Writer's curatorial voice now
-  holds those rules.
+Two false alarms found while 6529 repositories fixed their first hits, and a link in the curatorial
+voice. The rubric and the calibration set are unchanged.
+
+### Checker
+
+- `process` no longer flags a Chainlink VRF gas lane, such as "Key hash: `0x787d…` (500 gwei
+  lane)" in 6529-stream's Sepolia deployment notes. "Gas lane" and "gwei lane" join the nonce,
+  mempool and other lanes that name a thing, not a team's process.
+- `opening-fragment` reads a number that opens a sentence as its subject. "6529 runs its own
+  Ethereum node and RPC service." was flagged, because the test looked for a verb only after a
+  word, and a number is not a word to it. "12 copper pots on a shelf." is still flagged.
+- `opening-fragment` reads the words before a counted noun as part of its group, so "Four painted
+  pots on a shelf." is flagged. It had read "painted" as a verb.
+
+### Guide
+
+- The curatorial voice's alt text rule gives the three cases the rubric and the interface voice
+  give. Release 0.10.0 changed the rubric's rule and left this page with one rule for every image,
+  and the judge graded the conflict untrue.
+- A new last section of the curatorial voice, "Sources", links the Museum's two writing standards as
+  they stood before the Museum took their voice rules out on 4 December 2026, and says that this
+  voice now holds those rules. Section 9.4's word counts link the standard they come from.
 
 ## 0.10.0 (2026-12-04)
 
