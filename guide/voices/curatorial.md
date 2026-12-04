@@ -5,13 +5,8 @@ narratives and the Museum site's strings are read by visitors to the 6529 Networ
 standard is the collection pages of MoMA, Tate and the Met: the work first, then facts in a fixed
 order, then a short text that makes one claim from evidence. No text tells the visitor what to feel.
 The Museum's own process appears only where it changes what a work or a public act means: a decision
-page, for example, says how the 6529 Network voted for a gift. The rules began in two Museum
-standards, as they stood until 4 December 2026: section 12, "Editorial voice and style", of the
-[curatorial publication standard](https://github.com/6529-Collections/6529networkmuseum/blob/2e02ba9270eb8a938d8c905d88d5a135da8973ea/docs/curatorial-publication-standard.md), and section 6.3,
-"Editorial voice", of the [public museum experience standard](https://github.com/6529-Collections/6529networkmuseum/blob/2e02ba9270eb8a938d8c905d88d5a135da8973ea/docs/public-museum-experience-standard.md).
-That day the Museum took the voice rules out of both standards, ahead of adopting 6529 Writer,
-whose curatorial voice now holds them.
-The core guide holds where these rules do not override it.
+page, for example, says how the 6529 Network voted for a gift. The core guide holds where these
+rules do not override it.
 
 ## Describe only what the work shows, and check it against the media
 
@@ -33,8 +28,8 @@ collection and what the public can now see or study because of it.
 
 A paragraph makes one claim and develops it through description or evidence. Interpret every
 quotation you use. Give a name only when it supports the claim, and a technical fact only when it
-changes the account of the work. Metadata can anchor a paragraph but never becomes a
-sentence-by-sentence inventory. One short sentence may state a judgment outright, once.
+changes the account of the work. Cite metadata only where it supports the claim, and do not list
+it one sentence after another. One short sentence may state a judgment outright, once.
 
 ## Verbs that identify action
 
@@ -86,12 +81,16 @@ goes under the essay: "Published 29 November 2026. Research to 1 September 2026.
   Adopted, Not adopted, Open. Nothing else, and never a sentence.
 - Buttons name the destination or the action: "All works", "Casey Reas", "Read the essay".
 - Browser title: *Title, Artist · 6529 Network Museum* for a work.
-- Alt text: what a sighted visitor sees, in up to about 250 characters, starting with the kind of
-  image, with no interpretation and no "image of".
+- Alt text depends on what the image is for, as in the
+  [interface voice](interface.md#alt-text-titles-and-descriptions). An artwork or a photograph:
+  what a sighted visitor sees, in up to about 250 characters, starting with the kind of image, with
+  no interpretation and no "image of". An image that is the only content of a link or a button: the
+  action it takes. An image beside visible text in the same link or button, or one that only
+  decorates: empty alt text (`alt=""`).
 
 ## Lengths
 
-Section 9.4 of the curatorial publication standard sets two texts for each object that it counts as
+Section 9.4 of the [curatorial publication standard](https://github.com/6529-Collections/6529networkmuseum/blob/2e02ba9270eb8a938d8c905d88d5a135da8973ea/docs/curatorial-publication-standard.md) sets two texts for each object that it counts as
 major: a label of about 100 to 200 words and an extended entry. For a born-digital work that the
 standard counts as significant, it says the entry often runs 800 to 1,500 words. The label opens on
 the work, makes one claim supported by one fact the metadata cannot give, and ends on the work or on
@@ -127,3 +126,11 @@ These override the core guide for Museum texts.
 - Numbers up to one hundred in words in prose ("sixteen photographs"), larger ones in figures
   ("160 works"). Figures in tombstones, card counts and edition numbers.
 - Titles of works in italics, in their own spelling and punctuation.
+
+## Sources
+
+The rules began in section 12, "Editorial voice and style", of the Museum's
+[curatorial publication standard](https://github.com/6529-Collections/6529networkmuseum/blob/2e02ba9270eb8a938d8c905d88d5a135da8973ea/docs/curatorial-publication-standard.md), and in section 6.3, "Editorial voice", of its
+[public museum experience standard](https://github.com/6529-Collections/6529networkmuseum/blob/2e02ba9270eb8a938d8c905d88d5a135da8973ea/docs/public-museum-experience-standard.md). The links give both
+standards as they stood on 4 December 2026. That day the Museum took the voice rules out of both,
+and this voice now holds them.
