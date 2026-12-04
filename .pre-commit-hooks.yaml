@@ -12,3 +12,5 @@
   entry: 6529-writer commit-msg
   language: python
   stages: [commit-msg]
+  # Flagged advice passes the hook; verbose shows it instead of a bare "Passed".
+  verbose: true

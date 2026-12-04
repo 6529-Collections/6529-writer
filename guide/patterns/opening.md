@@ -11,6 +11,7 @@ Ask: What is the first fact about the subject that this reader needs?
 | Flag | "Why `ProvenanceRegistry` is built the way it is. The specification says what the contract does; this page gives the reasons for the choices a reviewer is most likely to question." |
 | Better | "Each institution deploys its own `ProvenanceRegistry`, with no proxy and no upgrade path. The code you verify on a block explorer is the code that runs." |
 | Keep | "You publish a release from the Safe. The steps below assume the registry is deployed." A later sentence may point ahead. |
+| Keep | "*WHO WE ARE* is a group portrait of the NFT world of 2021." An italic title followed by "is", "are", "was", "were", "has", "have" or "had" is the sentence's subject. |
 
 The Flag and Better rows are the design page of 6529 Provenance before and after its rewrite.
 

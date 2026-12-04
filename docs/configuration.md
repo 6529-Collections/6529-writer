@@ -10,7 +10,9 @@ misspelled key, voice or rule ID cannot turn a rule off:
 - an unknown key, voice or rule ID;
 - a value of the wrong type (`writer` and `$schema` must be strings, and `comment` is not read);
 - a pattern that does not compile;
-- a `glossary` that is missing or outside the repository;
+- a key inside a `json` or `false_claims` entry other than the entry's own, or a false claim
+  with a blank pattern or reason;
+- a `glossary` that is missing, outside the repository or not UTF-8 text;
 - a config file given with `--config` that does not exist;
 - a config file inside the repository that is a symbolic link out of it.
 

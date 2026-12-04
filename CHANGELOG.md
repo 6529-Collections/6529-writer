@@ -2,6 +2,90 @@
 
 ## Unreleased
 
+## 0.9.1 (2026-12-04)
+
+Fixes from Codex's final review of 0.9.0, before 6529 Writer is offered to other repositories:
+its three blockers, and each smaller finding that needs no change to the judge's data. Findings 4,
+5 and 11 change the rubric, the calibration set or the test set, so they wait for 0.10.0. Release
+0.9.0 and its tag stay as they were.
+
+### Adopting it
+
+- The README's first config now works as pasted: `{ "default_voice": "technical" }`. The 0.9.0
+  example named a glossary that neither the frontend nor the Museum has, so the check stopped with
+  exit status 2 on every pull request in both. A second example maps the frontend's English message
+  catalogs to the interface voice and the Museum's public records to the curatorial voice. The
+  glossary and the false claims move to a note that says what each needs.
+- The README opens with the problem 6529 Writer addresses and how, and a new section gives the
+  steps to run the checker and the judge. It says how to send a judge prompt to a model, from a chat
+  app or with `claude -p`, and to name one model for the calibration and for the grades after it.
+  `judge score` skips code-fence lines, so an answer pasted from a chat app scores as it came.
+- Codex replayed the eight most recent merged pull requests of the frontend and the Museum with
+  0.9.0 and its config, less the glossary. The same replay with 0.9.1 and each repository's line of
+  the new config:
+
+  | Repository | Blocked in 0.9.0 | Blocked in 0.9.1 | Strict hits in the 8, 0.9.0 | Strict hits in the 8, 0.9.1 |
+  | --- | --- | --- | --- | --- |
+  | 6529seize-frontend at `555faf027b49` | 1 of 8 | 0 of 8 | 3 | 0 |
+  | 6529networkmuseum at `2e02ba9270eb` | 6 of 8 | 6 of 8 | 96 | 55 |
+
+  50 of the Museum's 55 are em dashes, which the guide rules out and the Museum's pages use. The
+  other 5, in its pull request 107, are faults the guide names: "testament to", "a wide range of",
+  "The obvious objection", and two work-in-progress notes, one naming the coordinator's merge rule
+  and one describing itself. A repository that keeps em dashes can make the rule flagged with `relax`; with
+  that, the replay blocks 1 of the Museum's 8.
+
+### Rules that rejected accurate prose
+
+- `ids` passes a camera model after its maker, such as "Nikon D750", and a link whose label is a
+  section reference, such as "[§10](…)".
+- `process`: in the developer, solidity and technical voices, a coordinator, a judge or a
+  milestone is process talk only when its sentence names agents, reviews, branches, merges or a
+  decision. A nonce, mempool, queue or payment lane, a numbered lane, a road's lanes and "memory
+  lane" pass.
+- `banned` matches "tapestry of" and "rich tapestry", not a tapestry. In the curatorial and
+  editorial voices "tapestry of" is left to `cliche`, which is flagged: a tapestry of the Last
+  Supper on a wall is a tapestry. "Seamless" before paper, backdrop, background, roll or sweep is a
+  photographer's backdrop and passes.
+- `exclaim` passes the "!" of a title in a link label: "[Exclaim!](…)".
+- `opening` reads an italic title before "is", "was", "has" and the like as the sentence's subject:
+  "*WHO WE ARE* is a group portrait" is not a fragment.
+- `slogan-opener` and `opening-caveat` are flagged. A short opening of fact has a slogan's shape,
+  and the opening of a policy states its rules with "unless" and "is not". Each rested on one hit
+  in the strong sources.
+
+### The package
+
+- The wheel ships `judge/calibration/THIRD_PARTY_NOTICES.md`, with the MIT notices of 6529 Stream,
+  the 6529 review bot and NFTDelegation, whose text the calibration set quotes, and the Apache
+  notices of 6529 Stream and its SDK. It is also among the distribution's license files. The
+  package job checks both in the installed wheel.
+
+### Other findings
+
+- A JSON number is read with ASCII digits only, as JSON allows, so a malformed number with another
+  script's digits is an unreadable file.
+- `word_lists` reaches the string fields of JSON files, as it reaches Markdown pages.
+- `semicolons` scans a paragraph in linear time. A paragraph of 100,000 characters takes about a
+  millisecond; Codex measured 0.9.0 at 92 ms on one of 8,192.
+- The README and the glossary say that an opt-out comment inside a table covers its own row.
+- The config's `json` and `false_claims` entries accept only their own keys, a false claim needs a
+  pattern and a reason, and the glossary page must be UTF-8 text. `scope` stops on each, as
+  `check` does, and the editor schema matches.
+- The commit-message hook is verbose, so pre-commit shows its flagged advice instead of a bare
+  "Passed".
+- On Windows, the tests of the composite action's script use Git for Windows' bash, and skip when
+  the only `bash` is the WSL launcher, which does not pass the environment through.
+- The skill and the organization ruleset page say that a changed-lines check reports the hits that
+  touch a changed line, including the lines on either side of a deletion.
+
+### Waiting for 0.10.0
+
+- The judge's instructions for alt text, which the rubric and the interface voice give differently.
+- Truth controls for the developer, editorial and interface voices, which can be called calibrated
+  without one.
+- A test-set pair whose only change is a line wrap, which gives one text both labels.
+
 ## 0.9.0 (2026-12-03)
 
 The owner's answers to Codex's two open design questions: how much evidence a strict rule needs, and

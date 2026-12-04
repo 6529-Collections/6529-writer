@@ -11,6 +11,7 @@ Ask: What fact would make the reader react without the mark?
 | Flag | "Your release is live!" |
 | Better | "Release 2 is on Sepolia: 589 records, sealed at block 7,245,118." |
 | Keep | "A title or a quotation that has one: *Take the Key!*" |
+| Keep | "Sources: [Exclaim!](https://exclaim.ca/) (2018)." |
 
 Examples are illustrative. Only the curatorial and editorial voices read italics as a title, so the Keep row passes there. Elsewhere, put a title that has the mark in double quotes.
 

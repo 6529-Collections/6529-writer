@@ -238,6 +238,15 @@ class Judge(unittest.TestCase):
         self.assertIn("NOT CALIBRATED", out.stdout)
         self.assertIn("other side of 8", out.stdout)
 
+    def test_a_fenced_answer_scores_as_pasted(self):
+        # A chat app wraps the JSON lines in ```json ... ```; the fences are skipped, not errors.
+        body = "".join(json.dumps({"id": i, "grade": g}) + "\n" for i, g in self.exact.items())
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "grades.jsonl"
+            path.write_text("```json\n" + body + "```\n", encoding="utf-8")
+            out = run(ROOT, "judge", "score", str(path))
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
     def test_malformed_grades_exit_2(self):
         first = next(iter(self.exact))
         for bad in ({first: 11}, {first: True}, {first: "8"}, {"not-an-id": 5}):

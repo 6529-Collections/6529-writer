@@ -12,6 +12,14 @@ change to a rule comes with the evidence for it.
   fault".
 - A new rule, a change to a rule's status or voices, or a change to the rubric: use "Rule change",
   and agree on it in the issue before opening a pull request.
+- A new voice, or a change to what a voice asks of its text: describe it in a "Rule change" issue,
+  and agree on it there before opening a pull request.
+- A second grade of a calibration passage: add a line to `judge/calibration/opinions.jsonl` with
+  your name in `grader`, your grade and the reason. A grade that differs by two or more, or falls on
+  the other side of 8, marks the passage disputed until a ruling settles it.
+- A new calibration passage: a text from a public repository, added to
+  `judge/calibration/voices.jsonl` with its origin, its grade, the reason and who graded it. Changes
+  to the calibration set ship in the next release.
 - A fix to the guide's wording, the checker's code or the documentation: open a pull request.
 
 ## A pull request
@@ -34,6 +42,10 @@ python -m unittest discover -s tests
 python tools/measure.py --check
 PYTHONPATH=src python -m writer6529 check
 ```
+
+The tests of the composite action's script run it in bash. On Windows they use Git for Windows'
+bash, and they skip when the only `bash` found is the WSL launcher, which does not pass the
+environment through.
 
 CI runs the same three on Python 3.12, the tests on Python 3.10, and installs the package into a
 fresh environment to run it from outside the checkout. Its `checks` job runs the third through the

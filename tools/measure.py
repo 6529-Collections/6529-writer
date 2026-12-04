@@ -53,12 +53,13 @@ FLAGGED_MIN_HITS = 5
 PROMOTION_MIN_HITS = 10
 PROMOTION_MIN_SOURCES = 3
 PROMOTION_MIN_QUIET = 5
-# The rules that were strict when 0.9.0 set that bar. They keep their status; the precision page
-# lists those with less evidence than the bar asks.
+# The rules that were strict when 0.9.0 set that bar and are still strict. They keep their status;
+# the precision page lists those with less evidence than the bar asks. 0.9.1 made slogan-opener
+# and opening-caveat flagged, so they left this set.
 STRICT_BEFORE_THE_BAR = frozenset({
     "banned", "defensive-heading", "disclaimer-pile", "emdash", "emoji", "exclaim", "glossary", "ids",
-    "mind-reading", "negative-close", "opening", "opening-caveat", "opt-out", "pointer-ending", "process",
-    "self-reference", "slogan-opener", "unreadable", "what-why",
+    "mind-reading", "negative-close", "opening", "opt-out", "pointer-ending", "process",
+    "self-reference", "unreadable", "what-why",
 })
 # Rules that need the whole page: measured on whole pages only, never on a passage cut from one.
 # Rules no passage in the set can exercise: they need a repository's config, a commit message, an
@@ -472,7 +473,8 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
     if thin:
         lines += [
             *textwrap.wrap(
-                "Release 0.9.0 set that bar, and the rules that were strict before it keep their status. "
+                "Release 0.9.0 set that bar, and the rules that were strict before it stay strict; 0.9.1 "
+                "made two of them, `slogan-opener` and `opening-caveat`, flagged. "
                 "`glossary`, `opt-out` and `unreadable` are strict and the set holds nothing they can hit. "
                 "These measured rules fall short of the bar:",
                 width=100, break_long_words=False, break_on_hyphens=False),

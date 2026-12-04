@@ -78,8 +78,8 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
 
    ```bash
    git fetch origin main
-   git tag -a v0.9.0 -m "6529 Writer 0.9.0" MERGE_COMMIT
-   git push origin v0.9.0
+   git tag -a v0.9.1 -m "6529 Writer 0.9.1" MERGE_COMMIT
+   git push origin v0.9.1
    ```
 
 7. Create the GitHub release from the tag, with the changelog entry as its notes.
@@ -88,7 +88,7 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
    1. Create a fresh environment in that folder and install the tag:
 
       ```bash
-      python -m venv smoke && smoke/bin/pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"
+      python -m venv smoke && smoke/bin/pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.1"
       ```
 
    2. Run `smoke/bin/6529-writer --version`. It prints `6529-writer` and the new version.
@@ -125,10 +125,10 @@ A flagged rule can become strict once it meets all three conditions:
 
 `python tools/measure.py --check` fails a strict rule that lacks the evidence the third condition
 asks for, and a strict rule the test set cannot measure. The rules that were already strict when
-6529 Writer 0.9.0 added the third condition stay strict, and the check fails none of them, either
-for missing evidence or for being unmeasured. Three of these exempt rules are ones the test set
-cannot measure, and [precision.md](precision.md#thresholds) lists each exempt rule that lacks the
-evidence.
+release 0.9.0 added the third condition stay strict, except `slogan-opener` and `opening-caveat`,
+which 0.9.1 made flagged. The check fails none of them, either for missing evidence or for being
+unmeasured. Three of these exempt rules are ones the test set cannot measure, and
+[precision.md](precision.md#thresholds) lists each exempt rule that lacks the evidence.
 
 To promote a rule, change its pattern page's status line, regenerate the table with
 `python tools/measure.py --write`, and name the promotion in the changelog.

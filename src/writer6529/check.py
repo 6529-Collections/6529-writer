@@ -10,7 +10,7 @@ import pathlib
 import re
 
 from . import rules
-from .config import Config, ConfigError, check_rule_ids, glossary_path
+from .config import Config, ConfigError, check_rule_ids, glossary_text
 from .markdown import COMMENT, CODE_SPAN, Block, items, mask_inline_comments
 from .patterns import Pattern
 
@@ -118,7 +118,8 @@ class Checker:
         return hits
 
     def check_string(self, value: str, rel: str, line: int, voice: str, field: str) -> list[dict]:
-        ctx = self.context(rel, voice)
+        # A JSON file under `word_lists` skips the same word rules a Markdown page there does.
+        ctx = self.context(rel, voice, self.word_list_skip(rel))
         for para in re.split(r"\n\s*\n", value):
             if not para.strip():
                 continue
@@ -261,7 +262,8 @@ class JsonScanner:
     line whatever its escapes or the lines around it. Nodes are (kind, value, offset): a "dict"
     holds (key, node) pairs in order, a "list" holds nodes, a "str" holds the decoded string."""
 
-    NUMBER = re.compile(r"-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?")
+    # ASCII digits only: JSON has no other numerals, and the class \d also matches "٢".
+    NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
     WS = re.compile(r"[ \t\n\r]*")
 
     def __init__(self, text: str):
@@ -346,9 +348,9 @@ def glossary_pattern(cfg: Config) -> re.Pattern[str] | None:
     """The words the repository's glossary retires, from the table under its "Words we do not use"
     heading, and any patterns the config adds under `glossary_patterns`."""
     parts: list[str] = list(cfg.glossary_patterns)
-    path = glossary_path(cfg)
-    if path is not None:
-        parts += [phrase_pattern(p) for p in retired_words(path.read_text(encoding="utf-8"))]
+    text = glossary_text(cfg)
+    if text is not None:
+        parts += [phrase_pattern(p) for p in retired_words(text)]
     if not parts:
         return None
     try:
@@ -360,11 +362,11 @@ def glossary_pattern(cfg: Config) -> re.Pattern[str] | None:
 def glossary_terms(cfg: Config) -> frozenset[str]:
     """The words of the terms the glossary defines, from the first table before "Words we do not
     use". A rule that flags a word as process talk leaves the repository's own terms alone."""
-    path = glossary_path(cfg)
-    if path is None:
+    text = glossary_text(cfg)
+    if text is None:
         return frozenset()
     words: set[str] = set()
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         s = line.strip()
         if s.startswith("#") and re.search(r"words we do not use", s, I):
             break

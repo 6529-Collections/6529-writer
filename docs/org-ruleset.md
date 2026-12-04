@@ -32,10 +32,10 @@ rely on the organization ruleset.
 ## Steps
 
 1. Choose the release, and find the commit its tag points to, with the release's tag in place of
-   `v0.9.0`:
+   `v0.9.1`:
 
    ```bash
-   gh api repos/6529-Collections/6529-writer/commits/v0.9.0 --jq .sha
+   gh api repos/6529-Collections/6529-writer/commits/v0.9.1 --jq .sha
    ```
 
    6529 Writer's release tags are annotated, so each tag object has a SHA of its own. The
@@ -43,7 +43,7 @@ rely on the organization ruleset.
    the ruleset then runs `required-writing.yml` as that commit holds it.
 
    `required-writing.yml` calls 6529 Writer's composite action, `action.yml`, by its tag,
-   `6529-Collections/6529-writer@v0.9.0`, so the action's code still depends on the tag. A
+   `6529-Collections/6529-writer@v0.9.1`, so the action's code still depends on the tag. A
    ruleset on `6529-Collections/6529-writer` stops anyone from updating or deleting a tag whose
    name starts with `v`, and its bypass list is empty. A person who can edit that repository's
    rulesets can still change or remove that ruleset.
@@ -92,7 +92,7 @@ rely on the organization ruleset.
 
 To create the same ruleset through the API, run this command in place of steps 3 to 8, then go on
 with step 9. Check that `repository_id` holds the ID that step 2 prints. Put the commit from
-step 1 in place of `COMMIT_FROM_STEP_1`, and the release's tag in place of `v0.9.0`. The two
+step 1 in place of `COMMIT_FROM_STEP_1`, and the release's tag in place of `v0.9.1`. The two
 repositories under `repository_name` are an example: list the ones that have their config.
 
 ```bash
@@ -111,7 +111,7 @@ gh api orgs/6529-Collections/rulesets --method POST --input - <<'EOF'
       "workflows": [{
         "path": ".github/workflows/required-writing.yml",
         "repository_id": 1477076503,
-        "ref": "refs/tags/v0.9.0",
+        "ref": "refs/tags/v0.9.1",
         "sha": "COMMIT_FROM_STEP_1"
       }]
     }
@@ -139,10 +139,11 @@ edit the ruleset's workflow to pin it.
 
 ## What the required workflow does
 
-`.github/workflows/required-writing.yml` checks out the pull request with its full history and
-runs 6529 Writer's composite action, `action.yml` at the root of `6529-Collections/6529-writer`.
-It runs the action in `changed` mode, with the targeted repository's own config. In `changed` mode
-the action reports only the hits on lines the pull request changed. A strict hit fails the job, as
-it does in the reusable workflow, `.github/workflows/writing.yml`, that a repository can call from
-a workflow of its own. The required workflow skips `6529-Collections/6529-writer` itself, whose CI
+`.github/workflows/required-writing.yml` checks out the pull request with its full history and runs
+6529 Writer's composite action, `action.yml` at the root of `6529-Collections/6529-writer`. It runs
+the action in `changed` mode, with the targeted repository's own config. In `changed` mode the
+action reports the hits that touch a line the pull request changed, including the lines on either
+side of a deletion, as [ci.md](ci.md#changed-lines-only) explains. A strict hit fails the job, as it
+does in the reusable workflow, `.github/workflows/writing.yml`, that a repository can call from a
+workflow of its own. The required workflow skips `6529-Collections/6529-writer` itself, whose CI
 runs the action from the pull request's checkout.

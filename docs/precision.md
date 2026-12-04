@@ -61,12 +61,10 @@ cases.
 | `mind-reading` | strict | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
 | `negative-close` | strict | 3 | 3 | 0 | 0 | 1.00 (3) | - | 1.00 (3) |
 | `opening` | strict | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
-| `opening-caveat` | strict | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
 | `opt-out` | strict | not measured: reads opt-out comments, which the set does not hold | | | | | | |
 | `pointer-ending` | strict | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
 | `process` | strict | 0 | 0 | 0 | 0 | - | - | - |
 | `self-reference` | strict | 9 | 9 | 0 | 0 | 1.00 (9) | 1.00 (8) | 1.00 (1) |
-| `slogan-opener` | strict | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
 | `unreadable` | strict | not measured: reads whole files, which the set does not hold | | | | | | |
 | `what-why` | strict | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
 | `cell` | flagged | 0 | 0 | 0 | 0 | - | - | - |
@@ -84,6 +82,7 @@ cases.
 | `long` | flagged | 3 | 0 | 3 | 0 | 0.00 (3) | - | 0.00 (3) |
 | `nested` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `non-claim` | flagged | 31 | 29 | 2 | 0 | 0.94 (31) | 0.94 (31) | - |
+| `opening-caveat` | flagged | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
 | `opening-fragment` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `overclaim` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | - | 0.00 (1) |
 | `parallel` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | 0.00 (1) | - |
@@ -99,6 +98,7 @@ cases.
 | `section-opening` | flagged | 1 | 0 | 1 | 0 | 0.00 (1) | 0.00 (1) | - |
 | `semicolons` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `signpost` | flagged | 0 | 0 | 0 | 0 | - | - | - |
+| `slogan-opener` | flagged | 1 | 1 | 0 | 0 | 1.00 (1) | - | 1.00 (1) |
 | `trailing` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `triplet` | flagged | 0 | 0 | 0 | 0 | - | - | - |
 | `vague-action` | flagged | 0 | 0 | 0 | 0 | - | - | - |
@@ -205,7 +205,7 @@ comments from the frontend, fall in no column.
 | `gas-figure` | 1.00 (1) | - | - | 0.50 (12) | - | - | - |
 | `heading-shape` | 1.00 (2) | - | - | - | - | - | - |
 | `hedge` | 0.75 (12) | 0.85 (78) | 1.00 (1) | 0.42 (93) | 0.00 (1) | - | 0.58 (24) |
-| `ids` | - | 0.57 (35) | - | 0.50 (2) | - | - | - |
+| `ids` | - | 0.60 (25) | - | 0.50 (2) | - | - | - |
 | `long` | 1.00 (2) | 0.69 (114) | - | 0.45 (89) | 0.00 (1) | - | 1.00 (1) |
 | `negative-close` | - | 1.00 (1) | - | - | - | - | - |
 | `nested` | 1.00 (1) | - | - | - | - | - | - |
@@ -213,7 +213,7 @@ comments from the frontend, fall in no column.
 | `parallel` | 0.00 (1) | 0.45 (11) | - | - | - | - | - |
 | `passive` | 0.75 (12) | - | - | - | - | - | 0.75 (20) |
 | `permanence` | - | - | - | 0.60 (5) | - | - | - |
-| `process` | 0.00 (1) | 0.78 (27) | - | 1.00 (12) | - | - | - |
+| `process` | 0.00 (1) | 0.88 (16) | - | 1.00 (12) | - | - | - |
 | `refs` | - | 0.75 (4) | - | 0.50 (2) | - | - | - |
 | `residue` | - | 1.00 (2) | - | 1.00 (3) | - | - | - |
 | `self-reference` | 1.00 (1) | - | - | - | - | 1.00 (2) | 1.00 (2) |
@@ -262,9 +262,9 @@ also needs evidence. It needs at least 10 hits in the strong sources, on passage
 3 different pages or pull requests. It also needs at least 5 passing passages in its
 voices that it stays quiet on.
 
-Release 0.9.0 set that bar, and the rules that were strict before it keep their status. `glossary`,
-`opt-out` and `unreadable` are strict and the set holds nothing they can hit. These measured rules
-fall short of the bar:
+Release 0.9.0 set that bar, and the rules that were strict before it stay strict; 0.9.1 made two of
+them, `slogan-opener` and `opening-caveat`, flagged. `glossary`, `opt-out` and `unreadable` are
+strict and the set holds nothing they can hit. These measured rules fall short of the bar:
 
 | Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |
 | --- | --- | --- | --- |
@@ -277,9 +277,7 @@ fall short of the bar:
 | `mind-reading` | 1 | 1 | 326 |
 | `negative-close` | 3 | 3 | 326 |
 | `opening` | 1 | 1 | 39 |
-| `opening-caveat` | 1 | 1 | 39 |
 | `pointer-ending` | 1 | 1 | 326 |
 | `process` | 0 | 0 | 326 |
 | `self-reference` | 9 | 6 | 326 |
-| `slogan-opener` | 1 | 1 | 136 |
 | `what-why` | 1 | 1 | 326 |

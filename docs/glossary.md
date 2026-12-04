@@ -13,7 +13,7 @@ Use the one name below for each idea in 6529 Writer's pages, code and messages.
 | Flagged | A rule that prints a hit for a person to read and fails nothing, unless a repository raises it to strict. |
 | Judge only | A pattern no rule can find; the language judge grades it. |
 | Hit | One place a rule matched, with its file, line and rule. |
-| Opt-out | An HTML comment that keeps text a rule hits, naming the rule and the reason. Inside a paragraph, list item or table it covers that block; on lines of its own it covers the next block. |
+| Opt-out | An HTML comment that keeps text a rule hits, naming the rule and the reason. Inside a paragraph, a list item or a table row it covers that one; on lines of its own it covers the next. |
 | Language judge | A language model that grades text on the rubric in `judge/rubric.md`, given the grading prompt in `judge/prompt.md`, the core guide, the voice's page and graded examples from the calibration set. |
 | Grade | The judge's score for a text, from 1 to 10. A text passes at 8. |
 | Cap | The highest grade a text can get with a given fault: 1 for an untrue statement or a placeholder, 3 for a raw internal status or field name, 5 for machine or process text, 7 for a banned pattern. |

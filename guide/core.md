@@ -265,7 +265,7 @@ These words and phrases are banned in every voice:
 - inflated verbs: delve, leverage, supercharge, empower, streamline, revolutionize, utilize;
 - claims of safety or readiness: production-ready, battle-tested, enterprise-grade,
   military-grade, bulletproof, unhackable, trustless;
-- figures of speech: tapestry, testament to, journey;
+- figures of speech: "tapestry of", testament to, journey;
 - throat-clearing: "it's important to note", "it's worth noting", "please note", "in today's",
   "whether you're", "let's dive", "deep dive";
 - stock phrases: "unlock the", "elevate your", "navigate the", "plays a crucial role", "a wide
@@ -320,5 +320,5 @@ fixing the line.
 
 The checker cannot tell whether a sentence is true, whether a claim overstates, or whether a label
 reads like a museum's. The [language judge](../judge/README.md) grades those on a scale of 1 to 10,
-and a text passes at 8. A person runs the judge with `6529-writer judge prompt`, which builds the
-grading prompt for a model.
+and a text passes at 8. `6529-writer judge prompt` builds the grading prompt, and a person, an agent
+or a CI job sends it to a model.

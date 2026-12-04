@@ -10,12 +10,11 @@ statement caps it at 1.
 
 6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
 `judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
-the calibration set. The commands call no model. A person sends the prompt to a model and checks the
-facts the answer rests on. The 6529 review bot posts reviews on 6529 pull requests. Under [a
-proposal](../docs/judge-integration.md), it would load these files from a pinned release, grade the
-text a pull request changes and post the grade with replacements. Today only a person runs the
-judge. The rubric, the prompt and the calibration set change only in a 6529 Writer release, so a
-repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.9.0.
+the calibration set. The commands call no model. A person, an agent or a CI job sends the prompt to
+a model, and someone checks the facts the answer rests on. [A
+proposal](../docs/judge-integration.md) describes running the judge in the 6529 review bot on every
+pull request. The rubric, the prompt and the calibration set change only in a 6529 Writer release,
+so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.9.1.
 
 ## Build a prompt for a text
 
@@ -52,7 +51,8 @@ you rely on a model as the judge, check it in each voice you grade:
    ```
 
 2. Send `calibration-prompt.md` to the model in a fresh session. Save its answer as
-   `grades.jsonl`, one line per passage, such as `{"id": "c0123456789", "grade": 6}`.
+   `grades.jsonl`, one line per passage, such as `{"id": "c0123456789", "grade": 6}`. The score
+   skips blank lines and code-fence lines, so an answer pasted from a chat app needs no edit.
 3. Score the answer:
 
    ```bash
@@ -141,7 +141,7 @@ each passage with its context, and never the earlier grade. The two agents' grad
 point of the first grade on 79 of the 82 and on the same side of 8 on 74. The third agent's were
 within one point on all 16 and on the same side of 8 on 14.
 
-Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
+Every passage in release 0.9.1 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed the maintaining agent's rulings, or its
 grades on the passages the owner did not rule on.
 

@@ -229,10 +229,31 @@ def strip_titles(text: str) -> str:
     return ITALIC.sub(lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 2) + m.group(0)[-1], text)
 
 
+# A link label that is only a section reference, such as "§10": the reader follows the link to it.
+SECTION_LABEL = re.compile(r"§ ?([0-9]+(\.[0-9]+)*)")
+# Words a title in title case keeps in lower case: "Take the Key!".
+TITLE_SMALL = {"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"}
+
+
+def link_label(m: re.Match[str]) -> str:
+    """A link as the rules read it: its label. A label that is only a section reference reads as
+    "section 10", since the reader can open it. A title in title case keeps its words, and its
+    closing "!" is the title's own: "[Exclaim!](https://exclaim.ca/)"."""
+    label = m.group(1)
+    section = SECTION_LABEL.fullmatch(label.strip())
+    if section:
+        return "section " + section.group(1)
+    words = label.rstrip("!").split()
+    if label.endswith("!") and words and all(w[:1].isupper() or w.lower() in TITLE_SMALL for w in words) \
+            and words[0][:1].isupper():
+        return label.rstrip("!")
+    return label
+
+
 def prose(line: str) -> str:
     """The line as a reader reads it: comments, link targets, footnote markers and code spans out."""
     line = FOOTNOTE_DEF.sub("", line)
-    return CODE_SPAN.sub("``", LINK.sub(r"\1", FOOTNOTE_REF.sub("", COMMENT.sub("", line))))
+    return CODE_SPAN.sub("``", LINK.sub(link_label, FOOTNOTE_REF.sub("", COMMENT.sub("", line))))
 
 
 def unquoted(text: str) -> str:
