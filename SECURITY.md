@@ -19,7 +19,7 @@ owner, `@punk6529`, on 6529.io.
 
 Do not open a public issue or pull request, and do not post details in a wave. Include what you
 found, how to reproduce it, the release or commit you tested (the current release is
-6529 Writer 0.9.1) and what it lets an attacker do.
+6529 Writer 0.10.0) and what it lets an attacker do.
 
 ## What the checker trusts
 

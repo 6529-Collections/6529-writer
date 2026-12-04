@@ -14,7 +14,7 @@ the calibration set. The commands call no model. A person, an agent or a CI job 
 a model, and someone checks the facts the answer rests on. [A
 proposal](../docs/judge-integration.md) describes running the judge in the 6529 review bot on every
 pull request. The rubric, the prompt and the calibration set change only in a 6529 Writer release,
-so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.9.1.
+so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.10.0.
 
 ## Build a prompt for a text
 
@@ -74,8 +74,11 @@ calibrated
 
 Each voice's line gives the mean distance from the reference grades and the share of passages on the
 same side of the pass mark. Then it gives the share of passing references the model passed, and of
-failing references it failed. Below those lines the command names each [truth
-control](#what-the-calibration-set-holds-and-who-graded-it) that the model did not grade 1. Then it
+failing references it failed. A voice with no [truth
+control](#what-the-calibration-set-holds-and-who-graded-it) gets a line under it saying so. The
+developer, editorial and interface voices have none yet. Their result does not show that the model
+grades an untrue statement 1. Below those lines the command names each truth control that the
+model did not grade 1. Then it
 names every passage the model put on the other side of 8, however many there are. When there are
 fewer than ten, the other passages the model graded differently follow, furthest from their
 reference grade first, up to ten lines in all. It prints no total over all voices.
@@ -110,7 +113,7 @@ GitHub, and its grades and rulings carry the project's name, "6529 Writer", in `
 | curatorial | 42 | 1 to 9 | 36 | 6 | The language judge, in its reviews of Museum pull requests on 2026-11-29; 12 by the owner's ruling, 1 by the maintaining agent's |
 | developer | 23 | 3 to 10 | 18 | 5 | The maintaining agent, on rubric 1.0; 3 by the owner's ruling, 2 by the agent's |
 | solidity | 22 | 1 to 9 | 18 | 4 | The maintaining agent, on rubric 1.0; 1 by the agent's ruling |
-| technical | 20 | 1 to 9 | 17 | 3 | The maintaining agent, on rubric 1.0; 2 by the owner's ruling, 3 by the agent's |
+| technical | 20 | 1 to 9 | 17 | 3 | The maintaining agent, on rubric 1.0; 2 by the owner's ruling, 4 by the agent's |
 | interface | 22 | 2 to 9 | 18 | 4 | The maintaining agent, on rubric 1.0; 2 by the owner's ruling, 1 by the agent's |
 | editorial | 20 | 3 to 9 | 17 | 3 | The maintaining agent, on rubric 1.0; 3 by the owner's ruling, 3 by the agent's |
 
@@ -146,7 +149,15 @@ each passage with its context, and never the earlier grade. The two agents' grad
 point of the first grade on 79 of the 82 and on the same side of 8 on 74. The third agent's were
 within one point on all 16 and on the same side of 8 on 14.
 
-Every passage in release 0.9.1 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
+On 4 December 2026 no model calibrated in the technical voice. Claude Opus 5.5, Claude Sonnet 5.5
+and Claude Fable 5.2 failed two passing references: `ce8ea9ad686`, graded 8, in all five runs, and
+`cb9faaae8de`, graded 9, in four of them. The owner delegated the
+ruling, and the maintaining agent ruled both 7 against the rubric's bands. Each has more suspect
+patterns than grade 8 allows, as each ruling's reason names. It made the rulings after it saw the
+models' grades, and both rulings give the blind second grades as well (7 and 8). With the new
+grades, four of the five runs that failed that day are calibrated.
+
+Every passage in release 0.10.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed the maintaining agent's rulings, or its
 grades on the passages the owner did not rule on.
 

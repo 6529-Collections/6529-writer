@@ -10,7 +10,7 @@ holds 2300 passages and 308 examples from public style guides. Of the passages, 
 `rewrites`, `strings` and `comments` sources, which come from commits in other repositories. The
 measurement also reads 101 graded passages from the language judge's [calibration
 set](../testset/README.md#the-calibration-passages): every undisputed passage outside the curatorial
-voice, except the commit messages. In all, 1366 fail and 1343 pass.
+voice, except the commit messages. In all, 1368 fail and 1341 pass.
 
 In the table of sources, `review` holds the passages the judge quoted in its reviews, `replacement`
 the text it wrote in their place, and `page` the whole pages it graded. `git` holds the paragraphs
@@ -20,7 +20,7 @@ style guides' examples, and `calibration` the calibration passages.
 
 | Source | Fail | Pass |
 | --- | --- | --- |
-| calibration | 64 | 37 |
+| calibration | 66 | 35 |
 | case | 2 | 2 |
 | comments | 464 | 565 |
 | git | 57 | 134 |
@@ -35,7 +35,7 @@ style guides' examples, and `calibration` the calibration passages.
 | --- | --- | --- |
 | developer | 326 | 145 |
 | solidity | 507 | 666 |
-| technical | 97 | 120 |
+| technical | 99 | 118 |
 | interface | 118 | 124 |
 | editorial | 60 | 67 |
 | curatorial | 258 | 221 |
@@ -174,8 +174,9 @@ The maintaining agent, the Claude agent that keeps this repository and signs its
 Writer", graded the 107 calibration passages outside the curatorial voice on rubric 1.0. [The
 judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) records the
 second grades since. Codex graded 20 of them, and the owner ruled on the 10 it disputed. Claude
-agents graded 97 blind, and the maintaining agent ruled on the 10 they disputed. No person has
-reviewed the agent's rulings, or its grades on the passages the owner did not rule on.
+agents graded 97 blind, and the maintaining agent ruled on the 10 they disputed. It also ruled on
+one grade that no second grade disputed, after models graded it lower. No person has reviewed the
+agent's rulings, or its grades on the passages the owner did not rule on.
 
 The rewritten passages are the `rewrites`, `strings` and `comments` sources. They come from commits
 in other public 6529 repositories whose subject says they improved the writing. They are README and
@@ -216,7 +217,7 @@ comments from the frontend, fall in no column.
 | `long` | 1.00 (2) | 0.69 (114) | - | 0.45 (89) | 0.00 (1) | - | 1.00 (1) |
 | `negative-close` | - | 1.00 (1) | - | - | - | - | - |
 | `nested` | 1.00 (1) | - | - | - | - | - | - |
-| `overclaim` | 0.00 (1) | 1.00 (1) | - | 0.50 (2) | - | - | - |
+| `overclaim` | 1.00 (1) | 1.00 (1) | - | 0.50 (2) | - | - | - |
 | `parallel` | 0.00 (1) | 0.45 (11) | - | - | - | - | - |
 | `passive` | 0.75 (12) | - | - | - | - | - | 0.75 (20) |
 | `permanence` | - | - | - | 0.60 (5) | - | - | - |

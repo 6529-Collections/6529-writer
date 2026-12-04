@@ -166,14 +166,26 @@ def calibration_rows() -> list[dict]:
 
 def second_grades() -> dict[str, int]:
     """Outside the curatorial voice: the passages, the second opinions by Codex and by Claude agents,
-    and the rulings by the owner and by the maintaining agent, as judge/calibration/ records them."""
+    and the rulings by the owner and by the maintaining agent, as judge/calibration/ records them.
+    A ruling settles a dispute when a second opinion differed from the grade it replaced by two or
+    more, or fell on the other side of 8. The agent's other rulings are counted apart: in 0.10.0 it
+    ruled on one grade that no second opinion disputed, after models graded it lower."""
     rows = [c for c in load(CALIBRATION) if c["voice"] != "curatorial"]
-    ids = {c["id"] for c in rows}
-    rulings = [r for r in load(CALIBRATION.parent / "rulings.jsonl") if r["id"] in ids]
+    opinions = {c["id"]: c.get("opinions", []) for c in rows}
+    rulings = [r for r in load(CALIBRATION.parent / "rulings.jsonl") if r["id"] in opinions]
     by = lambda prefix: sum(1 for c in rows if any(o["grader"].startswith(prefix) for o in c.get("opinions", [])))
-    owner = sum(1 for r in rulings if "punk6529" in r["graded_by"])
-    return {"passages": len(rows), "codex": by("Codex"), "claude": by("Claude"),
-            "owner": owner, "agent": len(rulings) - owner}
+
+    def disputes(r: dict, prefix: str) -> bool:
+        prior = r.get("prior")
+        return prior is None or any(
+            o["grader"].startswith(prefix) and (abs(o["grade"] - prior) >= 2 or (o["grade"] >= 8) != (prior >= 8))
+            for o in opinions[r["id"]])
+
+    owner = {r["id"] for r in rulings if "punk6529" in r["graded_by"]}
+    agent = [r for r in rulings if "punk6529" not in r["graded_by"]]
+    settled = {r["id"] for r in agent if disputes(r, "Claude")}
+    return {"passages": len(rows), "codex": by("Codex"), "claude": by("Claude"), "owner": len(owner),
+            "agent": len(settled), "agent_later": sum(1 for r in agent if not disputes(r, "Claude"))}
 
 
 def hits_of(r: dict, checker: Checker) -> list[dict]:
@@ -399,7 +411,10 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
                 f"records the second grades since. Codex graded {sg['codex']} of them, and the owner ruled on "
                 f"the {sg['owner']} it disputed. Claude agents graded {sg['claude']} blind, and the maintaining "
                 f"agent ruled on the {sg['agent']} they disputed. "
-                f"No person has reviewed the agent's rulings, or its grades on the passages the owner did not "
+                + ({0: "", 1: "It also ruled on one grade that no second grade disputed, after models graded it lower. "}
+                   .get(sg["agent_later"], f"It also ruled on {sg['agent_later']} grades that no second grade "
+                                           f"disputed, after models graded them lower. "))
+                + f"No person has reviewed the agent's rulings, or its grades on the passages the owner did not "
                 f"rule on.",
                 width=100, break_long_words=False, break_on_hyphens=False),
             "",

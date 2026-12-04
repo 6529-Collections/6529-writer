@@ -182,6 +182,11 @@ def score(path: pathlib.Path, root: pathlib.Path | None = None, voice: str | Non
         kept_fail = f"failing kept {fail_agree:.0%} of {len(failing)}" if failing else "no failing references"
         print(f"  {v:<11} {len(ids):>3} passages: mean distance {mean:.2f}, same side of 8 {side:.0%}, "
               f"{kept_pass}, {kept_fail}{verdict}")
+        if not any(agreed[i]["control"] for i in ids):
+            # Codex's review of 0.9.0: three voices have no truth control, so their result says
+            # nothing of the cap at 1 for an untrue statement.
+            print(f"  {'':<11} no truth control in this voice: the score does not show that the model "
+                  f"grades an untrue statement 1")
     for i in sorted(i for i in given if agreed[i]["control"]):
         if given[i] != 1:
             ok = False

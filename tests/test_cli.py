@@ -216,6 +216,18 @@ class Judge(unittest.TestCase):
         self.assertEqual(out.returncode, 1)
         self.assertIn("not calibrated", out.stdout)
 
+    def test_a_voice_without_a_truth_control_says_so(self):
+        # Codex's review of 0.9.0: developer, editorial and interface hold no truth control.
+        out = self._score({i: g for i, g in self.exact.items()
+                           if next(r for r in self.scored if r["id"] == i)["voice"] == "developer"},
+                          "--voice", "developer")
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertIn("no truth control in this voice", out.stdout)
+        out = self._score({i: g for i, g in self.exact.items()
+                           if next(r for r in self.scored if r["id"] == i)["voice"] == "solidity"},
+                          "--voice", "solidity")
+        self.assertNotIn("no truth control", out.stdout)
+
     def test_a_truth_control_must_get_1(self):
         control = next(r for r in self.scored if r["control"])
         out = self._score({**self.exact, control["id"]: 10})

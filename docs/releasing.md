@@ -79,8 +79,8 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
 
    ```bash
    git fetch origin main
-   git tag -a v0.9.1 -m "6529 Writer 0.9.1" MERGE_COMMIT
-   git push origin v0.9.1
+   git tag -a v0.10.0 -m "6529 Writer 0.10.0" MERGE_COMMIT
+   git push origin v0.10.0
    ```
 
 7. Create the GitHub release from the tag, with the changelog entry as its notes.
@@ -89,7 +89,7 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
    1. Create a fresh environment in that folder and install the tag:
 
       ```bash
-      python -m venv smoke && smoke/bin/pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.1"
+      python -m venv smoke && smoke/bin/pip install "git+https://github.com/6529-Collections/6529-writer@v0.10.0"
       ```
 
    2. Run `smoke/bin/6529-writer --version`. It prints `6529-writer` and the new version.
