@@ -17,7 +17,7 @@ from typing import Callable, Iterator
 
 Block = list[tuple[int, str]]
 
-LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+LINK = re.compile(r"\[([^\]]*)\]\(([^)]*)\)")
 MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)#]*\.md)(#[^)]*)?\)|\[([^\]]*)\]\((#[^)]*)\)")
 ANY_LINK = re.compile(r"(?<!!)\[[^\]]*\]\([^)]*\)")
 IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)|\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)")
@@ -231,22 +231,24 @@ def strip_titles(text: str) -> str:
 
 # A link label that is only a section reference, such as "§10": the reader follows the link to it.
 SECTION_LABEL = re.compile(r"§ ?([0-9]+(\.[0-9]+)*)")
-# Words a title in title case keeps in lower case: "Take the Key!".
-TITLE_SMALL = {"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"}
+# The host of a link target: "exclaim.ca" in "https://www.exclaim.ca/music".
+HOST = re.compile(r"^[a-z][a-z0-9+.-]*://(?:www\.)?([^/:?#]+)", re.I)
 
 
 def link_label(m: re.Match[str]) -> str:
     """A link as the rules read it: its label. A label that is only a section reference reads as
-    "section 10", since the reader can open it. A title in title case keeps its words, and its
-    closing "!" is the title's own: "[Exclaim!](https://exclaim.ca/)"."""
+    "section 10", since the reader can open it. A one-word label that names the site it links to
+    keeps its "!" as part of the name: "[Exclaim!](https://exclaim.ca/)". "[Download Now!](...)"
+    keeps its "!" for the rules to read."""
     label = m.group(1)
     section = SECTION_LABEL.fullmatch(label.strip())
     if section:
         return "section " + section.group(1)
-    words = label.rstrip("!").split()
-    if label.endswith("!") and words and all(w[:1].isupper() or w.lower() in TITLE_SMALL for w in words) \
-            and words[0][:1].isupper():
-        return label.rstrip("!")
+    name = label.rstrip("!")
+    host = HOST.match((m.group(2) or "").strip())
+    if label.endswith("!") and re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", name) and host \
+            and name.lower() in host.group(1).lower():
+        return name
     return label
 
 

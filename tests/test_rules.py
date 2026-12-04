@@ -132,6 +132,16 @@ class WordRules(unittest.TestCase):
         self.assertNotIn("opening", rules(page, "technical"))
         self.assertIn("opening", rules("# Setup\n\nWhy the registry exists.\n", "technical"))
 
+    def test_a_process_noun_alone_and_with_a_decision(self):
+        # Review of pull request 24: a coordinator alone names a part of the system and passes; a
+        # coordinator who approved or decided something is a person in the process, and hits.
+        self.assertNotIn("process", rules("The coordinator owns the release.\n", "technical"))
+        self.assertIn("process", rules("The coordinator approved the transaction.\n", "technical"))
+
+    def test_an_id_after_a_camera_model_still_hits(self):
+        # Review of pull request 24: the camera exemption covers the models after a maker only.
+        self.assertIn("ids", rules("Shot with a Nikon D750, per D148.\n", "technical"))
+
     def test_a_literal_tapestry_is_not_banned(self):
         # Museum pull request 107: the artist prints on textile hung as a tapestry.
         self.assertNotIn("banned", rules("She prints on textile that can be hung as a tapestry.\n", "curatorial"))
@@ -143,6 +153,11 @@ class WordRules(unittest.TestCase):
         self.assertNotIn("exclaim", rules("Sources: [Exclaim!](https://exclaim.ca/) (2018).\n", "curatorial"))
         self.assertIn("exclaim", rules("Your release is live!\n"))
         self.assertIn("exclaim", rules("Then [click here!](https://example.com) to start.\n"))
+        # A capitalized call to action is not a site's name (review of pull request 24).
+        for label in ("Download Now!", "Click Here To Win!", "Subscribe!"):
+            with self.subTest(label=label):
+                self.assertIn("exclaim", rules(f"Then [{label}](https://example.com) to start.\n", "curatorial"))
+                self.assertIn("exclaim", rules(f"Then [{label}](https://example.com) to start.\n"))
 
     def test_semicolons_read_a_long_paragraph_once(self):
         import time
