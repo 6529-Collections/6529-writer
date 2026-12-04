@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.10.1 (2026-12-04)
+
+Two false alarms found while 6529 repositories fixed their first hits, and a link in the curatorial
+voice. The rubric and the calibration set are unchanged.
+
+### Checker
+
+- `process` no longer flags a Chainlink VRF gas lane, such as "Key hash: `0x787d…` (500 gwei
+  lane)" in 6529-stream's Sepolia deployment notes. "Gas lane" and "gwei lane" join the nonce,
+  mempool and other lanes that name a thing, not a team's process.
+- `opening-fragment` reads a number that opens a sentence as its subject. "6529 runs its own
+  Ethereum node and RPC service." was flagged, because the test looked for a verb only after a
+  word, and a number is not a word to it. "12 copper pots on a shelf." is still flagged.
+
+### Guide
 
 - The curatorial voice links the Museum's two writing standards as they stood before the Museum
   took their voice rules out on 4 December 2026, and says that 6529 Writer's curatorial voice now

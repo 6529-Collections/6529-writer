@@ -118,6 +118,17 @@ class WordRules(unittest.TestCase):
         self.assertIn("banned", rules("Setup is seamless.\n"))
         self.assertIn("banned", rules("A seamless handover for auditors.\n"))
 
+    def test_a_chainlink_gas_lane_is_not_process(self):
+        # 6529-stream's deployment notes give the VRF key hash's gas lane.
+        self.assertNotIn("process", rules("Key hash: `0x787d` (500 gwei lane); 3 confirmations.\n", "technical"))
+        self.assertNotIn("process", rules("The VRF gas lane sets the maximum gas price.\n", "technical"))
+
+    def test_a_sentence_can_open_on_a_number(self):
+        # A rewrite for 6529-infra's Ethereum node pages opened this way; the number is the subject.
+        page = "# Runbook\n\n6529 runs its own Ethereum node and RPC service.\n"
+        self.assertNotIn("opening-fragment", rules(page, "technical"))
+        self.assertIn("opening-fragment", rules("# Runbook\n\n6529 nodes in three regions.\n", "technical"))
+
     def test_a_road_lane_is_not_process(self):
         # Museum pull request 105, in the technical voice of an unmapped page.
         text = "A city road runs between bus platforms. In the middle of the lanes a person sits in a tub.\n"

@@ -13,6 +13,7 @@ Ask: What does the subject do?
 | Flag | "The registry contract, its interface and one library." |
 | Better | "The repository holds the registry contract, its interface and one library." |
 | Keep | "NFTs made digital art permanent." An irregular verb counts. |
+| Keep | "6529 runs its own Ethereum node and RPC service." A number can be the subject. |
 
 Examples are illustrative.
 

@@ -259,7 +259,7 @@ PROCESS_CONTEXT = re.compile(
 # uses "lane" for that thing throughout ("a settle on another lane"); elsewhere a lane is a team's
 # share of the work ("the economics lane").
 LANE_THING = re.compile(
-    r"\b(nonce|mempool|queue|payment|memory|fast|slow|bus|bike|cycle|traffic|swimming|running)\s+lanes?\b|"
+    r"\b(nonce|mempool|queue|payment|gas|gwei|memory|fast|slow|bus|bike|cycle|traffic|swimming|running)\s+lanes?\b|"
     r"\blanes?\s+[0-9]|\b(roads?|streets?|traffic|highways?|motorways?|cars?|drivers?)\b", I)
 # A camera maker before its model numbers, which a catalogue gives as they are: "Nikon D750 at
 # 24 mm", "Nikon D70, D60 and D850".
@@ -829,10 +829,16 @@ def has_verb(sentence: str, mask: str | None = None) -> bool:
     noun = _counted_noun(sentence, words)
     end = CLAUSE_END.search(mask if mask is not None and len(mask) == len(sentence) else sentence, 1)
     head = [w.lower() for w in re.findall(WORD, sentence if end is None else sentence[:end.start()])]
+    head_noun = noun
+    if re.match(r"\s*[0-9]", sentence):
+        # "6529 runs its own Ethereum node": the number is the subject the verb follows. The
+        # counted noun ("12 copper pots on a shelf.") moves with it.
+        head = ["#"] + head
+        head_noun = noun + 1 if noun >= 0 else noun
     for i, w in enumerate(head):
         prev = head[i - 1] if i else ""
         plural = len(prev) > 3 and prev.endswith("s") and not prev.endswith("ss")
-        if i == noun:
+        if i == head_noun:
             continue
         if w in AUX or (prev in PRONOUN and w not in FUNCTION):
             return True
