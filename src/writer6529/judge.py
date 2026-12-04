@@ -13,10 +13,14 @@ import collections
 import json
 import pathlib
 import random
+import re
 import sys
 
 from . import __version__, patterns
 from .guide import PARENT, body, voice_page
+
+# A Markdown code-fence line, such as ```json, that a pasted answer may keep.
+FENCE_LINE = re.compile(r"^\s*(`{3,}|~{3,})\s*[A-Za-z0-9_-]*\s*$")
 
 # How far a model may stray from the agreed grades, in each voice, and still be used as the judge.
 MAX_MEAN_ERROR = 1.0
@@ -118,10 +122,11 @@ class GradesError(ValueError):
 
 def read_grades(path: pathlib.Path) -> dict[str, int]:
     """One JSON object per line, {"id": "...", "grade": N}, N an integer from 1 to 10. Blank lines
-    are skipped; anything else is an error."""
+    and code-fence lines are skipped; anything else is an error."""
     given: dict[str, int] = {}
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
+        # A chat app often wraps the answer in ```json ... ```; a person pastes it as it came.
+        if not line.strip() or FENCE_LINE.match(line):
             continue
         try:
             row = json.loads(line)

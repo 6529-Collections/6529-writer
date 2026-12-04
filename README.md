@@ -1,37 +1,41 @@
 # 6529 Writer
 
-6529 Writer checks the writing in a 6529 repository before it merges. Its rules find faults such as
-words that claim nothing, process talk that belongs in a changelog and internal IDs a reader cannot
-open. Given a page with the line "Our robust installer makes setup seamless. Run it as described in
-D148, then restart.", the check prints each rule's question and its hits, and fails:
+6529 Writer is a toolkit that checks and grades the text in 6529's repositories, and in any other
+repository that wants to use it. Language models write a growing share of that text: documentation,
+interface strings, commit messages, and the 6529 Network Museum's labels and essays. In
+6529seize-frontend, none of the 168 merge commits before June 2026 brings in a branch named for
+Codex or Claude, and 384 of the 463 in November 2026 do. Text that language models write fails in
+predictable ways:
 
-```console
-$ 6529-writer check --ask docs/setup.md
+- words that sound like facts and claim nothing, such as "robust" and "seamless";
+- notes about how the work was done, such as "after two review rounds" or which agent built what,
+  on pages written for the reader of the result;
+- internal IDs, such as "D148", that no reader can open;
+- claims the record does not support, such as "audited", and details invented to make a sentence
+  specific;
+- sentence shapes that stand in for content: "not just X, but Y", lists of three, and a first line
+  that describes the page instead of its subject.
 
-banned: What is the plain word, or the number, that this word stands in for?
-docs/setup.md:3: banned (strict): robust
-docs/setup.md:3: banned (strict): seamless
+Each repository writes its own instructions against these faults, in files such as `AGENTS.md` and
+its agents' skills, and the sets differ in what they catch.
 
-ids: What does the number stand for, said in words?
-docs/setup.md:3: ids (strict): D148
+6529 Writer has its own release cycle, so its rules and tools change without waiting on any one
+repository, with feedback from the writers and editors who use it. A repository pins one release,
+so its CI, its writers and its agents work to the same rules.
 
-3 hits in 1 of 1 files
-```
+The toolkit has two parts, and both read one [guide](guide/core.md) that sets the rules for
+six kinds of text:
 
-6529 Writer holds a writing guide, a checker and a language judge.
-
-- The guide holds the [core rules](guide/core.md) and six voices, one for each kind of text 6529
-  writes, from interface strings and NatSpec to the 6529 Network Museum's labels. Each fault has a
-  page that says what it costs the reader and the question to ask.
-- The checker, `6529-writer check`, finds the faults a regular expression can find. A strict rule
-  fails a pull request on a line the pull request changes, and a flagged rule prints a note for the
-  author.
-- The [language judge](judge/README.md) is a language model that grades a whole text from 1 to 10
-  with the grading prompt that `6529-writer judge prompt` builds. It grades what no regular
-  expression can find, such as whether a sentence is true, whether a claim overstates or whether a
-  page leads with what its reader needs. A text passes at 8, and an untrue statement caps it at 1.
-
-A repository pins one release, so its CI, its writers and its agents work to the same rules.
+- The checker, `6529-writer check`, is a deterministic script. It finds what a regular expression
+  can find, such as the words and the IDs above. It runs in CI on the lines a pull request changes:
+  a strict rule fails the pull request, and a flagged rule prints a note for the author.
+- The [language judge](judge/README.md) is a language model that grades text with the prompts 6529
+  Writer ships.
+  It covers what no regular expression can find: whether a sentence is true, whether a claim
+  overstates, and whether a page leads with what its reader needs. It grades a text from 1 to 10,
+  passes it at 8 and caps it at 1 for an untrue statement. 6529 Writer calls no model itself. A
+  person, an agent or a CI job sends the judge's prompt to a model the repository chooses, once
+  that model passes a calibration test on graded examples.
 
 ## The voices
 
@@ -50,30 +54,141 @@ to voices.
 `6529-writer guide --voice curatorial` prints the core guide, the voice and every pattern that runs
 in it as one Markdown text, for a person or an agent to read.
 
+## Run the checker and the judge
+
+One command installs both. It needs Python 3.10 or later, pip and git, and installs no other
+package. The checker also uses git to find the lines a change made.
+
+```bash
+pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.1"
+```
+
+### Run the checker
+
+1. Check a page, or every line changed since the merge base with the base branch:
+
+   ```bash
+   6529-writer check docs/setup.md
+   6529-writer check --diff origin/main
+   ```
+
+   Put the pull request's base branch in place of `main`. Without a config, the checker reads
+   Markdown pages in the technical voice. [Step 1 of adoption](#adopt-it-in-a-repository) maps
+   other kinds of text to their voices.
+
+2. Read the hits. For a page whose third line reads "Our robust installer makes setup seamless. Run
+   it as described in D148, then restart.", `--ask` prints each rule's question above its hits:
+
+   ```console
+   $ 6529-writer check --ask docs/setup.md
+
+   banned: What is the plain word, or the number, that this word stands in for?
+   docs/setup.md:3: banned (strict): robust
+   docs/setup.md:3: banned (strict): seamless
+
+   ids: What does the number stand for, said in words?
+   docs/setup.md:3: ids (strict): D148
+
+   3 hits in 1 of 1 files
+     banned             2
+     ids                1
+
+   3 hits in strict rules (banned, ids)
+   ```
+
+   Each hit gives the file, the line, the rule, its status and the text the rule matched.
+
+3. Fix every strict hit: the check exits 1 while one stands, and 0 when none does. Read each
+   flagged hit, and fix it or keep it for a reason you can state. To keep a line that a strict rule
+   hits, opt out with the reason, as [the opt-out](#what-the-checker-enforces) describes.
+
+### Run the judge
+
+The judge's commands build prompts, and a model answers them. Send each prompt to the model in a
+fresh session, so that nothing from earlier work sways the grade, in one of two ways:
+
+- In a chat app, start a new chat, attach the prompt file and save the answer.
+- From the command line, give the prompt file to an agent run with no tools, such as Claude Code,
+  as steps 2 and 5 show. `--bare` keeps the repository's `CLAUDE.md`, memory and hooks out of the
+  session, and with it Claude Code signs in only with an `ANTHROPIC_API_KEY`. Without that key, use
+  a chat app: without `--bare`, Claude Code reads those files and runs those hooks, so the session
+  is not fresh.
+
+Name the same model, in place of `MODEL`, for the calibration and for every grade after it. A
+calibration holds only for the model and the release it scored.
+
+1. Build the calibration prompt for the voice you will grade:
+
+   ```bash
+   6529-writer judge calibration --voice technical > calibration-prompt.md
+   ```
+
+2. Send `calibration-prompt.md` to the model, and save its answer as `grades.jsonl`:
+
+   ```bash
+   claude -p --bare --tools "" --model MODEL < calibration-prompt.md > grades.jsonl
+   ```
+
+   The answer gives one line per passage, such as `{"id": "c0123456789", "grade": 6}`. From a chat
+   app, paste the grades with their code fence, if they have one: `judge score` skips code-fence
+   lines. Delete any other line of the answer.
+
+3. Score the answer:
+
+   ```bash
+   6529-writer judge score grades.jsonl --voice technical
+   ```
+
+   The model is calibrated in that voice when the last line reads `calibrated` and the command
+   exits 0. Otherwise the last line starts `not calibrated`, and the lines above it name the
+   passages the model graded on the wrong side of 8. Repeat steps 1 to 3 for each voice you grade,
+   and again when you change the model or the 6529 Writer release.
+
+4. Build the grading prompt for the text. For each record the text must agree with, add
+   `--source` and the record's path, such as `--source records/lot.json`:
+
+   ```bash
+   6529-writer judge prompt --voice technical docs/setup.md > prompt.md
+   ```
+
+5. Send `prompt.md` to the calibrated model:
+
+   ```bash
+   claude -p --bare --tools "" --model MODEL < prompt.md > review.md
+   ```
+
+   The answer opens with the grade, such as `## Language review: 6/10, fails (pass mark 8)`. It
+   grades each text, quotes each passage below 8 with a replacement, and ends with the grades as
+   one JSON object.
+
+6. Check each fact the answer relies on against the code or the record. A replacement with a
+   `[fact: ...]` mark passes only once a person fills the mark from the record.
+
 ## Adopt it in a repository
 
-The checker needs Python 3.10 or later, and git to find the lines a change made. It installs no
-other package. Installing it from GitHub, in step 4, also needs pip.
+1. Add `.6529-writer.json` at the repository root. The smallest config reads every Markdown page
+   in the technical voice:
 
-1. Add `.6529-writer.json` at the repository root. It maps folders to voices and names the
-   glossary, the pages the check skips and the claims that are untrue for the repository:
+   ```json
+   { "default_voice": "technical" }
+   ```
+
+   Map the other kinds of text to their voices. This example maps 6529seize-frontend's English
+   message catalogs, which hold interface strings, and the Museum's public pages, which are
+   curatorial. 6529seize-frontend keeps the `json` line, and the Museum keeps the `voices` line:
 
    ```json
    {
      "default_voice": "technical",
-     "voices": { "contracts/**": "solidity", "src/**": "developer" },
-     "frozen": { "CHANGELOG.md": "Its history names releases on purpose." },
-     "word_lists": { "docs/glossary.md": "all" },
-     "glossary": "docs/glossary.md",
-     "false_claims": [{ "claim": "\\baudited\\b", "why": "The contract has not been audited." }],
-     "raise": ["false-claim"]
+     "json": [{ "files": ["i18n/messages/*.en-US.json"], "fields": { "*": "interface" } }],
+     "voices": { "records/**/public/**": "curatorial" }
    }
    ```
 
-   [docs/configuration.md](docs/configuration.md) describes every key, including the JSON fields a
-   repository with records or translation catalogs checks. In this example, `word_lists` lets the
-   glossary name the words it retires without the word rules hitting them there. `raise` makes the
-   flagged `false-claim` rule strict, so a pull request that writes "audited" fails.
+   A repository with a glossary page names it under `glossary`, and the check stops with exit status
+   2 until that page exists. A repository can also list the claims that are untrue for it, such as
+   `"\\b(contract|registry) (is|has been) audited\\b"`, under `false_claims`.
+   [docs/configuration.md](docs/configuration.md) describes every key.
 
 2. Add `.github/workflows/writing.yml` to the repository, with a job that calls the reusable
    workflow:
@@ -85,7 +200,7 @@ other package. Installing it from GitHub, in step 4, also needs pip.
      contents: read
    jobs:
      writing:
-       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.9.0
+       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.9.1
    ```
 
    It checks the lines the pull request changes. Strict hits fail the job and show as errors on
@@ -100,15 +215,9 @@ other package. Installing it from GitHub, in step 4, also needs pip.
    `6529-writer check --diff origin/main` before you hand over.
    ```
 
-4. Install the command where people write:
-
-   ```bash
-   pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.0"
-   6529-writer check --diff origin/main
-   ```
-
-   Use the repository's default branch in place of `main`. A repository that uses pre-commit can run
-   the check and the commit-message check as hooks, with the hook config from
+4. Install the command where people write, as in
+   [Run the checker and the judge](#run-the-checker-and-the-judge). A repository that uses
+   pre-commit can run the check and the commit-message check as hooks, with the hook config from
    [docs/ci.md](docs/ci.md#pre-commit). One that uses Claude Code can copy the
    [skill](skills/6529-writer/SKILL.md).
 
@@ -136,8 +245,8 @@ To move to a later release, change the tag in the workflow, the install line and
 6529-writer rules [--voice VOICE]                each rule, its status, what it reads and its voices
 6529-writer commit-msg FILE                      a commit message's first line and body
 6529-writer judge prompt --voice VOICE FILE...   the judge's grading prompt for these files
-6529-writer judge calibration                    the calibration test, to check a model before you use it
-6529-writer judge score GRADES                   a model's grades against the calibration set
+6529-writer judge calibration [--voice VOICE]    the calibration test, to check a model before you use it
+6529-writer judge score GRADES [--voice VOICE]   a model's grades against the calibration set
 6529-writer schema                               settings, rules and voices for a JSON editor
 ```
 
@@ -155,8 +264,8 @@ lists every rule and its status. Each rule, and each pattern marked "judge only"
 [guide/patterns/](guide/patterns/).
 
 To keep text a rule hits, give the rule and the reason in an HTML comment. A comment inside a
-paragraph, list item or table covers that whole block; a comment on lines of its own covers the
-next block:
+paragraph or a list item covers that block, and one inside a table row covers that row. A comment on
+lines of its own covers the next paragraph, list item or table row:
 
 ```markdown
 <!-- writing: allow defensive-heading: the page exists to compare the two designs -->
@@ -186,12 +295,12 @@ catch in the technical, interface, editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
 labeled as passing. For each fault the judge named, it counts the failing passages whose reason
-names the fault. It also counts how many of those passages at least one rule mapped to that fault
-hits. The numbers measure agreement with each passage's label. They do not show whether each hit is
-right. Five rules need a repository's config, a commit message or a whole file, which the set does
-not hold, and the table marks them "not measured".
+names that fault, and how many of them a rule meant for that fault hits. The numbers measure
+agreement with each passage's label. They do not show whether each hit is right. Five rules need a
+repository's config, a commit message or a whole file, which the set does not hold, and the table
+marks them "not measured".
 
-At most 10% of a strict rule's hits may land on text labeled as passing, unless a recorded ruling
+At most 10% of a strict rule's hits may land on text labeled as passing, unless an adjudication
 found the fault there. A new rule ships flagged. To become strict it also needs at least 10 hits in
 the strong sources, on passages from at least 3 different pages or pull requests. It must stay quiet
 on at least 5 passing passages in its voices, and run on real pull requests for a release
@@ -213,17 +322,26 @@ on at least 5 passing passages in its voices, and run on real pull requests for 
 
 ## Contributing
 
-Report a false alarm, a missed fault or a proposed rule with the issue templates. A maintainer adds
-each confirmed false alarm or missed fault to the test set as a case. Agree on a rule change in its
-issue before you open a pull request, and follow the review and merge rules in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+To improve 6529 Writer, you can:
+
+- report a false alarm, a missed fault or an idea for a rule with the issue templates. A maintainer
+  adds each confirmed false alarm or missed fault to the test set as a case;
+- edit the guide: the core rules, a voice page, or a pattern page's explanation and examples;
+- shape a voice: change what a voice asks of its text, or propose a voice for a kind of text that no
+  voice covers;
+- grade text: give a second grade to a calibration passage, or add a passage from a public
+  repository with its grade and the reason. A grade that a second grader disputes waits for a ruling
+  by the owner, or by the maintaining agent where the owner has delegated it, and the calibration
+  set changes in the next release;
+- improve a rule, the checker or the judge's prompt, with the rule's tests and the precision table.
+
+Agree on a rule change or a new voice in its issue before you open a pull request, and follow the
+review and merge rules in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Status
 
-Release 0.9.0 is the current release. This repository runs the checker on its own pages, and no
-other 6529 repository has adopted it yet. The judge runs by hand: a person sends the prompt that
-`6529-writer judge prompt` prints to a model that `6529-writer judge score` has checked. A review
-bot that would run the judge on every pull request is a [proposal](docs/judge-integration.md).
+Release 0.9.1 is the current release, and the [changelog](CHANGELOG.md) lists what each release
+changed.
 
 ## License
 

@@ -90,3 +90,15 @@ jobs:
           "$RUNNER_TEMP/venv/bin/6529-writer" guide --voice curatorial | grep -q "# Curatorial"
           "$RUNNER_TEMP/venv/bin/6529-writer" rules | grep -q "^emdash"
           "$RUNNER_TEMP/venv/bin/6529-writer" judge calibration --voice curatorial | grep -q "^## c"
+          # The MIT notices of the repositories the calibration passages quote ship with the
+          # passages and in the wheel's license files.
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY'
+          import importlib.metadata as metadata
+          from importlib.resources import files
+          notices = files("writer6529").joinpath("judge/calibration/THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+          found = notices.count("Permission is hereby granted, free of charge")
+          assert found == 3, f"expected the 3 MIT notices, found {found}"
+          licenses = [str(f) for f in metadata.files("writer6529") if "licenses" in str(f)]
+          assert any(f.endswith("THIRD_PARTY_NOTICES.md") for f in licenses), licenses
+          print("notices: 3 MIT notices in the package and the wheel's license files")
+          PY

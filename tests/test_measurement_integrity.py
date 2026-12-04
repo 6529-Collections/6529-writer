@@ -113,9 +113,10 @@ class Promotion(unittest.TestCase):
 
     def test_the_rules_strict_before_the_bar_stay_as_listed(self):
         # The list exempts its rules from the bar, so a stale or misspelt name would hide a
-        # failure. It holds the 19 rules strict at 0.9.0, and a promotion never adds to it.
+        # failure. It holds the 17 rules strict at 0.9.0 that are still strict, and a promotion never
+        # adds to it.
         from writer6529 import rules
-        self.assertEqual(len(measure.STRICT_BEFORE_THE_BAR), 19)
+        self.assertEqual(len(measure.STRICT_BEFORE_THE_BAR), 17)
         self.assertLessEqual(measure.STRICT_BEFORE_THE_BAR, rules.ALL_RULE_IDS)
 
     def test_hits_from_one_page_count_as_one_source(self):

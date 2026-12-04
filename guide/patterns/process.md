@@ -11,6 +11,8 @@ Ask: What does the reader learn about the subject from this sentence?
 | Flag | "After two review rounds, the profile settled on nine families." |
 | Better | "The profile defines nine record-type families. Each family's schema adds its kinds and the shape of `body`." |
 | Keep | "The owner deletes a version", where the owner is a role in the contract. |
+| Keep | "The page signs a settle only on that decision's own nonce lane." In a technical or developer text, a lane, a coordinator, a judge or a milestone is process talk only when its sentence also names agents, reviews, branches, merges or a decision. |
+| Keep | "A city road runs between bus platforms. In the middle of the lanes a person sits in a blue tub." A lane of a road, and "memory lane", are not a team's lanes, unless the lane's own sentence names a review, a merge or a decision. |
 
 The Flag and Better rows are from the provenance writing guide.
 

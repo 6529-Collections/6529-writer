@@ -1,5 +1,5 @@
 name: Rule change
-description: Propose a new rule, a change to a rule's status or voices, or a change to the rubric.
+description: Propose a new rule, a change to a rule's status or voices, a new voice or a change to one, or a change to the rubric.
 labels: [rule-change]
 body:
   - type: markdown

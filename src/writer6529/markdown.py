@@ -17,7 +17,7 @@ from typing import Callable, Iterator
 
 Block = list[tuple[int, str]]
 
-LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+LINK = re.compile(r"\[([^\]]*)\]\(([^)]*)\)")
 MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)#]*\.md)(#[^)]*)?\)|\[([^\]]*)\]\((#[^)]*)\)")
 ANY_LINK = re.compile(r"(?<!!)\[[^\]]*\]\([^)]*\)")
 IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)|\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)")
@@ -229,10 +229,33 @@ def strip_titles(text: str) -> str:
     return ITALIC.sub(lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 2) + m.group(0)[-1], text)
 
 
+# A link label that is only a section reference, such as "§10": the reader follows the link to it.
+SECTION_LABEL = re.compile(r"§ ?([0-9]+(\.[0-9]+)*)")
+# The host of a link target: "exclaim.ca" in "https://www.exclaim.ca/music".
+HOST = re.compile(r"^[a-z][a-z0-9+.-]*://(?:www\.)?([^/:?#]+)", re.I)
+
+
+def link_label(m: re.Match[str]) -> str:
+    """A link as the rules read it: its label. A label that is only a section reference reads as
+    "section 10", since the reader can open it. A one-word label that names the site it links to
+    keeps its "!" as part of the name: "[Exclaim!](https://exclaim.ca/)". "[Download Now!](...)"
+    keeps its "!" for the rules to read."""
+    label = m.group(1)
+    section = SECTION_LABEL.fullmatch(label.strip())
+    if section:
+        return "section " + section.group(1)
+    name = label.rstrip("!")
+    host = HOST.match((m.group(2) or "").strip())
+    if label.endswith("!") and re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", name) and host \
+            and name.lower() in host.group(1).lower().split("."):
+        return name
+    return label
+
+
 def prose(line: str) -> str:
     """The line as a reader reads it: comments, link targets, footnote markers and code spans out."""
     line = FOOTNOTE_DEF.sub("", line)
-    return CODE_SPAN.sub("``", LINK.sub(r"\1", FOOTNOTE_REF.sub("", COMMENT.sub("", line))))
+    return CODE_SPAN.sub("``", LINK.sub(link_label, FOOTNOTE_REF.sub("", COMMENT.sub("", line))))
 
 
 def unquoted(text: str) -> str:

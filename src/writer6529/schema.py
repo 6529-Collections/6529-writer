@@ -51,17 +51,19 @@ def config_schema() -> dict:
                       "description": "Map rules to reasons for warning. opt-out and unreadable always fail."},
             "raise": {**rule_list, "description": "Additional rules that fail the check."},
             "json": {"type": "array", "items": {
-                "type": "object", "required": ["files", "fields"],
+                "type": "object", "required": ["files", "fields"], "additionalProperties": False,
                 "properties": {
                     "files": {"oneOf": [string, strings], "description": "One file pattern or a list of patterns."},
                     "fields": {**voice_map, "description": "Map string keys to voices. Use * for other keys."},
                 },
             }},
             "false_claims": {"type": "array", "items": {
-                "type": "object", "required": ["claim", "why"],
+                "type": "object", "required": ["claim", "why"], "additionalProperties": False,
                 "properties": {
-                    "claim": {**string, "description": "A Python regular expression matching the claim."},
-                    "why": {**string, "description": "What makes this claim untrue for this repository."},
+                    "claim": {**string, "pattern": r"\S",
+                              "description": "A Python regular expression matching the claim."},
+                    "why": {**string, "pattern": r"\S",
+                            "description": "What makes this claim untrue for this repository."},
                 },
             }},
         },

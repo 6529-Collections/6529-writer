@@ -2,19 +2,22 @@
 
 A repository configures 6529 Writer in `.6529-writer.json` at its root. Every key is optional;
 without the file, the check reads every Markdown page that git lists, in the technical voice. The
-format is JSON because Python's standard library reads it, and the checker installs nothing else.
+format is JSON because Python's standard library reads it, and the checker depends on nothing else.
 
-The check stops with exit status 2, and names the key, when the config holds any of these, so a
-misspelled key, voice or rule ID cannot turn a rule off:
+So that a misspelled key, voice or rule ID cannot turn a rule off, the check stops with exit
+status 2 in each of these cases, and names the cause:
 
 - an unknown key, voice or rule ID;
 - a value of the wrong type (`writer` and `$schema` must be strings, and `comment` is not read);
 - a pattern that does not compile;
-- a `glossary` that is missing or outside the repository;
+- an unknown key inside a `json` or `false_claims` entry, or a false claim with a blank pattern
+  or reason;
+- a `glossary` that is missing, outside the repository or not UTF-8 text;
 - a config file given with `--config` that does not exist;
 - a config file inside the repository that is a symbolic link out of it.
 
-`6529-writer scope` stops on the same errors as `check`.
+`6529-writer scope`, which lists the files a full check selects, stops on the same errors as
+`check`.
 
 ## Keys
 
@@ -35,16 +38,16 @@ local copy. The schema does not check that a regular expression compiles in Pyth
 | `comment` | A note for readers. The check ignores it. | none |
 | `writer` | The 6529 Writer release the config was written for, such as `"0.1"`. The check reads only its type, which must be a string. | none |
 | `default_voice` | The voice of a page no `voices` pattern matches. | `"technical"` |
-| `voices` | Path pattern to voice, first match wins. | none |
+| `voices` | Maps each path pattern to a voice. The first pattern that matches a page sets its voice. | none |
 | `include` | Path patterns of the pages to read. | `["**/*.md"]` |
-| `frozen` | Path pattern to the reason the check skips it. | none |
-| `word_lists` | Path pattern to `"all"` or a list of word rules: pages that list the words they retire, which those rules skip. A list names word rules only (`6529-writer rules` marks them); the page rules still read every page. | none |
+| `frozen` | Maps each path pattern to the reason the check skips the files it matches. | none |
+| `word_lists` | Maps the pattern of each page that lists words not to use, such as a glossary, to `"all"` or to the word rules that skip it. `6529-writer rules` shows which rules are word rules. | none |
 | `glossary` | The glossary page, inside the repository. Its "Words we do not use" table feeds the `glossary` rule, and the terms it defines are exempt from `process`. | none |
 | `glossary_patterns` | Regular expressions the `glossary` rule matches, together with the words in the glossary page's "Words we do not use" table. Either one is enough to run the rule. | none |
 | `proper_nouns` | Words that are names here. `flagged`, `banned` and `praise` skip a word spelled exactly as listed, capitals included. `"Safe"` is always one. | `["Safe"]` |
 | `strict` | The full list of strict rules, instead of each pattern's status. To change one rule, use `raise` or `relax`. `opt-out` and `unreadable` stay strict. | each pattern's status |
 | `raise` | Rules to make strict in this repository. | none |
-| `relax` | Rule to the reason it is only flagged here. `opt-out` and `unreadable` stay strict even when listed. | none |
+| `relax` | Maps each rule ID to the reason the rule is only flagged in this repository. `opt-out` and `unreadable` stay strict even when listed. | none |
 | `json` | JSON files and the voice of each string field; see below. | none |
 | `false_claims` | Claims that are untrue for this repository; see below. | none |
 
@@ -69,9 +72,9 @@ from the config.
 6529-writer scope --config proposed.json --format json
 ```
 
-Paths on the command line are relative to the current directory. The report describes the
-configuration without reading the candidate files. `scope` exits 0 when it skips a path, and 2
-when a path is missing or outside the repository.
+Paths on the command line are relative to the current directory. `scope` reports what the
+configuration selects without reading the files themselves. It exits 0 when a path you give is one
+a full check skips, and 2 when a path is missing or outside the repository.
 
 ## JSON string fields
 
@@ -126,10 +129,10 @@ The rule ships flagged, like every new rule. To make it strict in the repository
 ## The config of 6529 Writer itself
 
 This repository's own [`.6529-writer.json`](../.6529-writer.json) is a worked example. The guide's
-pages, the judge's rubric and prompt, and the skills quote every fault they describe, so they skip
-every word rule except `long` and `semicolons`. A page that names a fault still keeps its own
-sentences short. Two files are frozen: the changelog, which names old releases and rules on purpose,
-and `CLAUDE.md`, one line that includes `AGENTS.md`. The precision page is checked like any page, so
-the text that `tools/measure.py` writes into it follows the guide too. The test set and the
+pages, the judge's rubric and prompt, and the skills in `skills/` quote every fault they describe,
+so they skip every word rule except `long` and `semicolons`. A page that names a fault still keeps
+its own sentences short. Two files are frozen: the changelog, which names old releases and rules on
+purpose, and `CLAUDE.md`, one line that includes `AGENTS.md`. The precision page is checked like any
+page, so the text that `tools/measure.py` writes into it follows the guide too. The test set and the
 calibration set are JSON Lines files, which `include` (`**/*.md`) does not select, so the check
-never reads the faults they keep on purpose; `testset/README.md` is a page and is checked.
+never reads the faults they keep on purpose. `testset/README.md` is a page, and the check reads it.

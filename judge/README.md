@@ -1,21 +1,20 @@
 # The language judge
 
 The judge is a language model that grades text on [the rubric](rubric.md) with [the grading
-prompt](prompt.md). The guide sets rules for six kinds of text, called voices. The prompt gives the
-model the core guide, the guide page for the text's voice and graded examples from [the calibration
-set](#what-the-calibration-set-holds-and-who-graded-it). The checker, `6529-writer check`, finds
-only what a regular expression can find. The judge also grades whether a sentence is true, whether a
-claim overstates and whether a label reads like a museum's. A text passes at 8, and an untrue
-statement caps it at 1.
+prompt](prompt.md). 6529 Writer's guide sets rules for six kinds of text, called voices. The prompt
+gives the model the core guide, the guide page for the text's voice and graded examples from [the
+calibration set](#what-the-calibration-set-holds-and-who-graded-it). The checker, `6529-writer
+check`, finds only what a regular expression can find. The judge also grades whether a sentence is
+true, whether a claim overstates and whether a label reads like a museum's. It grades a text from 1
+to 10. A text passes at 8, and an untrue statement caps it at 1.
 
 6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
 `judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
-the calibration set. The commands call no model. A person sends the prompt to a model and checks the
-facts the answer rests on. The 6529 review bot posts reviews on 6529 pull requests. Under [a
-proposal](../docs/judge-integration.md), it would load these files from a pinned release, grade the
-text a pull request changes and post the grade with replacements. Today only a person runs the
-judge. The rubric, the prompt and the calibration set change only in a 6529 Writer release, so a
-repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.9.0.
+the calibration set. The commands call no model. A person, an agent or a CI job sends the prompt to
+a model, and someone checks the facts the answer rests on. [A
+proposal](../docs/judge-integration.md) describes running the judge in the 6529 review bot on every
+pull request. The rubric, the prompt and the calibration set change only in a 6529 Writer release,
+so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.9.1.
 
 ## Build a prompt for a text
 
@@ -23,7 +22,8 @@ repository that pins a release pins those files too. Rubric 1.0 ships with 6529 
 6529-writer judge prompt --voice curatorial --source records/accessions/lot.json records/accessions/label.md
 ```
 
-The command prints one Markdown prompt. It holds:
+The command builds the prompt for the text `records/accessions/label.md` in the curatorial voice,
+with `records/accessions/lot.json` as a source. It prints one Markdown prompt, which holds:
 
 - the grading instructions, the rubric and the core guide;
 - the voice page, and for the solidity voice the developer page before it;
@@ -51,9 +51,12 @@ you rely on a model as the judge, check it in each voice you grade:
    6529-writer judge calibration --voice solidity > calibration-prompt.md
    ```
 
-2. Send `calibration-prompt.md` to the model in a fresh session. Save its answer as
-   `grades.jsonl`, one line per passage, such as `{"id": "c0123456789", "grade": 6}`.
-3. Score the answer:
+2. Send `calibration-prompt.md` to the model in a fresh session.
+3. Save its answer as `grades.jsonl`, one line per passage, such as
+   `{"id": "c0123456789", "grade": 6}`. Keep a code fence around the lines if the answer has one:
+   `judge score` skips blank lines and code-fence lines. Delete any other line, because a line that
+   lacks `id` or `grade` makes the file malformed.
+4. Score the answer:
 
    ```bash
    6529-writer judge score grades.jsonl --voice solidity
@@ -98,9 +101,9 @@ Run it again when you change the model or the 6529 Writer release.
 ## What the calibration set holds, and who graded it
 
 Each passage names who graded it in its `graded_by` field. The language judge graded the curatorial
-passages, in its reviews of Museum pull requests. The maintaining agent, a Claude agent that keeps
-this repository for its owner, punk6529 on GitHub, graded the passages of every other voice. Its
-grades and rulings give its name in `graded_by` as "6529 Writer", which is also the project's name.
+passages, in its reviews of Museum pull requests. The maintaining agent graded the passages of
+every other voice. It is the Claude agent that keeps this repository for its owner, punk6529 on
+GitHub, and its grades and rulings carry the project's name, "6529 Writer", in `graded_by`.
 
 | Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
@@ -114,17 +117,18 @@ grades and rulings give its name in `graded_by` as "6529 Writer", which is also 
 Each curatorial passage keeps the judge's reasons and replacements. The 107 passages of the other
 voices are real texts from public 6529 repositories: commit messages, comments, errors, NatSpec,
 documentation, site strings, release notes and governance records. The maintaining agent graded 91
-of them on rubric 1.0 on 29 November 2026. For release 0.9.0 it added 16 more on 1 December 2026,
-each picked as an example of passing text, so that every voice has at least 5 scored passing
-passages. A blind second grade later failed 2 of the 16, and every voice still has 5 or more.
+of them on rubric 1.0 on 29 November 2026. On 1 December 2026, for release 0.9.0, it added 16
+more, each picked as an example of passing text so that every voice has at least 5 scored passing
+passages. A Claude agent that graded the 16 blind failed 2 of them, and every voice still has at
+least 5 scored passing passages.
 
 Each passage has a status:
 
 - `agreed`: no second opinion exists, or each one is within one point and on the same side of 8,
   or a ruling settled the passage. An agreed passage is scored, unless it is a prompt example.
-- `disputed`: a second opinion, in `opinions`, differs by two or more or falls on the other side
-  of 8. A disputed passage stays in the file until a ruling settles it, and stays out of the score
-  and out of the examples.
+- `disputed`: a second opinion, in the passage's `opinions` list, differs by two or more or falls on
+  the other side of 8. A disputed passage stays in the file until a ruling settles it, and stays out
+  of the score and out of the examples.
 
 Second grades came from three reviews:
 
@@ -134,14 +138,15 @@ Second grades came from three reviews:
 | Two Claude agents, blind, on 2026-12-01 | 82 | 8 | The maintaining agent, reviewing its own grades for the owner | The blind grade on 5, the first grade on 2, a grade between the two on 1 |
 | A third Claude agent, blind, on 2026-12-01 | 16 | 2 | The maintaining agent | The blind grade on both |
 
-The two agents graded every passage whose grade was then the maintaining agent's: the 81 of the 91
-that the owner had not ruled on, and the one curatorial passage the agent had ruled on. The third
+The two agents graded the 82 passages that still carried the maintaining agent's grade. They were
+the 81 of the 91 that the owner had not ruled on, and the one curatorial passage the agent had ruled
+on. The third agent
 graded the 16 passages added for 0.9.0. Each blind grader read the rubric, the prompt, the guide and
 each passage with its context, and never the earlier grade. The two agents' grades were within one
 point of the first grade on 79 of the 82 and on the same side of 8 on 74. The third agent's were
 within one point on all 16 and on the same side of 8 on 14.
 
-Every passage in release 0.9.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
+Every passage in release 0.9.1 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed the maintaining agent's rulings, or its
 grades on the passages the owner did not rule on.
 
@@ -161,10 +166,9 @@ calibrated model must give it 1. There are four:
 
 `tools/build_calibration.py` builds the curatorial passages from the judge's reviews. It takes the
 passages the judge quoted and graded 2 to 7 and, as passing texts, the shortest whole pages the
-judge graded 8 or 9. It leaves out all 17 passages the judge graded 1, because a grade of 1 usually
-rests on something outside the passage. For 14 of them, that is a record, a page or a video the set
-does not hold. The judge's reasons for the other 3 name a placeholder the passage itself shows, and
-the builder leaves them out with the rest. Three curatorial passages in the set are graded 1, each
+judge graded 8 or 9. It leaves out all 17 passages the judge graded 1. For 14 of them, the grade
+rests on a record, a page or a video the set does not hold. The judge's reasons for the other 3 name
+a placeholder the passage itself shows. Three curatorial passages in the set are graded 1, each
 by a ruling. Two are truth controls. The third has no context, so it is scored but is not a truth
 control: its grade rests on three `[fact: ...]` placeholders the passage itself shows.
 
@@ -174,11 +178,12 @@ a passage its prompt already showed it.
 ## How a grade changes
 
 A grade in the set is never edited in place. To change one, a person adds a ruling to
-`calibration/rulings.jsonl` in a pull request, with the new grade, their name in `graded_by` and
-the evidence. The owner has also delegated rulings to the maintaining agent, and each of those
-names 6529 Writer in `graded_by`. `tools/build_calibration.py` applies a ruling in the next release,
-and the passage keeps the earlier grade, grader and reason in its `history`. A ruling says how many
-of the passage's opinions it settles, in `opinions`, and can name the grade it replaces, in `prior`.
+`calibration/rulings.jsonl` in a pull request, with the new grade, their name in `graded_by` and the
+evidence. The owner has also delegated rulings to the maintaining agent, and each of those names
+6529 Writer in `graded_by`. `tools/build_calibration.py` applies a ruling in the next release, and
+the passage keeps the earlier grade, grader and reason in its `history`. A ruling's own `opinions`
+field gives the number of the passage's second opinions it settles, and its `prior` field can name
+the grade it replaces.
 
 A second opinion goes to `calibration/opinions.jsonl` the same way. When it differs by two or
 more, or falls on the other side of 8, it turns the passage disputed until a ruling settles it.

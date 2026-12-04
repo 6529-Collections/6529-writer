@@ -81,6 +81,103 @@ class WordRules(unittest.TestCase):
         self.assertIn("ids", rules("As agreed in D148, the rule holds.\n"))
         self.assertIn("ids", rules("The manifest follows P40.\n"))
 
+    def test_a_camera_model_after_its_maker_is_not_an_internal_id(self):
+        # Museum pull request 105: "Nikon D750 at 24 mm" is a cataloguing fact.
+        self.assertNotIn("ids", rules("- As submitted: Nikon D750 at 24 mm, 30-second exposure.\n"))
+        self.assertNotIn("ids", rules("Shot on Nikon D70, D60 and D850 bodies.\n"))
+        self.assertIn("ids", rules("See Decision D148 for the reasons.\n"))
+
+    def test_a_section_link_is_not_an_internal_id(self):
+        self.assertNotIn("ids", rules("ADRs: [ADR 0001 §8](../adr/0001.md#8) and [§10](../adr/0001.md#10).\n"))
+        found = [h for h in hits("The rule in §10 of the notes covers it.\n") if h["rule"] == "ids"]
+        self.assertEqual([h["text"] for h in found], ["§10"])
+
+    def test_process_nouns_need_a_process_around_them(self):
+        # Frontend pull request 5183 and a 6529 Stream design page: both nouns name parts of a system.
+        lane = "The page signs a settle only on that decision's own nonce lane (one of lanes 1, 4 and 5).\n"
+        self.assertNotIn("process", rules(lane))
+        self.assertNotIn("process", rules("When Chainlink retires a coordinator, the module must follow.\n",
+                                          "developer"))
+        self.assertIn("process", rules("The review lane merged the branch.\n"))
+        # A lane that is a team's share of the work is process talk wherever it appears.
+        self.assertIn("process", rules("Local interface owned by the economics lane until the identity lane "
+                                        "publishes it.\n", "solidity"))
+        self.assertNotIn("process", rules("A settle signs on its nonce lane. A settle on another lane is refused.\n"))
+
+    def test_a_tapestry_in_a_picture_is_not_banned(self):
+        # Museum pull request 107: an image description. `cliche` flags the phrase for a person.
+        hits = rules("A tapestry of the Last Supper hangs on the wall behind them.\n", "curatorial")
+        self.assertNotIn("banned", hits)
+        self.assertIn("cliche", hits)
+        self.assertIn("banned", rules("A tapestry of sound fills the room.\n", "technical"))
+
+    def test_seamless_paper_is_a_backdrop(self):
+        # Museum pull request 107: "He cut seamless paper into human forms."
+        self.assertNotIn("banned", rules("He cut seamless paper into human forms.\n", "curatorial"))
+        self.assertNotIn("banned", rules("Shoot against a seamless backdrop.\n"))
+        self.assertIn("banned", rules("Setup is seamless.\n"))
+        self.assertIn("banned", rules("A seamless handover for auditors.\n"))
+
+    def test_a_road_lane_is_not_process(self):
+        # Museum pull request 105, in the technical voice of an unmapped page.
+        text = "A city road runs between bus platforms. In the middle of the lanes a person sits in a tub.\n"
+        self.assertNotIn("process", rules(text, "technical"))
+        self.assertNotIn("process", rules("A trip down memory lane.\n", "technical"))
+        self.assertIn("process", rules("The review lane merged the branch.\n", "technical"))
+
+    def test_an_italic_title_opens_a_sentence(self):
+        # Museum pull request 107: the series title starts with "Who".
+        page = "# Who We Are\n\n*WHO WE ARE* is a group portrait of the NFT world of 2021.\n"
+        self.assertNotIn("opening", rules(page, "curatorial"))
+        self.assertNotIn("opening", rules(page, "technical"))
+        self.assertIn("opening", rules("# Setup\n\nWhy the registry exists.\n", "technical"))
+
+    def test_a_process_noun_alone_and_with_a_decision(self):
+        # Review of pull request 24: a coordinator alone names a part of the system and passes; a
+        # coordinator who approved or decided something is a person in the process, and hits.
+        self.assertNotIn("process", rules("The coordinator owns the release.\n", "technical"))
+        self.assertIn("process", rules("The coordinator approved the transaction.\n", "technical"))
+
+    def test_a_process_noun_keeps_its_person_and_its_sentence(self):
+        # CodeRabbit's review of pull request 24: a person named as such keeps the hit, and a road
+        # word elsewhere in the paragraph does not excuse a lane in a sentence about a review.
+        for voice in ("solidity", "technical"):
+            with self.subTest(voice=voice):
+                self.assertIn("process", rules("Our coordinator agreed to the cleanup.\n", voice))
+                self.assertIn("process", rules("The coordinator wants a second look.\n", voice))
+        self.assertIn("process", rules("The review lane approved the patch. Cars pass outside.\n", "developer"))
+
+    def test_an_id_after_a_camera_model_still_hits(self):
+        # Review of pull request 24: the camera exemption covers the models after a maker only.
+        self.assertIn("ids", rules("Shot with a Nikon D750, per D148.\n", "technical"))
+
+    def test_a_literal_tapestry_is_not_banned(self):
+        # Museum pull request 107: the artist prints on textile hung as a tapestry.
+        self.assertNotIn("banned", rules("She prints on textile that can be hung as a tapestry.\n", "curatorial"))
+        self.assertIn("banned", rules("The city is a rich tapestry of cultures.\n"))
+        self.assertIn("banned", rules("A tapestry of sound fills the room.\n"))
+
+    def test_a_title_keeps_its_exclamation_mark(self):
+        # Museum pull request 107 cites the magazine Exclaim! by name.
+        self.assertNotIn("exclaim", rules("Sources: [Exclaim!](https://exclaim.ca/) (2018).\n", "curatorial"))
+        self.assertIn("exclaim", rules("Your release is live!\n"))
+        self.assertIn("exclaim", rules("Then [click here!](https://example.com) to start.\n"))
+        # A capitalized call to action is not a site's name (review of pull request 24).
+        for label in ("Download Now!", "Click Here To Win!", "Subscribe!", "Go!"):
+            with self.subTest(label=label):
+                self.assertIn("exclaim", rules(f"Then [{label}](https://example.com) to start.\n", "curatorial"))
+                self.assertIn("exclaim", rules(f"Then [{label}](https://example.com) to start.\n"))
+        # "go" is part of google.com, not one of its labels.
+        self.assertIn("exclaim", rules("Then [Go!](https://google.com) to start.\n"))
+
+    def test_semicolons_read_a_long_paragraph_once(self):
+        import time
+        text = "# Title\n\n" + ("The museum records each edition and the artist signs each print " * 1600) + "\n"
+        start = time.perf_counter()
+        rules(text)
+        # Read from every character, 100,000 characters took more than ten seconds.
+        self.assertLess(time.perf_counter() - start, 5)
+
     def test_footnote_definitions_are_citations(self):
         text = ("The Getty holds more than three million places.[^getty]\n\n"
                 "[^getty]: Getty Research Institute, [About the AAT](https://a), [About ULAN](https://b) and "
@@ -247,6 +344,19 @@ class Strings(unittest.TestCase):
         self.assertIn(("/label", "vague-verb"), by)
         self.assertFalse(any(h["field"] == "/id" for h in found))
         self.assertEqual({h["line"] for h in found if h["field"] == "/label"}, {3})
+
+    def test_json_numbers_take_ascii_digits_only(self):
+        found = CK.check_json('{"caption": "plain", "n": 1\u0662}', "c.json", {"caption": "interface"})
+        self.assertEqual({h["rule"] for h in found}, {"unreadable"})
+        self.assertEqual(CK.check_json('{"caption": "plain", "n": -1.5e3}', "c.json", {"caption": "interface"}), [])
+
+    def test_word_lists_reach_json_strings(self):
+        for skip in ("all", ["banned"]):
+            ck = checker(word_lists={"c.json": skip})
+            found = ck.check_json('{"caption": "a robust seal"}', "c.json", {"caption": "interface"})
+            self.assertNotIn("banned", {h["rule"] for h in found}, skip)
+        self.assertIn("banned", {h["rule"] for h in CK.check_json('{"caption": "a robust seal"}', "c.json",
+                                                                 {"caption": "interface"})})
 
     def test_wildcard_field(self):
         found = CK.check_json('{"a": {"b": "Oops! Something went wrong."}}', "en.json", {"*": "interface"})

@@ -169,7 +169,7 @@ def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
     cfg.glossary = data.get("glossary")
     if cfg.glossary is not None and not (isinstance(cfg.glossary, str) and cfg.glossary.strip()):
         raise ConfigError(f"{path.name}: \"glossary\" is the path of the glossary page")
-    glossary_path(cfg)
+    glossary_text(cfg)
     cfg.glossary_patterns = _strings(data.get("glossary_patterns", []), "glossary_patterns", path)
     for p in cfg.glossary_patterns:
         _regex(p, "glossary_patterns", path)
@@ -192,6 +192,9 @@ def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
     for spec in data.get("json", []):
         if not isinstance(spec, dict) or "files" not in spec or "fields" not in spec:
             raise ConfigError(f"{path.name}: each \"json\" entry has \"files\" and \"fields\"")
+        extra = sorted(set(spec) - {"files", "fields"})
+        if extra:
+            raise ConfigError(f"{path.name}: a \"json\" entry has only \"files\" and \"fields\", not {', '.join(extra)}")
         files = spec["files"] if isinstance(spec["files"], list) else [spec["files"]]
         fields = spec["fields"]
         if not isinstance(fields, dict):
@@ -202,6 +205,11 @@ def load(root: pathlib.Path, path: pathlib.Path | None = None) -> Config:
     for claim in data.get("false_claims", []):
         if not isinstance(claim, dict) or not isinstance(claim.get("claim"), str) or not isinstance(claim.get("why"), str):
             raise ConfigError(f"{path.name}: each \"false_claims\" entry has \"claim\" (a pattern) and \"why\"")
+        extra = sorted(set(claim) - {"claim", "why"})
+        if extra:
+            raise ConfigError(f"{path.name}: a \"false_claims\" entry has only \"claim\" and \"why\", not {', '.join(extra)}")
+        if not claim["claim"].strip() or not claim["why"].strip():
+            raise ConfigError(f"{path.name}: a \"false_claims\" entry needs a pattern in \"claim\" and a reason in \"why\"")
         _regex(claim["claim"], "false_claims", path)
         cfg.false_claims.append(claim)
     check_rule_ids(cfg, rules.ALL_RULE_IDS)
@@ -223,6 +231,19 @@ def check_rule_ids(cfg: Config, known: Collection[str]) -> None:
         other = sorted(set(skip) - rules.WORD_RULE_IDS)
         if other:
             raise ConfigError(f"{name}: \"word_lists\" can skip word rules only; {pattern!r} names {', '.join(other)}")
+
+
+def glossary_text(cfg: Config) -> str | None:
+    """The glossary page's text. Loading the config reads it, so `scope` stops on a page that
+    `check` cannot read, and names the page."""
+    path = glossary_path(cfg)
+    if path is None:
+        return None
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        name = cfg.path.name if cfg.path else "config"
+        raise ConfigError(f"{name}: the glossary {cfg.glossary!r} could not be read as UTF-8 text: {e}") from e
 
 
 def glossary_path(cfg: Config) -> pathlib.Path | None:

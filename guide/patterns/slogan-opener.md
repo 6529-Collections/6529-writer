@@ -1,8 +1,8 @@
 # Slogans at the head of paragraphs
 
-> Rule `slogan-opener` · strict · all voices but interface and curatorial
+> Rule `slogan-opener` · flagged · all voices but interface and curatorial
 
-Two paragraphs in a row that open with a short slogan ("Nobody grants access." "The institution keeps the authority to curate.") before the sentences that explain it read like a pitch. Open on the fact the paragraph is about. The curatorial voice is exempt by an editorial choice: the Museum's standard builds a paragraph on a short claim, and the judge grades that shape there. On the 0.1.0 test set the rule had 4 curatorial hits, 1 of them on passing text.
+Two paragraphs in a row that open with a short slogan ("Nobody grants access." "The institution keeps the authority to curate.") before the sentences that explain it read like a pitch. Open on the fact the paragraph is about. The curatorial voice is exempt by an editorial choice: the Museum's standard builds a paragraph on a short claim, and the judge grades that shape there. On the 0.1.0 test set the rule had 4 curatorial hits, 1 of them on passing text. Since 0.9.1 the rule is flagged: a short opening of fact, such as "The project began with a leaflet.", has the same shape as a slogan.
 
 Ask: What fact is the slogan gesturing at?
 

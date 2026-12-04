@@ -331,7 +331,30 @@ def action_script() -> str:
     return "\n".join(line[8:] for line in lines[start:])
 
 
-@unittest.skipUnless(shutil.which("bash"), "the action's script needs bash")
+def bash_with_env() -> str | None:
+    """A bash that sees the environment it is given. On Windows, `bash` on the PATH can be the WSL
+    launcher in System32, which starts a Linux shell without the caller's variables, so the test
+    tries Git for Windows' bash as well."""
+    candidates = [shutil.which("bash")]
+    if os.name == "nt" and shutil.which("git"):
+        # git.exe sits in Git\cmd, and its bash in Git\bin.
+        candidates.append(str(pathlib.Path(shutil.which("git")).resolve().parent.parent / "bin" / "bash.exe"))
+    for bash in filter(None, candidates):
+        try:
+            out = subprocess.run([bash, "--noprofile", "--norc", "-c", 'printf %s "$WRITER_PROBE"'],
+                                 env={**os.environ, "WRITER_PROBE": "seen"}, capture_output=True, text=True,
+                                 timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if out.stdout == "seen":
+            return bash
+    return None
+
+
+BASH = bash_with_env()
+
+
+@unittest.skipUnless(BASH, "the action's script needs a bash that passes the environment through")
 class NewBranch(unittest.TestCase):
     """T63: a new branch compares with the default branch as the fetch returns it."""
 
@@ -363,7 +386,7 @@ class NewBranch(unittest.TestCase):
                "PR_BASE": "", "QUEUE_BASE": "", "PUSH_BEFORE": ZERO, "DEFAULT_BRANCH": "main",
                "LAUNCHER": "run.py", "ARGS": self.args.as_posix()}
         # The flags GitHub Actions gives a `shell: bash` step.
-        out = subprocess.run([shutil.which("bash"), "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+        out = subprocess.run([BASH, "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
                              cwd=self.local, env=env, capture_output=True, text=True, encoding="utf-8")
         args = self.args.read_text(encoding="utf-8").split() if self.args.exists() else []
         return out, args

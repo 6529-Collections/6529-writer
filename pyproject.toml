@@ -27,10 +27,12 @@ Homepage = "https://github.com/6529-Collections/6529-writer"
 # carries the same files, so `6529-writer guide` works from an installed copy.
 package-dir = { "" = "src", "writer6529.guide" = "guide", "writer6529.judge" = "judge" }
 packages = ["writer6529", "writer6529.guide", "writer6529.judge"]
+# The calibration passages quote MIT-licensed repositories, whose notices travel with the wheel.
+license-files = ["LICENSE", "judge/calibration/THIRD_PARTY_NOTICES.md"]
 
 [tool.setuptools.package-data]
 "writer6529.guide" = ["*.md", "voices/*.md", "patterns/*.md"]
-"writer6529.judge" = ["*.md", "calibration/*.jsonl"]
+"writer6529.judge" = ["*.md", "calibration/*.jsonl", "calibration/*.md"]
 
 [tool.setuptools.dynamic]
 version = { attr = "writer6529.__version__" }

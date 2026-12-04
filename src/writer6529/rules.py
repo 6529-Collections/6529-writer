@@ -38,8 +38,8 @@ REVEAL_POINT = (
 
 WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("banned", re.compile(
-        r"\b(delv\w*|leverag\w*|seamless\w*|robust\w*|cutting-edge|state-of-the-art|game-?chang\w*|"
-        r"effortless\w*|supercharg\w*|empower\w*|streamlin\w*|revolutioni[sz]\w*|tapestry|testament to|"
+        r"\b(delv\w*|leverag\w*|seamless\w*(?!\s+(?:backdrops?|paper|backgrounds?|rolls?|sweeps?)\b)|robust\w*|cutting-edge|state-of-the-art|game-?chang\w*|"
+        r"effortless\w*|supercharg\w*|empower\w*|streamlin\w*|revolutioni[sz]\w*|tapestry of|rich tapestry|testament to|"
         r"boasts?|vibrant|groundbreaking|world-class|best-in-class|next-generation|blazing\w* fast|"
         r"unparalleled|utili[sz]\w*|unlock(s|ing)? the|elevat(e|es|ing) (your|the)|journey|"
         r"production-ready|battle-tested|enterprise-grade|military-grade|bulletproof|unhackable|trustless)\b", I)),
@@ -59,7 +59,7 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"\b(may|might|could|should|generally|typically|will|aims? to|is designed to)\b", I)),
     ("ids", re.compile(
         # The specification's own rule IDs, such as PUB-3, are fine: every reader can open them.
-        r"\b(D[0-9]{2,3}|P[0-9]{1,3}|Q[0-9]{1,2}|(DEV|BUG)-[0-9]{1,3})\b|§ ?[0-9]|\brc\.[0-9]+\b|"
+        r"\b(D[0-9]{2,3}|P[0-9]{1,3}|Q[0-9]{1,2}|(DEV|BUG)-[0-9]{1,3})\b|§ ?[0-9]+(\.[0-9]+)*|\brc\.[0-9]+\b|"
         r"\bhooks? [0-9]+\b")),
     ("process", re.compile(
         r"\b(lanes?|judges?|review rounds?|adversarial review|fresh review(er)?s?|coordinator|worktrees?|"
@@ -86,7 +86,7 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"\b(is|was|are|were) not [^.;:]{1,60}\. (it|this|they|that|the work) (is|was|are|were)\b|"
         r"\bless [^.,;:]{1,30} than\b|\brather than\b|\bas much as (it|they|she|he) \w+", I)),
     ("nested", re.compile(r"\([^()]*\([^()]*\)[^()]*\)")),
-    ("semicolons", re.compile(r"([^;.!?]*;){3,}")),
+    ("semicolons", re.compile(r"(?<![^;.!?])([^;.!?]*;){3,}")),
     # A reference and a separator anywhere inside one pair of brackets: "(D61, §3.2)", "(shelf 3, §4)".
     ("refs", re.compile(r"\((?=[^()]*(§|\bD[0-9]{2,3}\b|\bP[0-9]{1,3}\b))(?=[^()]*[,;])[^()]*\)")),
     ("emdash", re.compile("—")),
@@ -159,7 +159,8 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"\bembark(s|ed|ing)? on\b|\b(creative|artistic|personal|spiritual|emotional|digital|collecting|web3|nft) journey\b|"
         r"\bsince the dawn of\b|\bonly time will tell\b|\bthe future of (art|collecting|ownership|culture|creativity)\b|"
         r"\btogether,? we (can|will)\b|\bin an? (age|era|world) (of|where)\b|\bin an increasingly\b|"
-        r"\bmultifaceted\b|\bintricate interplay\b|\bdelicate balance\b|\ba (beacon|reminder) (of|that)\b", I)),
+        r"\bmultifaceted\b|\bintricate interplay\b|\bdelicate balance\b|\ba (beacon|reminder) (of|that)\b|"
+        r"\btapestry of\b", I)),
     ("record-vocabulary", re.compile(
         r"``|\b[a-z]+_[a-z0-9_]+\b|\b[A-Za-z0-9_-]+\.(json|md|yml|yaml|ts|py)\b|\b(OUT|OBJ|AGENT|DEC|POL)-[0-9A-Z]|"
         r"\b6529NM-[A-Z]+-[0-9]+\b|\bunminted\b|\bCAIP-(2|10|19)\b|\b(projections?|evidence class(es)?|source class(es)?|"
@@ -248,6 +249,23 @@ CLAUSE = re.compile(
 PAGE_VOICES = {"developer", "solidity", "technical", "editorial", "curatorial"}
 PROSE_VOICES = {"curatorial", "editorial", "interface"}
 PROCESS_WORDS = {"lane", "lanes", "judge", "judges", "coordinator", "milestone", "milestones"}
+# Words that put one of those nouns in the story of how the work was done: "the review lane", "the
+# coordinator merged the branch", "the coordinator chose". Without one, the noun names a thing: a
+# nonce lane, a VRF coordinator, a judge of a prize.
+PROCESS_CONTEXT = re.compile(
+    r"\b(agents?|subagents?|reviews?|reviewers?|reviewed|worktrees?|branch(es)?|pull requests?|PRs?|"
+    r"merg(e|ed|es|ing)|rounds?|hand-?offs?|sessions?|assign(ed|s)?|chose|decided|picked|approved)\b", I)
+# A lane that is part of a system: "nonce lane", "lanes 1, 4 and 5". A paragraph that names one
+# uses "lane" for that thing throughout ("a settle on another lane"); elsewhere a lane is a team's
+# share of the work ("the economics lane").
+LANE_THING = re.compile(
+    r"\b(nonce|mempool|queue|payment|memory|fast|slow|bus|bike|cycle|traffic|swimming|running)\s+lanes?\b|"
+    r"\blanes?\s+[0-9]|\b(roads?|streets?|traffic|highways?|motorways?|cars?|drivers?)\b", I)
+# A camera maker before its model numbers, which a catalogue gives as they are: "Nikon D750 at
+# 24 mm", "Nikon D70, D60 and D850".
+CAMERA_MAKER = re.compile(
+    r"\b(Nikon|Canon|Sony|Fujifilm|Fuji|Leica|Pentax|Olympus|Panasonic|Lumix|Hasselblad|Ricoh|Sigma|"
+    r"Mamiya|DJI|Coolpix|PowerShot)\s+(?:[DPQ][0-9]{2,4}[a-z]?(?:,\s*|\s+(?:and|or)\s+))*$")
 TITLE_VOICES = {"curatorial", "editorial"}
 # What makes a heading something other than the name of its section: a sentence with a finite
 # verb, a slash between two names, a date, or an aside in brackets meant for an editor.
@@ -310,6 +328,8 @@ POINTERS = (r"\b(listed|shown|described|explained|given|set out|summari[sz]ed|se
 PAGE = re.compile(r"\b(this|the present) (page|document|section|file|guide|chapter|readme)\b|\bon this page\b", I)
 SECTION_SELF = re.compile(POINTERS, I)
 WH_FRAGMENT = re.compile(r"^(why|how|what|which|who)\b", I)
+# An emphasized title followed by a verb is the subject: "*WHO WE ARE* is a group portrait".
+TITLE_SUBJECT = re.compile(r"^\s*([*_]{1,2})[^*_\n]+\1\s+(is|are|was|were|has|have|had)\b", I)
 VAGUE = (
     "clear|simple|small|fast|cheap|safe|secure|reliable|robust|transparent|verifiable|auditable|"
     "portable|durable|open|predictable|consistent|readable|minimal|independent|permanent|public|"
@@ -430,6 +450,9 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
     if rule == "ids" and word.startswith("§") and NAMED_DOCUMENT.search(text[max(0, m.start() - 30):m.start()]):
         # A section of a named document a reader can open: "ADR 0001 §8", "RFC 2119 §3", "WCAG 2.2 §3".
         return False
+    if rule == "ids" and word[:1] in "DPQ" and CAMERA_MAKER.search(text[max(0, m.start() - 60):m.start()]):
+        # A camera model after its maker: "Nikon D750 at 24 mm".
+        return False
     if rule == "ids" and word.lower().startswith("rc.") and re.search(r"[0-9]+\.[0-9]+\.[0-9]+-$", text[max(0, m.start() - 24):m.start()]):
         # A release candidate inside a version a user installs: "0.1.0-rc.2".
         return False
@@ -497,11 +520,31 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
             # A clause that ends its paragraph on a colon introduces what follows, such as a list.
             # The bare fragment keeps its hit: "The result:".
             return False
-    if rule == "process" and ctx.voice in PROSE_VOICES and word.lower() in PROCESS_WORDS:
-        # On a public page a coordinator, a judge or a milestone is usually a person or an event.
-        return False
-    if rule == "banned" and ctx.voice in TITLE_VOICES and word.lower() == "journey":
-        # A photographer's journey through China is a journey; `cliche` flags the metaphor.
+    if rule == "process" and word.lower() in PROCESS_WORDS:
+        if ctx.voice in PROSE_VOICES:
+            # On a public page a coordinator, a judge or a milestone is usually a person or an event.
+            return False
+        start = _sentence_begins(text, m.start())
+        end = min((i for i in (text.find(mark, m.end()) for mark in (". ", "! ", "? ", "\n")) if i >= 0),
+                  default=len(text))
+        about_process = PROCESS_CONTEXT.search(text[start:end])
+        if word.lower() in ("lane", "lanes"):
+            if LANE_THING.search(text) and not about_process:
+                # "The page signs a settle only on that decision's own nonce lane." "A city road runs
+                # between bus platforms. In the middle of the lanes a person sits in a blue tub." A
+                # lane in a sentence about a review keeps its hit: "The review lane approved the
+                # patch. Cars pass outside."
+                return False
+        elif not about_process and not (
+                re.search(r"\b(our|my|your)\s+$", text[max(0, m.start() - 6):m.start()], I)
+                or re.match(r"s?\s+(approved|decided|agreed|reviewed|signed off|asked for|wants|chose)\b",
+                            text[m.end():], I)):
+            # "When Chainlink retires a coordinator, the module must follow": the noun names a part
+            # of the system. A person keeps the hit: "Our coordinator agreed to the cleanup."
+            return False
+    if rule == "banned" and ctx.voice in TITLE_VOICES and word.lower() in ("journey", "tapestry of"):
+        # A photographer's journey through China is a journey, and "A tapestry of the Last Supper
+        # hangs on the wall" is a tapestry; `cliche` flags the metaphor.
         return False
     return True
 
@@ -718,7 +761,7 @@ def _opening(text: str, where: list[int], raw: str, title: str, ctx: Context, qu
     if m:
         if ctx.on("opening"):
             ctx.hit(where[m.start()], "opening", f"describes the page: {m.group(0)} ... {sentence}")
-    elif WH_FRAGMENT.match(sentence):
+    elif WH_FRAGMENT.match(sentence) and not TITLE_SUBJECT.match(first[1]):
         if ctx.on("opening"):
             ctx.hit(where[first[0]], "opening", f"a fragment, not a fact: {sentence}")
     elif sentence.rstrip().endswith("?"):

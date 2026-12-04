@@ -199,6 +199,28 @@ class Config(unittest.TestCase):
                 with self.subTest(bad=bad), self.assertRaises((config.ConfigError, ValueError)):
                     Checker(config.load(root), patterns.load(ROOT))
 
+    def test_a_typo_inside_an_entry_is_an_error(self):
+        # Codex's review of 0.9.0: a mistyped key inside an entry, or a blank reason, passed scope.
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            for bad in ({"json": [{"files": "a.json", "fields": {"*": "interface"}, "commentaryy": "x"}]},
+                        {"false_claims": [{"claim": "audited", "why": "Not audited.", "wyh": "x"}]},
+                        {"false_claims": [{"claim": "audited", "why": " "}]},
+                        {"false_claims": [{"claim": "", "why": "Not audited."}]}):
+                (root / ".6529-writer.json").write_text(json.dumps(bad), encoding="utf-8")
+                with self.subTest(bad=bad), self.assertRaises(config.ConfigError):
+                    config.load(root)
+
+    def test_a_glossary_that_is_not_utf8_stops_the_load(self):
+        # `scope` loads the config the way `check` does, so both stop here, and name the page.
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "g.md").write_bytes(b"\xff")
+            (root / ".6529-writer.json").write_text(json.dumps({"glossary": "g.md"}), encoding="utf-8")
+            with self.assertRaises(config.ConfigError) as caught:
+                config.load(root)
+            self.assertIn("g.md", str(caught.exception))
+
     def test_a_glossary_outside_the_repository(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d) / "repo"
