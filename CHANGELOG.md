@@ -13,6 +13,8 @@ voice. The rubric and the calibration set are unchanged.
 - `opening-fragment` reads a number that opens a sentence as its subject. "6529 runs its own
   Ethereum node and RPC service." was flagged, because the test looked for a verb only after a
   word, and a number is not a word to it. "12 copper pots on a shelf." is still flagged.
+- `opening-fragment` reads the words before a counted noun as part of its group, so "Four painted
+  pots on a shelf." is flagged. It had read "painted" as a verb.
 
 ### Guide
 

@@ -201,6 +201,9 @@ class OpeningFragment(Case):
     def test_a_counted_noun_group(self):
         self.hit("opening-fragment", "# Bristol kiln\n\nFour copper pots on a shelf.\n", SPEC)
         self.hit("opening-fragment", "# Bristol kiln\n\n12 copper pots on a shelf.\n", SPEC)
+        # A modifier in "-ed" before the counted noun is part of the group, not a verb.
+        self.hit("opening-fragment", "# Bristol kiln\n\n12 painted pots on a shelf.\n", SPEC)
+        self.hit("opening-fragment", "# Bristol kiln\n\nFour painted pots on a shelf.\n", SPEC)
 
     def test_a_counted_subject_with_its_verb(self):
         for sentence in ("Four copper pots sit on a shelf.", "Two phrases sound exact.", "Three keys sign each release.",

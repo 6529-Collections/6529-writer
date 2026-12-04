@@ -838,7 +838,9 @@ def has_verb(sentence: str, mask: str | None = None) -> bool:
     for i, w in enumerate(head):
         prev = head[i - 1] if i else ""
         plural = len(prev) > 3 and prev.endswith("s") and not prev.endswith("ss")
-        if i == head_noun:
+        if 0 <= i <= head_noun:
+            # The counted noun and the words before it are one noun group: "painted" in "12
+            # painted pots on a shelf." is not a verb.
             continue
         if w in AUX or (prev in PRONOUN and w not in FUNCTION):
             return True
