@@ -1,9 +1,33 @@
 # Changelog
 
+## 0.10.2 (2026-12-04)
+
+Fixes from a tester who ran three published essays through the curatorial voice: two false alarms
+in `record-vocabulary`, and a rule for titles in alt text. The rubric and the calibration set are
+unchanged.
+
+### Checker
+
+- `record-vocabulary` leaves a handle after "@", such as "Pete Burkeet on Instagram
+  (@pete_burkeet)" ([#30](https://github.com/6529-Collections/6529-writer/issues/30)).
+- `record-vocabulary` leaves a capitalized word inside a name, such as "The Coercive Projection
+  Theorem" or "the LIDO 1.1 XML Schema". The word follows a plain word and touches another
+  capitalized word, so a field label in bold, such as "**Record type:**", is still a hit. On the
+  6529 Network Museum's visitor pages, the change removes 3 of 2,889 hits: two handles and "XML
+  Schema".
+
+### Guide
+
+- The curatorial voice and the `exclaim` page say that alt text, which cannot carry italics, puts
+  a work's title in double quotes, where the checker already skips an exclamation mark
+  ([#29](https://github.com/6529-Collections/6529-writer/issues/29)). `exclaim` stays strict: the
+  checker cannot tell a title in roman type from a sentence that ends in "!".
+
 ## 0.10.1 (2026-12-04)
 
-Two false alarms found while 6529 repositories fixed their first hits, and a link in the curatorial
-voice. The rubric and the calibration set are unchanged.
+Two false alarms and one missed fragment in the checker, found while 6529 repositories fixed their
+first hits, and two changes to the curatorial voice. The rubric and the calibration set are
+unchanged.
 
 ### Checker
 

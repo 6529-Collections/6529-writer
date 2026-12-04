@@ -84,9 +84,10 @@ goes under the essay: "Published 29 November 2026. Research to 1 September 2026.
 - Alt text depends on what the image is for, as in the
   [interface voice](interface.md#alt-text-titles-and-descriptions). An artwork or a photograph:
   what a sighted visitor sees, in up to about 250 characters, starting with the kind of image, with
-  no interpretation and no "image of". An image that is the only content of a link or a button: the
-  action it takes. An image beside visible text in the same link or button, or one that only
-  decorates: empty alt text (`alt=""`).
+  no interpretation and no "image of". Alt text cannot carry italics, so it puts a work's title in
+  double quotes. An image that is the only content of a link or a button: the action it takes. An
+  image beside visible text in the same link or button, or one that only decorates: empty alt text
+  (`alt=""`).
 
 ## Lengths
 

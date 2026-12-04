@@ -11,6 +11,8 @@ Ask: What would a visitor call this, and does the text need it at all?
 | Flag | "Selected through an acquisition program; unminted" |
 | Better | "Coming" |
 | Keep | "An object number in the tombstone: 6529NM.2026.003.07." |
+| Keep | "Pete Burkeet on Instagram (@pete_burkeet)." A handle after "@" is a name. |
+| Keep | "The Coercive Projection Theorem." A capitalized word inside a name is part of the name. |
 
 The Flag and Better rows are from the Museum's language rubric.
 
@@ -23,4 +25,7 @@ The checker matches:
 - a block number of any length after "block": "block 400", "block 12,345,678";
 - the record's names for its own layers: "chain identity", "evidence register", "verification boundary" and "manifestation".
 
-It leaves "API" alone, which the Museum's sources pages name when they say how a fact was read.
+It leaves "API" alone, which the Museum's sources pages name when they say how a fact was read. It
+also leaves a handle after "@", and a capitalized word inside a name: after a plain word, and next
+to another capitalized word, as in "XML Schema". A field label in bold, such as "**Record type:**",
+is still a hit.

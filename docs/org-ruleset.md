@@ -32,10 +32,10 @@ rely on the organization ruleset.
 ## Steps
 
 1. Choose the release, and find the commit its tag points to, with the release's tag in place of
-   `v0.10.1`:
+   `v0.10.2`:
 
    ```bash
-   gh api repos/6529-Collections/6529-writer/commits/v0.10.1 --jq .sha
+   gh api repos/6529-Collections/6529-writer/commits/v0.10.2 --jq .sha
    ```
 
    6529 Writer's release tags are annotated, so each tag object has a SHA of its own. The
@@ -43,7 +43,7 @@ rely on the organization ruleset.
    the ruleset then runs `required-writing.yml` as that commit holds it.
 
    `required-writing.yml` calls 6529 Writer's composite action, `action.yml`, by its tag,
-   `6529-Collections/6529-writer@v0.10.1`, so the action's code still depends on the tag. A
+   `6529-Collections/6529-writer@v0.10.2`, so the action's code still depends on the tag. A
    ruleset on `6529-Collections/6529-writer` stops anyone from updating or deleting a tag whose
    name starts with `v`, and its bypass list is empty. A person who can edit that repository's
    rulesets can still change or remove that ruleset.
@@ -92,7 +92,7 @@ rely on the organization ruleset.
 
 To create the same ruleset through the API, run this command in place of steps 3 to 8, then go on
 with step 9. Check that `repository_id` holds the ID that step 2 prints. Put the commit from
-step 1 in place of `COMMIT_FROM_STEP_1`, and the release's tag in place of `v0.10.1`. The two
+step 1 in place of `COMMIT_FROM_STEP_1`, and the release's tag in place of `v0.10.2`. The two
 repositories under `repository_name` are an example: list the ones that have their config.
 
 ```bash
@@ -111,7 +111,7 @@ gh api orgs/6529-Collections/rulesets --method POST --input - <<'EOF'
       "workflows": [{
         "path": ".github/workflows/required-writing.yml",
         "repository_id": 1477076503,
-        "ref": "refs/tags/v0.10.1",
+        "ref": "refs/tags/v0.10.2",
         "sha": "COMMIT_FROM_STEP_1"
       }]
     }

@@ -62,7 +62,7 @@ One command installs the checker and the judge's commands. It needs Python 3.10 
 git, and installs no other package. The checker also uses git to find the lines a change made.
 
 ```bash
-pip install "git+https://github.com/6529-Collections/6529-writer@v0.10.1"
+pip install "git+https://github.com/6529-Collections/6529-writer@v0.10.2"
 ```
 
 ### Run the checker
@@ -212,7 +212,7 @@ calibration holds only for the model and the release it scored.
      contents: read
    jobs:
      writing:
-       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.10.1
+       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.10.2
    ```
 
    It checks the lines the pull request changes. Strict hits fail the job and show as errors on
@@ -354,7 +354,7 @@ review and merge rules in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Status
 
-Release 0.10.1 is the current release, and the [changelog](CHANGELOG.md) lists what each release
+Release 0.10.2 is the current release, and the [changelog](CHANGELOG.md) lists what each release
 changed.
 
 ## License
