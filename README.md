@@ -109,9 +109,10 @@ fresh session, so that nothing from earlier work sways the grade, in one of two 
 
 - In a chat app, start a new chat, attach the prompt file and save the answer.
 - From the command line, give the prompt file to an agent run with no tools, such as Claude Code,
-  as steps 2 and 5 show. `--bare` keeps the repository's `CLAUDE.md` and hooks out of the session.
-  With `--bare`, Claude Code signs in only with an `ANTHROPIC_API_KEY`; without that key, leave
-  `--bare` out.
+  as steps 2 and 5 show. `--bare` keeps the repository's `CLAUDE.md`, memory and hooks out of the
+  session, and with it Claude Code signs in only with an `ANTHROPIC_API_KEY`. Without that key, use
+  a chat app: without `--bare`, Claude Code reads those files and runs those hooks, so the session
+  is not fresh.
 
 Name the same model, in place of `MODEL`, for the calibration and for every grade after it. A
 calibration holds only for the model and the release it scored.

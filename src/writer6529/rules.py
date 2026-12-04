@@ -524,19 +524,24 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
         if ctx.voice in PROSE_VOICES:
             # On a public page a coordinator, a judge or a milestone is usually a person or an event.
             return False
+        start = _sentence_begins(text, m.start())
+        end = min((i for i in (text.find(mark, m.end()) for mark in (". ", "! ", "? ", "\n")) if i >= 0),
+                  default=len(text))
+        about_process = PROCESS_CONTEXT.search(text[start:end])
         if word.lower() in ("lane", "lanes"):
-            if LANE_THING.search(text):
+            if LANE_THING.search(text) and not about_process:
                 # "The page signs a settle only on that decision's own nonce lane." "A city road runs
-                # between bus platforms. In the middle of the lanes a person sits in a blue tub."
+                # between bus platforms. In the middle of the lanes a person sits in a blue tub." A
+                # lane in a sentence about a review keeps its hit: "The review lane approved the
+                # patch. Cars pass outside."
                 return False
-        else:
-            start = _sentence_begins(text, m.start())
-            end = min((i for i in (text.find(mark, m.end()) for mark in (". ", "! ", "? ", "\n")) if i >= 0),
-                      default=len(text))
-            if not PROCESS_CONTEXT.search(text[start:end]):
-                # "When Chainlink retires a coordinator, the module must follow": the noun names a
-                # part of the system.
-                return False
+        elif not about_process and not (
+                re.search(r"\b(our|my|your)\s+$", text[max(0, m.start() - 6):m.start()], I)
+                or re.match(r"s?\s+(approved|decided|agreed|reviewed|signed off|asked for|wants|chose)\b",
+                            text[m.end():], I)):
+            # "When Chainlink retires a coordinator, the module must follow": the noun names a part
+            # of the system. A person keeps the hit: "Our coordinator agreed to the cleanup."
+            return False
     if rule == "banned" and ctx.voice in TITLE_VOICES and word.lower() in ("journey", "tapestry of"):
         # A photographer's journey through China is a journey, and "A tapestry of the Last Supper
         # hangs on the wall" is a tapestry; `cliche` flags the metaphor.

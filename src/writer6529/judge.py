@@ -20,7 +20,7 @@ from . import __version__, patterns
 from .guide import PARENT, body, voice_page
 
 # A Markdown code-fence line, such as ```json, that a pasted answer may keep.
-FENCE_LINE = re.compile(r"^\s*(```|~~~)[A-Za-z0-9_-]*\s*$")
+FENCE_LINE = re.compile(r"^\s*(`{3,}|~{3,})\s*[A-Za-z0-9_-]*\s*$")
 
 # How far a model may stray from the agreed grades, in each voice, and still be used as the judge.
 MAX_MEAN_ERROR = 1.0

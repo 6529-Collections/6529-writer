@@ -138,6 +138,15 @@ class WordRules(unittest.TestCase):
         self.assertNotIn("process", rules("The coordinator owns the release.\n", "technical"))
         self.assertIn("process", rules("The coordinator approved the transaction.\n", "technical"))
 
+    def test_a_process_noun_keeps_its_person_and_its_sentence(self):
+        # CodeRabbit's review of pull request 24: a person named as such keeps the hit, and a road
+        # word elsewhere in the paragraph does not excuse a lane in a sentence about a review.
+        for voice in ("solidity", "technical"):
+            with self.subTest(voice=voice):
+                self.assertIn("process", rules("Our coordinator agreed to the cleanup.\n", voice))
+                self.assertIn("process", rules("The coordinator wants a second look.\n", voice))
+        self.assertIn("process", rules("The review lane approved the patch. Cars pass outside.\n", "developer"))
+
     def test_an_id_after_a_camera_model_still_hits(self):
         # Review of pull request 24: the camera exemption covers the models after a maker only.
         self.assertIn("ids", rules("Shot with a Nikon D750, per D148.\n", "technical"))
@@ -154,10 +163,12 @@ class WordRules(unittest.TestCase):
         self.assertIn("exclaim", rules("Your release is live!\n"))
         self.assertIn("exclaim", rules("Then [click here!](https://example.com) to start.\n"))
         # A capitalized call to action is not a site's name (review of pull request 24).
-        for label in ("Download Now!", "Click Here To Win!", "Subscribe!"):
+        for label in ("Download Now!", "Click Here To Win!", "Subscribe!", "Go!"):
             with self.subTest(label=label):
                 self.assertIn("exclaim", rules(f"Then [{label}](https://example.com) to start.\n", "curatorial"))
                 self.assertIn("exclaim", rules(f"Then [{label}](https://example.com) to start.\n"))
+        # "go" is part of google.com, not one of its labels.
+        self.assertIn("exclaim", rules("Then [Go!](https://google.com) to start.\n"))
 
     def test_semicolons_read_a_long_paragraph_once(self):
         import time

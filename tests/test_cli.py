@@ -243,9 +243,10 @@ class Judge(unittest.TestCase):
         body = "".join(json.dumps({"id": i, "grade": g}) + "\n" for i, g in self.exact.items())
         with tempfile.TemporaryDirectory() as d:
             path = pathlib.Path(d) / "grades.jsonl"
-            path.write_text("```json\n" + body + "```\n", encoding="utf-8")
-            out = run(ROOT, "judge", "score", str(path))
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+            for opening, closing in (("```json", "```"), ("```` json", "````"), ("~~~", "~~~")):
+                path.write_text(opening + "\n" + body + closing + "\n", encoding="utf-8")
+                out = run(ROOT, "judge", "score", str(path))
+                self.assertEqual(out.returncode, 0, opening + "\n" + out.stdout + out.stderr)
 
     def test_malformed_grades_exit_2(self):
         first = next(iter(self.exact))

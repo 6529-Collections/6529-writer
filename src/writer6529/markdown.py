@@ -247,7 +247,7 @@ def link_label(m: re.Match[str]) -> str:
     name = label.rstrip("!")
     host = HOST.match((m.group(2) or "").strip())
     if label.endswith("!") and re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", name) and host \
-            and name.lower() in host.group(1).lower():
+            and name.lower() in host.group(1).lower().split("."):
         return name
     return label
 
