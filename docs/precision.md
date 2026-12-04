@@ -9,7 +9,7 @@ holds 2300 passages and 308 examples from public style guides. Of the passages, 
 [strong sources](../testset/README.md#the-strong-sources) the thresholds rest on, and 1688 from the
 `rewrites`, `strings` and `comments` sources, which come from commits in other repositories. The
 measurement also reads 101 graded passages from the language judge's [calibration
-set](../testset/README.md#the-calibration-passages): every agreed passage outside the curatorial
+set](../testset/README.md#the-calibration-passages): every undisputed passage outside the curatorial
 voice, except the commit messages. In all, 1366 fail and 1343 pass.
 
 In the table of sources, `review` holds the passages the judge quoted in its reviews, `replacement`
@@ -121,11 +121,10 @@ such as "contrast formula; noun pile". [testset/faults.jsonl](../testset/faults.
 words of those reasons to the rules meant to catch each fault. Caught counts the failing passages
 where one of those rules hits, and recall is Caught divided by Named. The judge names the faults
 that lowered a grade most and leaves out smaller ones, so a rule's other hits are not counted
-against it here. Rules that read a whole page, such as `opening`, run on whole pages only, and a
-review quotes an excerpt, so the faults only those rules catch show a low recall. A fault with no
-rule is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so
-the Named column counts a passage once per fault it names and does not sum to the number of
-passages.
+against it here. Rules that read a whole page, such as `opening`, run on whole pages only. A review
+quotes an excerpt, so the faults that only those rules catch show a low recall. A fault with no rule
+is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so the
+Named column counts a passage once per fault it names and does not sum to the number of passages.
 
 | Fault the judge named | Named | Caught | Recall | Rules | Pattern |
 | --- | --- | --- | --- | --- | --- |
@@ -172,11 +171,11 @@ and the public style guides' examples, in [Public style guides](#public-style-gu
 them counts toward a threshold.
 
 The maintaining agent, the Claude agent that keeps this repository and signs its grades as "6529
-Writer", graded the 107 calibration passages outside the curatorial voice on rubric 1.0 for the
-repository's owner, punk6529. Codex, OpenAI's coding agent, gave second opinions on 20 of them, and
-the owner ruled on the 10 it disputed. Claude agents then graded again, blind, every passage the
-owner had not ruled on, 97 in all, and the maintaining agent ruled on the 10 they disputed. No
-person has reviewed the agent's rulings, or its grades on the passages the owner did not rule on.
+Writer", graded the 107 calibration passages outside the curatorial voice on rubric 1.0. [The
+judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) records the
+second grades since. Codex graded 20 of them, and the owner ruled on the 10 it disputed. Claude
+agents graded 97 blind, and the maintaining agent ruled on the 10 they disputed. No person has
+reviewed the agent's rulings, or its grades on the passages the owner did not rule on.
 
 The rewritten passages are the `rewrites`, `strings` and `comments` sources. They come from commits
 in other public 6529 repositories whose subject says they improved the writing. They are README and
@@ -260,9 +259,8 @@ rounded down, so a rule with fewer than 10 hits in the set is allowed none.
 
 A flagged rule fails nothing; it prints a hit for a person to read. It still costs that person's
 attention, so a flagged rule runs in a voice only while at least 50% of its hits
-there land on failing text, once it has 5 hits in that voice. Below that, more of its
-hits land on passing text than on failing text, and the rule's pattern page says the judge grades it
-in that voice instead.
+there land on failing text, once it has 5 hits in that voice. Below that, the rule's
+pattern page says the judge grades the fault in that voice instead.
 
 A new rule ships flagged. It becomes strict when it clears the strict threshold on this set and has
 run on real pull requests for at least one release, in a release whose changelog names the promotion
@@ -271,9 +269,9 @@ also needs evidence. It needs at least 10 hits in the strong sources, on passage
 3 different pages or pull requests. It also needs at least 5 passing passages in its
 voices that it stays quiet on.
 
-A rule that was strict before release 0.9.0 set that bar keeps its status below it. Release 0.9.1
-made two such rules flagged, `slogan-opener` and `opening-caveat`, because they failed accurate text
-in pull requests to the 6529 Network Museum. Three strict rules, `glossary`, `opt-out` and
+The rules that were strict before release 0.9.0 set that bar stay strict, even below it.
+`slogan-opener` and `opening-caveat`, two such rules, are now flagged: they failed accurate text in
+pull requests to the 6529 Network Museum. Three strict rules, `glossary`, `opt-out` and
 `unreadable`, can hit nothing the set holds. These strict rules fall short of the bar:
 
 | Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |

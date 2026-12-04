@@ -1,10 +1,11 @@
 # 6529 Writer
 
-6529 Writer is a toolkit for the text in 6529's repositories, and in any other repository that wants
-to use it. Language models write a growing share of that text: documentation, interface strings,
-commit messages, and the 6529 Network Museum's labels and essays. In 6529seize-frontend, none of
-the 168 merge commits before June 2026 brings in a branch named for Codex or Claude, and 384 of the
-463 in November 2026 do. Text that language models write fails in predictable ways:
+6529 Writer is a toolkit that checks and grades the text in 6529's repositories, and in any other
+repository that wants to use it. Language models write a growing share of that text: documentation,
+interface strings, commit messages, and the 6529 Network Museum's labels and essays. In
+6529seize-frontend, none of the 168 merge commits before June 2026 brings in a branch named for
+Codex or Claude, and 384 of the 463 in November 2026 do. Text that language models write fails in
+predictable ways:
 
 - words that sound like facts and claim nothing, such as "robust" and "seamless";
 - notes about how the work was done, such as "after two review rounds" or which agent built what,
@@ -18,7 +19,7 @@ the 168 merge commits before June 2026 brings in a branch named for Codex or Cla
 Each repository writes its own instructions against these faults, in files such as `AGENTS.md` and
 its agents' skills, and the sets differ in what they catch.
 
-6529 Writer has its own release cycle, so its rules and tools improve independently of any one
+6529 Writer has its own release cycle, so its rules and tools change without waiting on any one
 repository, with feedback from the writers and editors who use it. A repository pins one release,
 so its CI, its writers and its agents work to the same rules.
 
@@ -28,7 +29,8 @@ six kinds of text:
 - The checker, `6529-writer check`, is a deterministic script. It finds what a regular expression
   can find, such as the words and the IDs above. It runs in CI on the lines a pull request changes:
   a strict rule fails the pull request, and a flagged rule prints a note for the author.
-- The [language judge](judge/README.md) is a set of prompts that a language model grades text with.
+- The [language judge](judge/README.md) is a language model that grades text with the prompts 6529
+  Writer ships.
   It covers what no regular expression can find: whether a sentence is true, whether a claim
   overstates, and whether a page leads with what its reader needs. It grades a text from 1 to 10,
   passes it at 8 and caps it at 1 for an untrue statement. 6529 Writer calls no model itself. A
@@ -172,7 +174,7 @@ calibration holds only for the model and the release it scored.
 
    Map the other kinds of text to their voices. This example maps 6529seize-frontend's English
    message catalogs, which hold interface strings, and the Museum's public pages, which are
-   curatorial. Each repository keeps the line that fits it:
+   curatorial. 6529seize-frontend keeps the `json` line, and the Museum keeps the `voices` line:
 
    ```json
    {
@@ -293,10 +295,11 @@ catch in the technical, interface, editorial and developer voices.
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
 labeled as passing. For each fault the judge named, it counts the failing passages whose reason
 names that fault, and how many of them a rule meant for that fault hits. The numbers measure
-agreement with each passage's label. They do not show whether each hit is right. Five rules need a repository's config, a commit message or a whole file, which the set does
-not hold, and the table marks them "not measured".
+agreement with each passage's label. They do not show whether each hit is right. Five rules need a
+repository's config, a commit message or a whole file, which the set does not hold, and the table
+marks them "not measured".
 
-At most 10% of a strict rule's hits may land on text labeled as passing, unless a recorded ruling
+At most 10% of a strict rule's hits may land on text labeled as passing, unless an adjudication
 found the fault there. A new rule ships flagged. To become strict it also needs at least 10 hits in
 the strong sources, on passages from at least 3 different pages or pull requests. It must stay quiet
 on at least 5 passing passages in its voices, and run on real pull requests for a release
@@ -326,8 +329,9 @@ To improve 6529 Writer, you can:
 - shape a voice: change what a voice asks of its text, or propose a voice for a kind of text that no
   voice covers;
 - grade text: give a second grade to a calibration passage, or add a passage from a public
-  repository with its grade and the reason. A grade that a second grader disputes waits for a
-  ruling, and the calibration set changes in the next release;
+  repository with its grade and the reason. A grade that a second grader disputes waits for a ruling
+  by the owner, or by the maintaining agent where the owner has delegated it, and the calibration
+  set changes in the next release;
 - improve a rule, the checker or the judge's prompt, with the rule's tests and the precision table.
 
 Agree on a rule change or a new voice in its issue before you open a pull request, and follow the

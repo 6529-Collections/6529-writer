@@ -71,8 +71,8 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
    - `package` installs the package and runs `6529-writer` from outside the checkout;
    - `DCO` checks that every commit is [signed off](../CONTRIBUTING.md#sign-your-work).
 
-   The `Writing (required)` workflow, which the [organization ruleset](org-ruleset.md) runs in
-   other 6529 repositories, skips this repository: it calls the action at the new tag, which does
+   The `Writing (required)` workflow, which an [organization ruleset](org-ruleset.md) can require
+   in other 6529 repositories, skips this repository: it calls the action at the new tag, which does
    not exist until step 6 pushes it.
 6. When it merges, fetch `main` and tag the commit the merge made there, then push the tag. Put
    that commit's SHA in place of `MERGE_COMMIT`:
@@ -125,9 +125,9 @@ A flagged rule can become strict once it meets all three conditions:
   the threshold, so the threshold alone says nothing about it.
 
 `python tools/measure.py --check` fails a strict rule that lacks the evidence the third condition
-asks for, and a strict rule the test set cannot measure. It exempts the 17 rules that were strict
-before release 0.9.0 added the third condition and are strict still: it fails none of them. Three of
-the 17 are ones the test set cannot measure, and [precision.md](precision.md#thresholds) lists each
+asks for, and a strict rule the test set cannot measure. It fails none of the 17 rules that were
+strict before release 0.9.0 added the third condition and are strict still. Three of the 17 are
+ones the test set cannot measure, and [precision.md](precision.md#thresholds) lists each
 of the others that lacks the evidence.
 
 To promote a rule, change its pattern page's status line, regenerate the table with

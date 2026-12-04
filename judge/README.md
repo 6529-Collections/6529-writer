@@ -1,12 +1,12 @@
 # The language judge
 
 The judge is a language model that grades text on [the rubric](rubric.md) with [the grading
-prompt](prompt.md). The guide sets rules for six kinds of text, called voices. The prompt gives the
-model the core guide, the guide page for the text's voice and graded examples from [the calibration
-set](#what-the-calibration-set-holds-and-who-graded-it). The checker, `6529-writer check`, finds
-only what a regular expression can find. The judge also grades whether a sentence is true, whether a
-claim overstates and whether a label reads like a museum's. A text passes at 8, and an untrue
-statement caps it at 1.
+prompt](prompt.md). 6529 Writer's guide sets rules for six kinds of text, called voices. The prompt
+gives the model the core guide, the guide page for the text's voice and graded examples from [the
+calibration set](#what-the-calibration-set-holds-and-who-graded-it). The checker, `6529-writer
+check`, finds only what a regular expression can find. The judge also grades whether a sentence is
+true, whether a claim overstates and whether a label reads like a museum's. It grades a text from 1
+to 10. A text passes at 8, and an untrue statement caps it at 1.
 
 6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
 `judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
@@ -119,16 +119,16 @@ voices are real texts from public 6529 repositories: commit messages, comments, 
 documentation, site strings, release notes and governance records. The maintaining agent graded 91
 of them on rubric 1.0 on 29 November 2026. On 1 December 2026, for release 0.9.0, it added 16
 more, each picked as an example of passing text so that every voice has at least 5 scored passing
-passages. A blind second grade, the third review in the table below, failed 2 of the 16, and every
-voice still has at least 5 scored passing passages.
+passages. A Claude agent that graded the 16 blind failed 2 of them, and every voice still has at
+least 5 scored passing passages.
 
 Each passage has a status:
 
 - `agreed`: no second opinion exists, or each one is within one point and on the same side of 8,
   or a ruling settled the passage. An agreed passage is scored, unless it is a prompt example.
-- `disputed`: a second opinion, in the passage's `opinions` list, differs by two or more or falls
-  on the other side of 8. A disputed passage stays in the file until a ruling settles it, and stays out of the score
-  and out of the examples.
+- `disputed`: a second opinion, in the passage's `opinions` list, differs by two or more or falls on
+  the other side of 8. A disputed passage stays in the file until a ruling settles it, and stays out
+  of the score and out of the examples.
 
 Second grades came from three reviews:
 
@@ -140,7 +140,7 @@ Second grades came from three reviews:
 
 The two agents graded the 82 passages that still carried the maintaining agent's grade. They were
 the 81 of the 91 that the owner had not ruled on, and the one curatorial passage the agent had ruled
-on. The third
+on. The third agent
 graded the 16 passages added for 0.9.0. Each blind grader read the rubric, the prompt, the guide and
 each passage with its context, and never the earlier grade. The two agents' grades were within one
 point of the first grade on 79 of the 82 and on the same side of 8 on 74. The third agent's were
@@ -168,7 +168,7 @@ calibrated model must give it 1. There are four:
 passages the judge quoted and graded 2 to 7 and, as passing texts, the shortest whole pages the
 judge graded 8 or 9. It leaves out all 17 passages the judge graded 1. For 14 of them, the grade
 rests on a record, a page or a video the set does not hold. The judge's reasons for the other 3 name
-a placeholder the passage itself shows, and the builder leaves them out with the rest. Three curatorial passages in the set are graded 1, each
+a placeholder the passage itself shows. Three curatorial passages in the set are graded 1, each
 by a ruling. Two are truth controls. The third has no context, so it is scored but is not a truth
 control: its grade rests on three `[fact: ...]` placeholders the passage itself shows.
 
@@ -178,12 +178,12 @@ a passage its prompt already showed it.
 ## How a grade changes
 
 A grade in the set is never edited in place. To change one, a person adds a ruling to
-`calibration/rulings.jsonl` in a pull request, with the new grade, their name in `graded_by` and
-the evidence. The owner has also delegated rulings to the maintaining agent, and each of those
-names 6529 Writer in `graded_by`. `tools/build_calibration.py` applies a ruling in the next release,
-and the passage keeps the earlier grade, grader and reason in its `history`. A ruling says how many
-of the passage's second opinions it settles, in its own `opinions` field, a count, and can name the
-grade it replaces, in `prior`.
+`calibration/rulings.jsonl` in a pull request, with the new grade, their name in `graded_by` and the
+evidence. The owner has also delegated rulings to the maintaining agent, and each of those names
+6529 Writer in `graded_by`. `tools/build_calibration.py` applies a ruling in the next release, and
+the passage keeps the earlier grade, grader and reason in its `history`. A ruling's own `opinions`
+field gives the number of the passage's second opinions it settles, and its `prior` field can name
+the grade it replaces.
 
 A second opinion goes to `calibration/opinions.jsonl` the same way. When it differs by two or
 more, or falls on the other side of 8, it turns the passage disputed until a ruling settles it.

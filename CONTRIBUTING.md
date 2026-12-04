@@ -16,7 +16,8 @@ change to a rule comes with the evidence for it.
   and agree on it there before opening a pull request.
 - A second grade of a calibration passage: add a line to `judge/calibration/opinions.jsonl` with
   your name in `grader`, your grade and the reason. A grade that differs by two or more, or falls on
-  the other side of 8, marks the passage disputed until a ruling settles it.
+  the other side of 8, marks the passage disputed. A ruling by the owner, or by the maintaining
+  agent where the owner has delegated it, settles it.
 - A new calibration passage: a text from a public repository, added to
   `judge/calibration/voices.jsonl` with its origin, its grade, the reason and who graded it. Changes
   to the calibration set ship in the next release.
