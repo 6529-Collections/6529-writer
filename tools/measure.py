@@ -164,28 +164,10 @@ def calibration_rows() -> list[dict]:
     return out
 
 
-def second_grades() -> dict[str, int]:
-    """Outside the curatorial voice: the passages, the second opinions by Codex and by Claude agents,
-    and the rulings by the owner and by the maintaining agent, as judge/calibration/ records them.
-    A ruling settles a dispute when a second opinion differed from the grade it replaced by two or
-    more, or fell on the other side of 8. The agent's other rulings are counted apart: in 0.10.0 it
-    ruled on one grade that no second opinion disputed, after models graded it lower."""
-    rows = [c for c in load(CALIBRATION) if c["voice"] != "curatorial"]
-    opinions = {c["id"]: c.get("opinions", []) for c in rows}
-    rulings = [r for r in load(CALIBRATION.parent / "rulings.jsonl") if r["id"] in opinions]
-    by = lambda prefix: sum(1 for c in rows if any(o["grader"].startswith(prefix) for o in c.get("opinions", [])))
-
-    def disputes(r: dict, prefix: str) -> bool:
-        prior = r.get("prior")
-        return prior is None or any(
-            o["grader"].startswith(prefix) and (abs(o["grade"] - prior) >= 2 or (o["grade"] >= 8) != (prior >= 8))
-            for o in opinions[r["id"]])
-
-    owner = {r["id"] for r in rulings if "punk6529" in r["graded_by"]}
-    agent = [r for r in rulings if "punk6529" not in r["graded_by"]]
-    settled = {r["id"] for r in agent if disputes(r, "Claude")}
-    return {"passages": len(rows), "codex": by("Codex"), "claude": by("Claude"), "owner": len(owner),
-            "agent": len(settled), "agent_later": sum(1 for r in agent if not disputes(r, "Claude"))}
+def outside_curatorial() -> int:
+    """The calibration passages outside the curatorial voice, which the maintaining agent graded.
+    The judge's README records their second grades and rulings."""
+    return sum(1 for c in load(CALIBRATION) if c["voice"] != "curatorial")
 
 
 def hits_of(r: dict, checker: Checker) -> list[dict]:
@@ -395,7 +377,6 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
     lines += [""] + list(recall_lines)
     if other is not None:
         calibration, rewrites, guides, coverage = other
-        sg = second_grades()
         lines += [
             "## Other evidence",
             "",
@@ -406,7 +387,7 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
             "",
             *textwrap.wrap(
                 f"The maintaining agent, the Claude agent that keeps this repository and signs its grades as "
-                f"\"6529 Writer\", graded the {sg['passages']} calibration passages outside the curatorial "
+                f"\"6529 Writer\", graded the {outside_curatorial()} calibration passages outside the curatorial "
                 f"voice on rubric 1.0. Codex, OpenAI's coding agent, and other Claude agents graded many of "
                 f"them a second time. The owner, punk6529, or the maintaining agent ruled on each dispute, as "
                 f"[the judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) "
