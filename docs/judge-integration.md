@@ -4,8 +4,10 @@ The 6529 review bot, `6529-Collections/6529reviewbot`, posts reviews on pull req
 new review kind, `language`, would have the bot grade the language of a pull request with 6529
 Writer's language judge. The judge is a language model given 6529 Writer's rubric and grading
 prompt. It grades each text from 1 to 10, passes it at 8 and caps it at 1 for an untrue statement
-([the judge](../judge/README.md)). The `language` kind is a proposal: nothing in the bot has changed
-for it, and no repository runs the judge in CI.
+([the judge](../judge/README.md)). The bot has had a `language` kind since 4 December 2026, from its
+pull request 436. It posts its review as a comment and sets no commit status, and no repository has
+turned it on yet. The bot's own documentation describes the kind as built, which differs from this
+proposal in places.
 
 These facts about the bot hold at its commit `2df909c317`, of 6 November 2026:
 

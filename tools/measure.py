@@ -495,8 +495,8 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
     if thin:
         lines += [
             *textwrap.wrap(
-                "A rule that was strict before release 0.9.0 set that bar, and is strict still, keeps its "
-                "status below it. Two rules strict then, `slogan-opener` and `opening-caveat`, are now "
+                "The rules that were strict before release 0.9.0 set this bar stay strict, even where they "
+                "fall short of it. `slogan-opener` and `opening-caveat` were two of them, and they are "
                 "flagged: they failed accurate text in pull requests to the 6529 Network Museum. Three "
                 "strict rules, "
                 "`glossary`, `opt-out` and `unreadable`, can hit nothing the set holds. "

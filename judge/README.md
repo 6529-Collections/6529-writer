@@ -11,10 +11,12 @@ to 10. A text passes at 8, and an untrue statement caps it at 1.
 The install that gives you the checker also gives you the judge's files and three commands: `judge
 prompt` builds a prompt for a text, `judge calibration` builds the calibration prompt, and `judge
 score` scores a model's grades against the calibration set. The commands call no model. A person, an
-agent or a CI job sends the prompt to a model, and someone checks the facts the answer rests on. [A
-proposal](../docs/judge-integration.md) describes running the judge in the 6529 review bot on every
-pull request. The rubric, the prompt and the calibration set change only in a 6529 Writer release,
-so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.10.0.
+agent or a CI job sends the prompt to a model, and the same person or agent checks the facts the
+answer rests on. The 6529 review bot can grade a repository's pull requests with the judge once the
+repository turns on the bot's `language` review; [the proposal it started
+from](../docs/judge-integration.md) gives the design. The rubric, the prompt and the calibration set
+change only in a 6529 Writer release, so a repository that pins a release pins those files too.
+Rubric 1.0 ships with 6529 Writer 0.10.0.
 
 ## Build a prompt for a text
 
@@ -148,11 +150,11 @@ each passage with its context, and never the earlier grade. The two agents' grad
 point of the first grade on 79 of the 82 and on the same side of 8 on 74. The third agent's were
 within one point on all 16 and on the same side of 8 on 14.
 
-Release 0.10.0 lowers two technical grades to 7. `ce8ea9ad686`, the README of a backend loop that
-finds new NFTs, was graded 8. `cb9faaae8de`, a stream worker's statement of its limits, was graded
-9. Each has more suspect patterns than grade 8 allows, and each ruling names them and gives the
-blind second grade, 7 and 8. The maintaining agent made both rulings under the owner's delegation,
-after every model it tried failed both passages; the changelog gives those runs.
+Two technical references are graded 7 by ruling: the README of a backend loop that finds new NFTs
+(`ce8ea9ad686`), first graded 8, and a stream worker's statement of its limits (`cb9faaae8de`),
+first graded 9. Each has more suspect patterns than grade 8 allows. Each ruling names them and
+gives the blind second grade, 7 and 8. The maintaining agent made both rulings under the owner's
+delegation, after every model it tried failed both passages.
 
 Every passage in release 0.10.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed the maintaining agent's rulings, or its

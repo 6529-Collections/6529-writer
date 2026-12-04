@@ -34,6 +34,23 @@ change to the calibration set takes a minor release.
 - The precision page counts the agent's rulings on disputed grades apart from its ruling on a grade
   that no second grade disputed.
 
+### The review bot
+
+- The 6529 review bot has had a `language` kind since 4 December 2026, from its pull request 436. It
+  posts the judge's review as a comment and sets no commit status. `docs/judge-integration.md`, the
+  judge's README and `SECURITY.md` now say so, where they called the kind a proposal. No repository
+  has turned it on yet.
+
+### This repository's own pages
+
+- Before grading, Claude Opus 5.5 calibrated in the technical voice on this release's prompt.
+- The four pages this release changed most were graded in two rounds, three runs each.
+  - `docs/releasing.md` reaches a median of 8.
+  - `README.md`, `judge/README.md` and `docs/precision.md` stay at 7. No run found an untrue
+    statement.
+  - The lines the last round named are fixed, and the fixes were not graded again.
+- The pull request for this release gives every grade.
+
 ### Still to come
 
 - Graded calibration cases for a decorative image and an image-only link, the rest of finding 4.

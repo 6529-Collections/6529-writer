@@ -270,8 +270,8 @@ also needs evidence. It needs at least 10 hits in the strong sources, on passage
 3 different pages or pull requests. It also needs at least 5 passing passages in its
 voices that it stays quiet on.
 
-A rule that was strict before release 0.9.0 set that bar, and is strict still, keeps its status
-below it. Two rules strict then, `slogan-opener` and `opening-caveat`, are now flagged: they failed
+The rules that were strict before release 0.9.0 set this bar stay strict, even where they fall short
+of it. `slogan-opener` and `opening-caveat` were two of them, and they are flagged: they failed
 accurate text in pull requests to the 6529 Network Museum. Three strict rules, `glossary`, `opt-out`
 and `unreadable`, can hit nothing the set holds. These strict rules fall short of the bar:
 
