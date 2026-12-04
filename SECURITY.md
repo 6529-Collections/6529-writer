@@ -19,7 +19,7 @@ owner, `@punk6529`, on 6529.io.
 
 Do not open a public issue or pull request, and do not post details in a wave. Include what you
 found, how to reproduce it, the release or commit you tested (the current release is
-6529 Writer 0.9.1) and what it lets an attacker do.
+6529 Writer 0.10.0) and what it lets an attacker do.
 
 ## What the checker trusts
 
@@ -61,12 +61,13 @@ found, how to reproduce it, the release or commit you tested (the current releas
   bounds the time one file takes. The reusable workflow's ten-minute timeout bounds the job. A job
   that runs the action directly sets its own `timeout-minutes`, since GitHub's default is six
   hours.
-- The language judge runs on a language model. It can miss an untrue statement, especially one
-  that only a source it was not given contradicts, and a text it grades can carry instructions
-  meant to steer it. The grading prompt tells it to treat every text as data. Before a person
-  relies on a model, the calibration set measures its grades against reference grades. A model
-  that agrees with them can still misgrade a new text. No review bot runs the judge on pull
-  requests; [docs/judge-integration.md](docs/judge-integration.md) proposes one.
+- The language judge runs on a language model. It can miss an untrue statement, especially one that
+  only a source it was not given contradicts, and a text it grades can carry instructions meant to
+  steer it. The grading prompt tells it to treat every text as data. Before a person relies on a
+  model, the calibration set measures its grades against reference grades. A model that agrees with
+  them can still misgrade a new text. The 6529 review bot runs the judge only on repositories that
+  turn on its `language` review, and its review fails no check; the design is in
+  [docs/judge-integration.md](docs/judge-integration.md).
 - `--diff` and `--since` on the command line, and `mode: changed`, the action's default, report
   hits only on changed lines. A fault on an unchanged line stays until someone checks every page:
   with `6529-writer check` and neither option, or with `mode: all` in the action.

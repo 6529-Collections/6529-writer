@@ -46,19 +46,22 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
    expression can find, so a page with no hits can still grade below 8.
 
    1. `6529-writer judge calibration --voice technical > calibration.md` writes the calibration
-      prompt. Send it to the model you mean to grade the pages with, and save its answer as
+      prompt. Send it to the model you mean to grade the pages with, in a fresh session, the way
+      [the README's judge steps](../README.md#run-the-judge) show. Save its answer as
       `grades.jsonl`, one `{"id": ..., "grade": N}` line per passage.
-   2. `6529-writer judge score grades.jsonl --voice technical` must print `calibrated`. When it
-      prints `not calibrated`, it exits 1 and names the passages the model missed; use another
-      model.
-   3. Build the grading prompt for the pages a reader meets, and send it to that model three
-      times, in three fresh sessions that see none of the others' answers:
+   2. Run `6529-writer judge score grades.jsonl --voice technical`. Its last line must read
+      `calibrated`, and it exits 0. When the last line starts `not calibrated`, it exits 1 and
+      names the passages the model missed; use another model.
+   3. Build the grading prompt for the pages a reader meets:
 
       ```bash
       6529-writer judge prompt --voice technical README.md REVIEWING.md CONTRIBUTING.md SECURITY.md \
         docs/*.md judge/README.md testset/README.md guide/core.md guide/voices/*.md \
-        skills/6529-writer/SKILL.md
+        skills/6529-writer/SKILL.md > pages-prompt.md
       ```
+
+      Send `pages-prompt.md` to that model three times, each in a fresh session that sees none of
+      the others' answers.
 
    4. A page passes when the median of its three grades is 8 or more. Runs of one model grade an
       unchanged page differently: on 1 December 2026, three runs of Claude Opus 5.5 graded the same
@@ -74,13 +77,14 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
    The `Writing (required)` workflow, which an [organization ruleset](org-ruleset.md) can require
    in other 6529 repositories, skips this repository: it calls the action at the new tag, which does
    not exist until step 6 pushes it.
-6. When it merges, fetch `main` and tag the commit the merge made there, then push the tag. Put
+6. When the pull request merges, fetch `main` and tag the commit the merge made there, then push
+   the tag. Put
    that commit's SHA in place of `MERGE_COMMIT`:
 
    ```bash
    git fetch origin main
-   git tag -a v0.9.1 -m "6529 Writer 0.9.1" MERGE_COMMIT
-   git push origin v0.9.1
+   git tag -a v0.10.0 -m "6529 Writer 0.10.0" MERGE_COMMIT
+   git push origin v0.10.0
    ```
 
 7. Create the GitHub release from the tag, with the changelog entry as its notes.
@@ -89,19 +93,21 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
    1. Create a fresh environment in that folder and install the tag:
 
       ```bash
-      python -m venv smoke && smoke/bin/pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.1"
+      python -m venv smoke && smoke/bin/pip install "git+https://github.com/6529-Collections/6529-writer@v0.10.0"
       ```
 
    2. Run `smoke/bin/6529-writer --version`. It prints `6529-writer` and the new version.
    3. Clone any repository into the same folder, change into the clone, and run
-      `../smoke/bin/6529-writer check README.md`. It prints a count line, such as
-      `0 hits in 0 of 1 files`. Exit status 2 means an error, and the message names
-      its cause. The causes are a usage, config or git error, or a named file that is missing, that
-      the system refuses to read, or that links out of the repository. Fix the cause and run the
-      check again.
+      `../smoke/bin/6529-writer check README.md`. It prints a count line, such as `0 hits in 0 of 1
+      files`. Exit status 0 or 1 means the check ran: 1 only reports strict hits in that
+      repository's README. Exit status 2 means an error, and the message names its cause. The causes
+      are a usage, config or git error, or a named file that is missing, that the system refuses to
+      read, or that links out of the repository. Fix the cause and run the check again.
 9. Run the `CI` workflow on `main` once more, from the repository's Actions tab. It runs the
    action from the merged commit, and passes when every job shows a green check. When a job fails,
    fix the cause on a branch and publish the fix as the next patch release.
+
+## Release tags
 
 The repository's tag rulesets keep a release tag from being moved or deleted, with no bypass, and
 let only maintainers create one. Anyone with admin access to the repository can still edit or
@@ -125,10 +131,10 @@ A flagged rule can become strict once it meets all three conditions:
   the threshold, so the threshold alone says nothing about it.
 
 `python tools/measure.py --check` fails a strict rule that lacks the evidence the third condition
-asks for, and a strict rule the test set cannot measure. It fails none of the 17 rules that were
-strict before release 0.9.0 added the third condition and are strict still. Three of the 17 are
-ones the test set cannot measure, and [precision.md](precision.md#thresholds) lists each
-of the others that lacks the evidence.
+asks for, and a strict rule the test set cannot measure. Seventeen rules are exempt: the rules that
+were strict before release 0.9.0 added the third condition and are strict still. The check fails
+none of them. Three of the 17 are ones the test set cannot measure, and
+[precision.md](precision.md#thresholds) lists each of the others that lacks the evidence.
 
 To promote a rule, change its pattern page's status line, regenerate the table with
 `python tools/measure.py --write`, and name the promotion in the changelog.

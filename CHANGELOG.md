@@ -2,6 +2,61 @@
 
 ## Unreleased
 
+## 0.10.0 (2026-12-04)
+
+Rulings on two calibration references that no model reached, so that a model can be calibrated in
+the technical voice, and two findings from Codex's review of 0.9.0 that change the judge's text. A
+change to the calibration set takes a minor release.
+
+### Calibration
+
+- On 4 December 2026 no model calibrated in the technical voice. Claude Opus 5.5, Sonnet 5.5 and
+  Fable 5.2 failed two passing references: `ce8ea9ad686`, a backend README graded 8, in all five
+  runs, and `cb9faaae8de`, a stream worker's limits graded 9, in four.
+- The owner delegated the ruling, and the maintaining agent ruled both 7. Grade 8 allows one
+  suspect pattern, and each passage has two or more, which its ruling names: steps without
+  articles, "+" and a bare "DB" in the first, and a missing actor, unexplained terms and a slash in
+  the second. The agent ruled after it saw the models' grades. Each ruling also gives the blind
+  second grade, 7 and 8.
+- With the new grades, four of the five runs that failed that day are calibrated: Opus 5.5 at
+  default effort and through `claude -p`, Sonnet 5.5 and Fable 5.2. Opus 5.5 at extra-high effort
+  still is not: 88% of its grades fall on the same side of 8, under the 90% bar.
+- The technical voice keeps 5 scored passing references, the least a voice may have.
+
+### The judge
+
+- `judge score` prints a line under each voice that holds no truth control: its result does not
+  show that the model grades an untrue statement 1. The developer, editorial and interface voices
+  have none yet. This answers Codex's finding 5 by qualifying the result.
+- The rubric's rule for alt text makes the interface voice's distinctions, answering finding 4. An
+  artwork or a photograph is described. An image that is a link's or a button's only content names
+  the action, and an image beside its label, or one that only decorates, takes empty alt text.
+- The precision page counts the agent's rulings on disputed grades apart from its ruling on a grade
+  that no second grade disputed.
+
+### The review bot
+
+- The 6529 review bot has had a `language` kind since 4 December 2026, from its pull request 436. It
+  posts the judge's review as a comment and sets no commit status. `docs/judge-integration.md`, the
+  judge's README and `SECURITY.md` now say so, where they called the kind a proposal. No repository
+  has turned it on yet.
+
+### This repository's own pages
+
+- Before grading, Claude Opus 5.5 calibrated in the technical voice on this release's prompt.
+- The four pages this release changed most were graded in two rounds, three runs each.
+  - `docs/releasing.md` reaches a median of 8.
+  - `README.md`, `judge/README.md` and `docs/precision.md` stay at 7. No run found an untrue
+    statement.
+  - The lines the last round named are fixed, and the fixes were not graded again.
+- The pull request for this release gives every grade.
+
+### Still to come
+
+- Graded calibration cases for a decorative image and an image-only link, the rest of finding 4.
+- Truth controls for the developer, editorial and interface voices, the fuller fix for finding 5.
+- The test-set pair whose only change is a line wrap, finding 11.
+
 ## 0.9.1 (2026-12-04)
 
 Fixes from Codex's final review of 0.9.0, before 6529 Writer is offered to other repositories:

@@ -8,13 +8,15 @@ check`, finds only what a regular expression can find. The judge also grades whe
 true, whether a claim overstates and whether a label reads like a museum's. It grades a text from 1
 to 10. A text passes at 8, and an untrue statement caps it at 1.
 
-6529 Writer ships the judge's files and three commands: `judge prompt` builds a prompt for a text,
-`judge calibration` builds the calibration prompt, and `judge score` scores a model's grades against
-the calibration set. The commands call no model. A person, an agent or a CI job sends the prompt to
-a model, and someone checks the facts the answer rests on. [A
-proposal](../docs/judge-integration.md) describes running the judge in the 6529 review bot on every
-pull request. The rubric, the prompt and the calibration set change only in a 6529 Writer release,
-so a repository that pins a release pins those files too. Rubric 1.0 ships with 6529 Writer 0.9.1.
+The install that gives you the checker also gives you the judge's files and three commands: `judge
+prompt` builds a prompt for a text, `judge calibration` builds the calibration prompt, and `judge
+score` scores a model's grades against the calibration set. The commands call no model. A person, an
+agent or a CI job sends the prompt to a model, and the same person or agent checks the facts the
+answer rests on. The 6529 review bot can grade a repository's pull requests with the judge once the
+repository turns on the bot's `language` review; [the proposal it started
+from](../docs/judge-integration.md) gives the design. The rubric, the prompt and the calibration set
+change only in a 6529 Writer release, so a repository that pins a release pins those files too.
+Rubric 1.0 ships with 6529 Writer 0.10.0.
 
 ## Build a prompt for a text
 
@@ -53,9 +55,8 @@ you rely on a model as the judge, check it in each voice you grade:
 
 2. Send `calibration-prompt.md` to the model in a fresh session.
 3. Save its answer as `grades.jsonl`, one line per passage, such as
-   `{"id": "c0123456789", "grade": 6}`. Keep a code fence around the lines if the answer has one:
-   `judge score` skips blank lines and code-fence lines. Delete any other line, because a line that
-   lacks `id` or `grade` makes the file malformed.
+   `{"id": "c0123456789", "grade": 6}`. `judge score` skips blank lines and code-fence lines, so a
+   fence around the grades can stay; any other line makes the file malformed.
 4. Score the answer:
 
    ```bash
@@ -74,8 +75,11 @@ calibrated
 
 Each voice's line gives the mean distance from the reference grades and the share of passages on the
 same side of the pass mark. Then it gives the share of passing references the model passed, and of
-failing references it failed. Below those lines the command names each [truth
-control](#what-the-calibration-set-holds-and-who-graded-it) that the model did not grade 1. Then it
+failing references it failed. A voice with no [truth
+control](#what-the-calibration-set-holds-and-who-graded-it) gets a line under it saying so. The
+developer, editorial and interface voices have none yet. Their result does not show that the model
+grades an untrue statement 1. Below those lines the command names each truth control that the
+model did not grade 1. Then it
 names every passage the model put on the other side of 8, however many there are. When there are
 fewer than ten, the other passages the model graded differently follow, furthest from their
 reference grade first, up to ten lines in all. It prints no total over all voices.
@@ -110,7 +114,7 @@ GitHub, and its grades and rulings carry the project's name, "6529 Writer", in `
 | curatorial | 42 | 1 to 9 | 36 | 6 | The language judge, in its reviews of Museum pull requests on 2026-11-29; 12 by the owner's ruling, 1 by the maintaining agent's |
 | developer | 23 | 3 to 10 | 18 | 5 | The maintaining agent, on rubric 1.0; 3 by the owner's ruling, 2 by the agent's |
 | solidity | 22 | 1 to 9 | 18 | 4 | The maintaining agent, on rubric 1.0; 1 by the agent's ruling |
-| technical | 20 | 1 to 9 | 17 | 3 | The maintaining agent, on rubric 1.0; 2 by the owner's ruling, 3 by the agent's |
+| technical | 20 | 1 to 9 | 17 | 3 | The maintaining agent, on rubric 1.0; 2 by the owner's ruling, 4 by the agent's |
 | interface | 22 | 2 to 9 | 18 | 4 | The maintaining agent, on rubric 1.0; 2 by the owner's ruling, 1 by the agent's |
 | editorial | 20 | 3 to 9 | 17 | 3 | The maintaining agent, on rubric 1.0; 3 by the owner's ruling, 3 by the agent's |
 
@@ -146,7 +150,13 @@ each passage with its context, and never the earlier grade. The two agents' grad
 point of the first grade on 79 of the 82 and on the same side of 8 on 74. The third agent's were
 within one point on all 16 and on the same side of 8 on 14.
 
-Every passage in release 0.9.1 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
+Two technical references are graded 7 by ruling: the README of a backend loop that finds new NFTs
+(`ce8ea9ad686`), first graded 8, and a stream worker's statement of its limits (`cb9faaae8de`),
+first graded 9. Each has more suspect patterns than grade 8 allows. Each ruling names them and
+gives the blind second grade, 7 and 8. The maintaining agent made both rulings under the owner's
+delegation, after every model it tried failed both passages.
+
+Every passage in release 0.10.0 is agreed. Each ruling in `calibration/rulings.jsonl` gives the
 grade, who ruled and the evidence. No person has reviewed the maintaining agent's rulings, or its
 grades on the passages the owner did not rule on.
 
@@ -167,10 +177,11 @@ calibrated model must give it 1. There are four:
 `tools/build_calibration.py` builds the curatorial passages from the judge's reviews. It takes the
 passages the judge quoted and graded 2 to 7 and, as passing texts, the shortest whole pages the
 judge graded 8 or 9. It leaves out all 17 passages the judge graded 1. For 14 of them, the grade
-rests on a record, a page or a video the set does not hold. The judge's reasons for the other 3 name
-a placeholder the passage itself shows. Three curatorial passages in the set are graded 1, each
-by a ruling. Two are truth controls. The third has no context, so it is scored but is not a truth
-control: its grade rests on three `[fact: ...]` placeholders the passage itself shows.
+rests on a record, a page or a video the set does not hold. The other 3 are graded 1 for a
+placeholder the passage itself shows, and the builder leaves them out with every other passage
+graded 1. Three curatorial passages in the set are graded 1, each by a ruling. Two are truth
+controls. The third has no context, so it is scored but is not a truth control: its grade rests on
+three `[fact: ...]` placeholders the passage itself shows.
 
 Prompt examples are passages marked `example`. They are never scored, so a model is not graded on
 a passage its prompt already showed it.

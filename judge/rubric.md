@@ -1,7 +1,7 @@
 # The language rubric
 
 Rubric 1.0 is the one scale, from 1 to 10, on which the language judge grades a public text in a
-6529 repository. A text passes at 8. It ships with 6529 Writer 0.9.1, and its scale, caps and pass
+6529 repository. A text passes at 8. It ships with 6529 Writer 0.10.0, and its scale, caps and pass
 mark are unchanged since 6529 Writer 0.1.0. A person, an agent or a CI job runs the judge with the
 prompt that `6529-writer judge prompt` builds.
 
@@ -97,8 +97,11 @@ These come from the Museum's rubric and hold in every voice that has the string.
 - Navigation and buttons: the destination or the action. Never "Explore", "Discover", "Learn
   more" or "Click here".
 - Status words: the product's fixed set, never a sentence.
-- Alt text: what a sighted visitor sees, in up to about 250 characters, starting with the kind of
-  image. No interpretation and no "image of".
+- Alt text depends on what the image is for. An artwork or a photograph: what a sighted visitor
+  sees, in up to about 250 characters, starting with the kind of image, with no interpretation and
+  no "image of". An image that is the only content of a link or a button: the action it takes. An
+  image beside visible text in the same link or button, or one that only decorates: empty alt text
+  (`alt=""`), which is correct, not missing.
 
 ## How to grade
 

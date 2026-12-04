@@ -1,11 +1,11 @@
 # 6529 Writer
 
-6529 Writer is a toolkit that checks and grades the text in 6529's repositories, and in any other
-repository that wants to use it. Language models write a growing share of that text: documentation,
-interface strings, commit messages, and the 6529 Network Museum's labels and essays. In
-6529seize-frontend, none of the 168 merge commits before June 2026 brings in a branch named for
-Codex or Claude, and 384 of the 463 in November 2026 do. Text that language models write fails in
-predictable ways:
+6529 Writer is a toolkit that checks the text in 6529's repositories, and in any other repository
+that wants to use it, and builds the prompts a language model grades that text with. Language models
+write a growing share of that text: documentation, interface strings, commit messages, and the 6529
+Network Museum's labels and essays. On 6529seize-frontend's main branch, none of the 168 merge
+commits before June 2026 brings in a branch named for Codex or Claude, and 384 of the 463 in
+November 2026 do. Text that language models write fails in predictable ways:
 
 - words that sound like facts and claim nothing, such as "robust" and "seamless";
 - notes about how the work was done, such as "after two review rounds" or which agent built what,
@@ -16,12 +16,14 @@ predictable ways:
 - sentence shapes that stand in for content: "not just X, but Y", lists of three, and a first line
   that describes the page instead of its subject.
 
-Each repository writes its own instructions against these faults, in files such as `AGENTS.md` and
-its agents' skills, and the sets differ in what they catch.
+Each repository kept its own instructions against these faults, in files such as `AGENTS.md` and
+its agents' skills: 6529-provenance had a writing guide of its own, and 6529seize-frontend spread
+its rules over five files. 6529 Writer replaces those instructions with one set that every
+repository shares.
 
-6529 Writer has its own release cycle, so its rules and tools change without waiting on any one
-repository, with feedback from the writers and editors who use it. A repository pins one release,
-so its CI, its writers and its agents work to the same rules.
+6529 Writer has its own release cycle, apart from any repository's. Its rules and tools change with
+feedback from the writers and editors who use it. A repository pins one
+release, so its CI, its writers and its agents work to the same rules.
 
 The toolkit has two parts, and both read one [guide](guide/core.md) that sets the rules for
 six kinds of text:
@@ -30,12 +32,12 @@ six kinds of text:
   can find, such as the words and the IDs above. It runs in CI on the lines a pull request changes:
   a strict rule fails the pull request, and a flagged rule prints a note for the author.
 - The [language judge](judge/README.md) is a language model that grades text with the prompts 6529
-  Writer ships.
-  It covers what no regular expression can find: whether a sentence is true, whether a claim
-  overstates, and whether a page leads with what its reader needs. It grades a text from 1 to 10,
-  passes it at 8 and caps it at 1 for an untrue statement. 6529 Writer calls no model itself. A
-  person, an agent or a CI job sends the judge's prompt to a model the repository chooses, once
-  that model passes a calibration test on graded examples.
+  Writer ships. It covers what no regular expression can find: whether a sentence agrees with the
+  records its prompt holds, whether a claim overstates, and whether a page leads with what its
+  reader needs. It grades a text from 1 to 10, passes it at 8 and caps it at 1 for an untrue
+  statement. 6529 Writer calls no model itself. A person, an agent or a CI job sends the judge's
+  prompt to a model the repository chooses, once that model passes a calibration test on graded
+  examples.
 
 ## The voices
 
@@ -56,11 +58,11 @@ in it as one Markdown text, for a person or an agent to read.
 
 ## Run the checker and the judge
 
-One command installs both. It needs Python 3.10 or later, pip and git, and installs no other
-package. The checker also uses git to find the lines a change made.
+One command installs the checker and the judge's commands. It needs Python 3.10 or later, pip and
+git, and installs no other package. The checker also uses git to find the lines a change made.
 
 ```bash
-pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.1"
+pip install "git+https://github.com/6529-Collections/6529-writer@v0.10.0"
 ```
 
 ### Run the checker
@@ -107,12 +109,13 @@ pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.1"
 The judge's commands build prompts, and a model answers them. Send each prompt to the model in a
 fresh session, so that nothing from earlier work sways the grade, in one of two ways:
 
-- In a chat app, start a new chat, attach the prompt file and save the answer.
+- In a chat app, start a new chat, attach the prompt file and save the answer to a file, as steps
+  2 and 5 name it.
 - From the command line, give the prompt file to an agent run with no tools, such as Claude Code,
   as steps 2 and 5 show. `--bare` keeps the repository's `CLAUDE.md`, memory and hooks out of the
-  session, and with it Claude Code signs in only with an `ANTHROPIC_API_KEY`. Without that key, use
-  a chat app: without `--bare`, Claude Code reads those files and runs those hooks, so the session
-  is not fresh.
+  session. With `--bare`, Claude Code signs in only with an `ANTHROPIC_API_KEY`. Without that key,
+  use a chat app: Claude Code without `--bare` reads those files and runs those hooks, so its
+  session is not fresh.
 
 Name the same model, in place of `MODEL`, for the calibration and for every grade after it. A
 calibration holds only for the model and the release it scored.
@@ -139,10 +142,10 @@ calibration holds only for the model and the release it scored.
    6529-writer judge score grades.jsonl --voice technical
    ```
 
-   The model is calibrated in that voice when the last line reads `calibrated` and the command
-   exits 0. Otherwise the last line starts `not calibrated`, and the lines above it name the
-   passages the model graded on the wrong side of 8. Repeat steps 1 to 3 for each voice you grade,
-   and again when you change the model or the 6529 Writer release.
+   The model is calibrated in that voice when the last line reads `calibrated` and the command exits
+   0. Otherwise the last line starts `not calibrated`, and the lines above it name the passages the
+   model graded on the wrong side of 8. Then use another model. Repeat steps 1 to 3 for each voice
+   you grade, and again when you change the model or the 6529 Writer release.
 
 4. Build the grading prompt for the text. For each record the text must agree with, add
    `--source` and the record's path, such as `--source records/lot.json`:
@@ -161,8 +164,10 @@ calibration holds only for the model and the release it scored.
    grades each text, quotes each passage below 8 with a replacement, and ends with the grades as
    one JSON object.
 
-6. Check each fact the answer relies on against the code or the record. A replacement with a
-   `[fact: ...]` mark passes only once a person fills the mark from the record.
+6. Runs of one model grade the same text differently, so send the prompt three times, each in a
+   fresh session, and take the median grade. Check each fact the answer relies on against the
+   code or the record. A replacement with a `[fact: ...]` mark passes only once a person fills the
+   mark from the record.
 
 ## Adopt it in a repository
 
@@ -173,14 +178,21 @@ calibration holds only for the model and the release it scored.
    { "default_voice": "technical" }
    ```
 
-   Map the other kinds of text to their voices. This example maps 6529seize-frontend's English
-   message catalogs, which hold interface strings, and the Museum's public pages, which are
-   curatorial. 6529seize-frontend keeps the `json` line, and the Museum keeps the `voices` line:
+   Map the other kinds of text to their voices. A config for 6529seize-frontend would map its
+   English message catalogs, which hold interface strings:
 
    ```json
    {
      "default_voice": "technical",
-     "json": [{ "files": ["i18n/messages/*.en-US.json"], "fields": { "*": "interface" } }],
+     "json": [{ "files": ["i18n/messages/*.en-US.json"], "fields": { "*": "interface" } }]
+   }
+   ```
+
+   A config for the 6529 Network Museum would map its public pages, which are curatorial:
+
+   ```json
+   {
+     "default_voice": "technical",
      "voices": { "records/**/public/**": "curatorial" }
    }
    ```
@@ -200,7 +212,7 @@ calibration holds only for the model and the release it scored.
      contents: read
    jobs:
      writing:
-       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.9.1
+       uses: 6529-Collections/6529-writer/.github/workflows/writing.yml@v0.10.0
    ```
 
    It checks the lines the pull request changes. Strict hits fail the job and show as errors on
@@ -222,12 +234,12 @@ calibration holds only for the model and the release it scored.
    [skill](skills/6529-writer/SKILL.md).
 
 5. Run `6529-writer check` once on every page. Fix what it finds, and opt out only where a rule is
-   wrong for the line, with the reason. In `changed` mode, the workflow's default, a strict rule
-   fails no page that a pull request leaves alone, so this step can wait. It can still fail a pull
-   request for a fault the pull request did not write. Most hits count when any line they span
-   changed, so a hit on a whole paragraph can fail an edit to one of its lines. Where a change only
-   removes lines, the lines on either side of the gap count as changed
-   ([docs/ci.md](docs/ci.md#changed-lines-only)).
+   wrong for the line, with the reason. The workflow checks only the lines a pull request changes by
+   default, its `changed` mode, so a strict rule fails no page that a pull request leaves alone, so
+   this step can wait. A strict rule can still fail a pull request for a fault the pull request did
+   not write. Most hits count when any line they span changed, so a hit on a whole paragraph can
+   fail an edit to one of its lines. Where a change only removes lines, the lines on either side of
+   the gap count as changed ([docs/ci.md](docs/ci.md#changed-lines-only)).
 
 To move to a later release, change the tag in the workflow, the install line and the pre-commit
 `rev`, and read the [changelog](CHANGELOG.md): a release that makes a rule strict says so.
@@ -279,12 +291,13 @@ check, and a changed-lines check when the change touches its line.
 
 ## How the rules are measured
 
-The checker's rules are measured on a test set of 2,300 passages from 6529's own history.
+The checker's rules are measured on a test set of 2,300 passages, all but 4 of them from 6529's own
+history.
 
 612 of them come from strong sources. They are the passages the language judge quoted from Museum
 pull requests, its replacements for them, the pages it graded, the paragraphs the 6529 Provenance
-repositories rewrote for these rules, and 4 hand-made cases. Of the 224 quoted passages, the judge
-failed 221 and passed 3.
+repositories rewrote for these rules, and 4 hand-made cases. The judge quoted 224 passages in its
+reviews: it failed 221 of them and passed the other 3.
 
 The other 1,688 are text rewritten for other reasons in 6529seize-frontend, 6529seize-backend and
 6529-stream. They are Markdown paragraphs, interface and Museum site strings, and 1,029 code
@@ -300,11 +313,11 @@ agreement with each passage's label. They do not show whether each hit is right.
 repository's config, a commit message or a whole file, which the set does not hold, and the table
 marks them "not measured".
 
-At most 10% of a strict rule's hits may land on text labeled as passing, unless an adjudication
-found the fault there. A new rule ships flagged. To become strict it also needs at least 10 hits in
-the strong sources, on passages from at least 3 different pages or pull requests. It must stay quiet
-on at least 5 passing passages in its voices, and run on real pull requests for a release
-([docs/releasing.md](docs/releasing.md#promoting-a-rule)).
+At most 10% of a strict rule's hits may land on text labeled as passing, unless a ruling recorded in
+the test set, an adjudication, found the fault there. A new rule ships flagged. To become strict it
+also needs at least 10 hits in the strong sources, on passages from at least 3 different pages or
+pull requests. It must stay quiet on at least 5 passing passages in its voices, and run on real pull
+requests for a release ([docs/releasing.md](docs/releasing.md#promoting-a-rule)).
 
 ## Layout
 
@@ -330,9 +343,10 @@ To improve 6529 Writer, you can:
 - shape a voice: change what a voice asks of its text, or propose a voice for a kind of text that no
   voice covers;
 - grade text: give a second grade to a calibration passage, or add a passage from a public
-  repository with its grade and the reason. A grade that a second grader disputes waits for a ruling
-  by the owner, or by the maintaining agent where the owner has delegated it, and the calibration
-  set changes in the next release;
+  repository with its grade and the reason. A grade that a second grader disputes waits for a
+  ruling. The owner, punk6529, rules, or the maintaining agent, the Claude agent that keeps this
+  repository, where the owner has delegated the ruling. The calibration set changes in the next
+  release;
 - improve a rule, the checker or the judge's prompt, with the rule's tests and the precision table.
 
 Agree on a rule change or a new voice in its issue before you open a pull request, and follow the
@@ -340,7 +354,7 @@ review and merge rules in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Status
 
-Release 0.9.1 is the current release, and the [changelog](CHANGELOG.md) lists what each release
+Release 0.10.0 is the current release, and the [changelog](CHANGELOG.md) lists what each release
 changed.
 
 ## License
