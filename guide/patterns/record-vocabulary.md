@@ -27,5 +27,6 @@ The checker matches:
 
 It leaves "API" alone, which the Museum's sources pages name when they say how a fact was read. It
 also leaves a handle after "@", and a capitalized word inside a name: after a plain word, and next
-to another capitalized word, as in "XML Schema". A field label in bold, such as "**Record type:**",
-is still a hit.
+to another capitalized word, as in "XML Schema". The capital of a sentence's first word does not
+count, so "The Record Type identifies the stored field" is a hit, and so is a field label in bold,
+such as "**Record type:**".
