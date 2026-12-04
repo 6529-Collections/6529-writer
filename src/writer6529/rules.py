@@ -462,6 +462,20 @@ def _keep(rule: str, m: re.Match[str], text: str, ctx: Context) -> bool:
             return False
     if rule == "record-vocabulary" and word == "``" and ctx.voice == "interface":
         return False
+    if rule == "record-vocabulary" and text[:m.start()].endswith("@"):
+        # A platform handle, not a field name: "Pete Burkeet on Instagram (@pete_burkeet)" (#30).
+        return False
+    if rule == "record-vocabulary" and re.fullmatch(r"[A-Z][a-z]+( [A-Za-z]+)*", word):
+        # A capitalized word inside a name: "The Coercive Projection Theorem" (#30), "the LIDO 1.1
+        # XML Schema". It follows a plain word and touches another capitalized word. A field label
+        # stays a hit: "**Record type:**", "- **Payload SHA-256:**".
+        # The word before counts only when it is not the sentence's first word: in "The Record
+        # Type identifies the stored field", "The" is capitalized because it opens the sentence.
+        before = re.search(r"([A-Za-z0-9.]+)[ \t]+$", text[:m.start()])
+        after = re.match(r"[ \t]+([A-Z][a-z]+)\b", text[m.end():])
+        named = before and before.group(1)[:1].isupper() and not _sentence_start(text, before.start(1))
+        if before and not _sentence_start(text, m.start()) and (named or after):
+            return False
     if rule == "emdash":
         before, after = text[:m.start()].rstrip(), text[m.end():].strip()
         if before.endswith("|") and after.startswith("|"):

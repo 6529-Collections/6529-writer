@@ -125,6 +125,11 @@ class Exclaim(Case):
         self.hit("exclaim", "A title that has one: *Take the Key!*\n", SPEC)
         self.clear("exclaim", "A title that has one: *Take the Key!*\n", MUSEUM)
 
+    def test_a_quoted_title_in_alt_text(self):
+        # Issue #29: alt text cannot carry italics, so the guide puts the title in double quotes.
+        self.clear("exclaim", '![Etching by Francisco Goya, "Grande hazaña! Con muertos!"](goya.jpg)\n', ALL)
+        self.hit("exclaim", "![Etching by Francisco Goya, Grande hazaña! Con muertos!](goya.jpg)\n", ALL)
+
 
 class FalseClaim(unittest.TestCase):
     # T39: "and" before a verb starts a predicate of its own.
@@ -259,6 +264,23 @@ class RecordVocabulary(Case):
 
     def test_a_block_of_clay(self):
         self.clear("record-vocabulary", "The work is a block of clay, 40 cm high.\n", ("curatorial",))
+
+    # Issue #30, from published essays.
+    def test_a_platform_handle(self):
+        self.clear("record-vocabulary", "Pete Burkeet on Instagram (@pete_burkeet) posts the stills.\n", ("curatorial",))
+        self.hit("record-vocabulary", "Its status is selected_unminted.\n", ("curatorial",))
+
+    def test_a_word_in_a_capitalized_name(self):
+        self.clear("record-vocabulary", "[63] The Coercive Projection Theorem gives the bound.\n", ("curatorial",))
+        self.hit("record-vocabulary", "The projection lists each work.\n", ("curatorial",))
+        self.hit("record-vocabulary", "Projection records list each work.\n", ("curatorial",))
+        self.clear("record-vocabulary", "The export follows the LIDO 1.1 XML Schema.\n", ("curatorial",))
+        # The capital of a sentence's first word is not a name (CodeRabbit on #31).
+        self.hit("record-vocabulary", "The Record Type identifies the stored field.\n", ("curatorial",))
+        self.clear("record-vocabulary", "The Coercive Projection Theorem gives the bound.\n", ("curatorial",))
+        # A field label in bold is still the record's vocabulary.
+        self.hit("record-vocabulary", "Status: Adopted<br>\n**Record type:** derived publication amendment\n", ("curatorial",))
+        self.hit("record-vocabulary", "- **Payload SHA-256:** 4f2a\n", ("curatorial",))
 
 
 class Refs(Case):
