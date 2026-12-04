@@ -12,6 +12,12 @@ measurement also reads 101 graded passages from the language judge's [calibratio
 set](../testset/README.md#the-calibration-passages): every agreed passage outside the curatorial
 voice, except the commit messages. In all, 1366 fail and 1343 pass.
 
+In the table of sources, `review` holds the passages the judge quoted in its reviews, `replacement`
+the text it wrote in their place, and `page` the whole pages it graded. `git` holds the paragraphs
+that 6529 Provenance commits rewrote for the guide's rules, and `case` the passages added by hand.
+`rewrites`, `strings` and `comments` hold the text other repositories rewrote, `guides` the public
+style guides' examples, and `calibration` the calibration passages.
+
 | Source | Fail | Pass |
 | --- | --- | --- |
 | calibration | 64 | 37 |
@@ -266,8 +272,9 @@ also needs evidence. It needs at least 10 hits in the strong sources, on passage
 voices that it stays quiet on.
 
 A rule that was strict before release 0.9.0 set that bar keeps its status below it. Release 0.9.1
-made two such rules, `slogan-opener` and `opening-caveat`, flagged. Three more, `glossary`,
-`opt-out` and `unreadable`, can hit nothing the set holds. These strict rules fall short of the bar:
+made two such rules flagged, `slogan-opener` and `opening-caveat`, because they failed accurate text
+in pull requests to the 6529 Network Museum. Three strict rules, `glossary`, `opt-out` and
+`unreadable`, can hit nothing the set holds. These strict rules fall short of the bar:
 
 | Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |
 | --- | --- | --- | --- |

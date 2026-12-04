@@ -2,8 +2,9 @@
 
 6529 Writer is a toolkit for the text in 6529's repositories, and in any other repository that wants
 to use it. Language models write a growing share of that text: documentation, interface strings,
-commit messages, and the 6529 Network Museum's labels and essays. Their text fails in predictable
-ways:
+commit messages, and the 6529 Network Museum's labels and essays. In 6529seize-frontend, none of
+the 168 merge commits before June 2026 brings in a branch named for Codex or Claude, and 384 of the
+463 in November 2026 do. Text that language models write fails in predictable ways:
 
 - words that sound like facts and claim nothing, such as "robust" and "seamless";
 - notes about how the work was done, such as "after two review rounds" or which agent built what,
@@ -15,13 +16,13 @@ ways:
   that describes the page instead of its subject.
 
 Each repository writes its own instructions against these faults, in files such as `AGENTS.md` and
-its agents' skills, and the sets differ in what they catch and how well.
+its agents' skills, and the sets differ in what they catch.
 
 6529 Writer has its own release cycle, so its rules and tools improve independently of any one
-repository, with feedback from contributors who write well. A repository pins one release, so its
-CI, its writers and its agents work to the same rules.
+repository, with feedback from the writers and editors who use it. A repository pins one release,
+so its CI, its writers and its agents work to the same rules.
 
-The toolkit has two parts today, and both read one [guide](guide/core.md) that sets the rules for
+The toolkit has two parts, and both read one [guide](guide/core.md) that sets the rules for
 six kinds of text:
 
 - The checker, `6529-writer check`, is a deterministic script. It finds what a regular expression
@@ -107,7 +108,8 @@ fresh session, so that nothing from earlier work sways the grade, in one of two 
 - In a chat app, start a new chat, attach the prompt file and save the answer.
 - From the command line, give the prompt file to an agent run with no tools, such as Claude Code,
   as steps 2 and 5 show. `--bare` keeps the repository's `CLAUDE.md` and hooks out of the session.
-  It signs in only with an `ANTHROPIC_API_KEY`; without that key, leave `--bare` out.
+  With `--bare`, Claude Code signs in only with an `ANTHROPIC_API_KEY`; without that key, leave
+  `--bare` out.
 
 Name the same model, in place of `MODEL`, for the calibration and for every grade after it. A
 calibration holds only for the model and the release it scored.
@@ -156,8 +158,8 @@ calibration holds only for the model and the release it scored.
    grades each text, quotes each passage below 8 with a replacement, and ends with the grades as
    one JSON object.
 
-6. Check the facts the answer rests on. A replacement with a `[fact: ...]` mark passes only once a
-   person fills the mark from the record.
+6. Check each fact the answer relies on against the code or the record. A replacement with a
+   `[fact: ...]` mark passes only once a person fills the mark from the record.
 
 ## Adopt it in a repository
 
@@ -168,9 +170,9 @@ calibration holds only for the model and the release it scored.
    { "default_voice": "technical" }
    ```
 
-   Map the other kinds of text to their voices. This example maps the frontend's English message
-   catalogs, which hold interface strings, and the Museum's public pages, which are curatorial. Each
-   repository keeps the line that fits it:
+   Map the other kinds of text to their voices. This example maps 6529seize-frontend's English
+   message catalogs, which hold interface strings, and the Museum's public pages, which are
+   curatorial. Each repository keeps the line that fits it:
 
    ```json
    {
@@ -290,8 +292,8 @@ catch in the technical, interface, editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
 labeled as passing. For each fault the judge named, it counts the failing passages whose reason
-names the fault, and how many of those passages a rule mapped to that fault hits. The numbers measure agreement with each passage's label. They do not show whether each hit is
-right. Five rules need a repository's config, a commit message or a whole file, which the set does
+names that fault, and how many of them a rule meant for that fault hits. The numbers measure
+agreement with each passage's label. They do not show whether each hit is right. Five rules need a repository's config, a commit message or a whole file, which the set does
 not hold, and the table marks them "not measured".
 
 At most 10% of a strict rule's hits may land on text labeled as passing, unless a recorded ruling
@@ -316,7 +318,7 @@ on at least 5 passing passages in its voices, and run on real pull requests for 
 
 ## Contributing
 
-6529 Writer changes with reports and edits from the people who use it. You can:
+To improve 6529 Writer, you can:
 
 - report a false alarm, a missed fault or an idea for a rule with the issue templates. A maintainer
   adds each confirmed false alarm or missed fault to the test set as a case;

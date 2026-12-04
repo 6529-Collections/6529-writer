@@ -51,11 +51,12 @@ you rely on a model as the judge, check it in each voice you grade:
    6529-writer judge calibration --voice solidity > calibration-prompt.md
    ```
 
-2. Send `calibration-prompt.md` to the model in a fresh session. Save its answer as
-   `grades.jsonl`, one line per passage, such as `{"id": "c0123456789", "grade": 6}`. `judge score`
-   skips blank lines and code-fence lines, so grades pasted with their code fence need no edit.
-   Delete any other line of the answer: a line that lacks `id` or `grade` makes the file malformed.
-3. Score the answer:
+2. Send `calibration-prompt.md` to the model in a fresh session.
+3. Save its answer as `grades.jsonl`, one line per passage, such as
+   `{"id": "c0123456789", "grade": 6}`. Keep a code fence around the lines if the answer has one:
+   `judge score` skips blank lines and code-fence lines. Delete any other line, because a line that
+   lacks `id` or `grade` makes the file malformed.
+4. Score the answer:
 
    ```bash
    6529-writer judge score grades.jsonl --voice solidity
@@ -118,15 +119,15 @@ voices are real texts from public 6529 repositories: commit messages, comments, 
 documentation, site strings, release notes and governance records. The maintaining agent graded 91
 of them on rubric 1.0 on 29 November 2026. On 1 December 2026, for release 0.9.0, it added 16
 more, each picked as an example of passing text so that every voice has at least 5 scored passing
-passages. A third Claude agent, grading blind, failed 2 of the 16. The maintaining agent ruled for
-the blind grade on both, and every voice still has 5 or more.
+passages. A blind second grade, the third review in the table below, failed 2 of the 16, and every
+voice still has at least 5 scored passing passages.
 
 Each passage has a status:
 
 - `agreed`: no second opinion exists, or each one is within one point and on the same side of 8,
   or a ruling settled the passage. An agreed passage is scored, unless it is a prompt example.
-- `disputed`: a second opinion, in `opinions`, differs by two or more or falls on the other side
-  of 8. A disputed passage stays in the file until a ruling settles it, and stays out of the score
+- `disputed`: a second opinion, in the passage's `opinions` list, differs by two or more or falls
+  on the other side of 8. A disputed passage stays in the file until a ruling settles it, and stays out of the score
   and out of the examples.
 
 Second grades came from three reviews:
@@ -165,10 +166,9 @@ calibrated model must give it 1. There are four:
 
 `tools/build_calibration.py` builds the curatorial passages from the judge's reviews. It takes the
 passages the judge quoted and graded 2 to 7 and, as passing texts, the shortest whole pages the
-judge graded 8 or 9. It leaves out all 17 passages the judge graded 1, because a grade of 1 usually
-rests on something outside the passage. For 14 of them, that is a record, a page or a video the set
-does not hold. The judge's reasons for the other 3 name a placeholder the passage itself shows, and
-the builder leaves them out with the rest. Three curatorial passages in the set are graded 1, each
+judge graded 8 or 9. It leaves out all 17 passages the judge graded 1. For 14 of them, the grade
+rests on a record, a page or a video the set does not hold. The judge's reasons for the other 3 name
+a placeholder the passage itself shows, and the builder leaves them out with the rest. Three curatorial passages in the set are graded 1, each
 by a ruling. Two are truth controls. The third has no context, so it is scored but is not a truth
 control: its grade rests on three `[fact: ...]` placeholders the passage itself shows.
 
@@ -182,7 +182,8 @@ A grade in the set is never edited in place. To change one, a person adds a ruli
 the evidence. The owner has also delegated rulings to the maintaining agent, and each of those
 names 6529 Writer in `graded_by`. `tools/build_calibration.py` applies a ruling in the next release,
 and the passage keeps the earlier grade, grader and reason in its `history`. A ruling says how many
-of the passage's opinions it settles, in `opinions`, and can name the grade it replaces, in `prior`.
+of the passage's second opinions it settles, in its own `opinions` field, a count, and can name the
+grade it replaces, in `prior`.
 
 A second opinion goes to `calibration/opinions.jsonl` the same way. When it differs by two or
 more, or falls on the other side of 8, it turns the passage disputed until a ruling settles it.
