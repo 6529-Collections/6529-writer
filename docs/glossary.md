@@ -4,7 +4,7 @@ Use the one name below for each idea in 6529 Writer's pages, code and messages.
 
 | Term | Meaning |
 | --- | --- |
-| 6529 Writer | The writing guide that 6529 repositories share, with its checker and its language judge. It is also the name under which a Claude agent maintains this repository and grades for its owner, punk6529 on GitHub. |
+| 6529 Writer | The writing guide that 6529 repositories share, with its checker and its language judge. |
 | Voice | The kind of text a rule applies to, named for what the text is for: developer, solidity, technical, interface, editorial or curatorial. A repository maps folders and JSON fields to voices. |
 | Core guide | The rules every voice follows, in `guide/core.md`. |
 | Pattern | One fault a reader can see, with its page in `guide/patterns/`, an ID, a status, the voices it runs in and a question for the writer. |
@@ -13,7 +13,7 @@ Use the one name below for each idea in 6529 Writer's pages, code and messages.
 | Flagged | A rule that prints a hit for a person to read and fails nothing, unless a repository raises it to strict. |
 | Judge only | A pattern no rule can find; the language judge grades it. |
 | Hit | One place a rule matched, with its file, line and rule. |
-| Opt-out | An HTML comment that keeps text a rule hits, naming the rule and the reason. Inside a paragraph, a list item or a table row it covers that one; on lines of its own it covers the next. |
+| Opt-out | An HTML comment that keeps text a rule hits, naming the rule and the reason. Inside a paragraph, a list item or a table row, it covers that one; on lines of its own, it covers the block that follows. |
 | Language judge | A language model that grades text on the rubric in `judge/rubric.md`, given the grading prompt in `judge/prompt.md`, the core guide, the voice's page and graded examples from the calibration set. |
 | Grade | The judge's score for a text, from 1 to 10. A text passes at 8. |
 | Cap | The highest grade a text can get with a given fault: 1 for an untrue statement or a placeholder, 3 for a raw internal status or field name, 5 for machine or process text, 7 for a banned pattern. |

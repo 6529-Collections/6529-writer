@@ -1,8 +1,9 @@
 # 6529 Writer
 
-Language models write a growing share of the text in 6529's repositories: documentation, interface
-strings, commit messages, and the 6529 Network Museum's labels and essays. Their text fails in
-predictable ways:
+6529 Writer is a toolkit for the text in 6529's repositories, and in any other repository that wants
+to use it. Language models write a growing share of that text: documentation, interface strings,
+commit messages, and the 6529 Network Museum's labels and essays. Their text fails in predictable
+ways:
 
 - words that sound like facts and claim nothing, such as "robust" and "seamless";
 - notes about how the work was done, such as "after two review rounds" or which agent built what,
@@ -16,11 +17,9 @@ predictable ways:
 Each repository writes its own instructions against these faults, in files such as `AGENTS.md` and
 its agents' skills, and the sets differ in what they catch and how well.
 
-6529 Writer is a toolkit for improving the text that language models write. It is meant for every
-6529 repository, and for any other repository that wants to use it. It has its own release cycle,
-so its rules and tools improve independently of any one repository, with feedback from contributors
-who write well. A repository pins one release, so its CI, its writers and its agents work to the
-same rules.
+6529 Writer has its own release cycle, so its rules and tools improve independently of any one
+repository, with feedback from contributors who write well. A repository pins one release, so its
+CI, its writers and its agents work to the same rules.
 
 The toolkit has two parts today, and both read one [guide](guide/core.md) that sets the rules for
 six kinds of text:
@@ -28,7 +27,7 @@ six kinds of text:
 - The checker, `6529-writer check`, is a deterministic script. It finds what a regular expression
   can find, such as the words and the IDs above. It runs in CI on the lines a pull request changes:
   a strict rule fails the pull request, and a flagged rule prints a note for the author.
-- The [language judge](judge/README.md) is a set of prompts that any language model can grade with.
+- The [language judge](judge/README.md) is a set of prompts that a language model grades text with.
   It covers what no regular expression can find: whether a sentence is true, whether a claim
   overstates, and whether a page leads with what its reader needs. It grades a text from 1 to 10,
   passes it at 8 and caps it at 1 for an untrue statement. 6529 Writer calls no model itself. A
@@ -54,8 +53,8 @@ in it as one Markdown text, for a person or an agent to read.
 
 ## Run the checker and the judge
 
-One command installs both. It needs Python 3.10 or later and pip, and installs no other package.
-The checker also needs git, to find the lines a change made.
+One command installs both. It needs Python 3.10 or later, pip and git, and installs no other
+package. The checker also uses git to find the lines a change made.
 
 ```bash
 pip install "git+https://github.com/6529-Collections/6529-writer@v0.9.1"
@@ -106,9 +105,9 @@ The judge's commands build prompts, and a model answers them. Send each prompt t
 fresh session, so that nothing from earlier work sways the grade, in one of two ways:
 
 - In a chat app, start a new chat, attach the prompt file and save the answer.
-- From the command line, pipe the prompt to an agent run with no tools, such as Claude Code, as
-  steps 2 and 5 show. `--bare` keeps the repository's `CLAUDE.md` and hooks out of the session, and
-  signs in only with an `ANTHROPIC_API_KEY`; without one, leave it out.
+- From the command line, give the prompt file to an agent run with no tools, such as Claude Code,
+  as steps 2 and 5 show. `--bare` keeps the repository's `CLAUDE.md` and hooks out of the session.
+  It signs in only with an `ANTHROPIC_API_KEY`; without that key, leave `--bare` out.
 
 Name the same model, in place of `MODEL`, for the calibration and for every grade after it. A
 calibration holds only for the model and the release it scored.
@@ -126,7 +125,8 @@ calibration holds only for the model and the release it scored.
    ```
 
    The answer gives one line per passage, such as `{"id": "c0123456789", "grade": 6}`. From a chat
-   app, paste it as it came: `judge score` skips code-fence lines.
+   app, paste the grades with their code fence, if they have one: `judge score` skips code-fence
+   lines. Delete any other line of the answer.
 
 3. Score the answer:
 
@@ -135,11 +135,12 @@ calibration holds only for the model and the release it scored.
    ```
 
    The model is calibrated in that voice when the last line reads `calibrated` and the command
-   exits 0. Otherwise the last line starts `not calibrated`. Repeat steps 1 to 3 for each voice you
-   grade, and again when you change the model or the 6529 Writer release.
+   exits 0. Otherwise the last line starts `not calibrated`, and the lines above it name the
+   passages the model graded on the wrong side of 8. Repeat steps 1 to 3 for each voice you grade,
+   and again when you change the model or the 6529 Writer release.
 
-4. Build the grading prompt for the text, with `--source` for each record the text must agree
-   with:
+4. Build the grading prompt for the text. For each record the text must agree with, add
+   `--source` and the record's path, such as `--source records/lot.json`:
 
    ```bash
    6529-writer judge prompt --voice technical docs/setup.md > prompt.md
@@ -157,8 +158,6 @@ calibration holds only for the model and the release it scored.
 
 6. Check the facts the answer rests on. A replacement with a `[fact: ...]` mark passes only once a
    person fills the mark from the record.
-
-[judge/README.md](judge/README.md) explains the calibration set and what the score prints.
 
 ## Adopt it in a repository
 
@@ -241,8 +240,8 @@ To move to a later release, change the tag in the workflow, the install line and
 6529-writer rules [--voice VOICE]                each rule, its status, what it reads and its voices
 6529-writer commit-msg FILE                      a commit message's first line and body
 6529-writer judge prompt --voice VOICE FILE...   the judge's grading prompt for these files
-6529-writer judge calibration                    the calibration test, to check a model before you use it
-6529-writer judge score GRADES                   a model's grades against the calibration set
+6529-writer judge calibration [--voice VOICE]    the calibration test, to check a model before you use it
+6529-writer judge score GRADES [--voice VOICE]   a model's grades against the calibration set
 6529-writer schema                               settings, rules and voices for a JSON editor
 ```
 
@@ -291,8 +290,7 @@ catch in the technical, interface, editorial and developer voices.
 
 [docs/precision.md](docs/precision.md) gives each rule's hits and how many of them landed on text
 labeled as passing. For each fault the judge named, it counts the failing passages whose reason
-names the fault. It also counts how many of those passages at least one rule mapped to that fault
-hits. The numbers measure agreement with each passage's label. They do not show whether each hit is
+names the fault, and how many of those passages a rule mapped to that fault hits. The numbers measure agreement with each passage's label. They do not show whether each hit is
 right. Five rules need a repository's config, a commit message or a whole file, which the set does
 not hold, and the table marks them "not measured".
 
@@ -318,8 +316,7 @@ on at least 5 passing passages in its voices, and run on real pull requests for 
 
 ## Contributing
 
-6529 Writer improves through the people who use it, and most through those who write and edit
-well. You can:
+6529 Writer changes with reports and edits from the people who use it. You can:
 
 - report a false alarm, a missed fault or an idea for a rule with the issue templates. A maintainer
   adds each confirmed false alarm or missed fault to the test set as a case;

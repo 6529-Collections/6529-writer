@@ -5,8 +5,8 @@ description: Write or edit any text in a 6529 repository (docs, READMEs, comment
 
 # 6529 Writer
 
-6529 Writer, the writing guide that 6529 repositories share, applies to every text in this
-repository. Its checker finds the faults a regular expression can find, and its language judge, a
+6529 Writer holds the writing guide, the checker and the language judge that 6529 repositories
+share, and its guide applies to every text in this repository. Its checker finds the faults a regular expression can find, and its language judge, a
 language model, grades the rest. An untrue statement fails a text outright.
 
 ## Before you write

@@ -18,8 +18,8 @@ one under its own heading.
 ## Steps
 
 Only a maintainer can create a release tag, so you need the maintainer role to run these steps. You
-also need a clone of this repository with Python 3.10 or later and git, and the `6529-writer`
-command installed from the clone with `pip install .`. Step 4 needs access to the model that grades
+also need Python 3.10 or later, git, and a clone of this repository with the `6529-writer` command
+installed from it by `pip install .`. Step 4 needs access to the model that grades
 the pages. The commands are written for Bash, such as Git Bash on Windows.
 
 1. On a branch, set the version in `src/writer6529/__init__.py` and in every place a consumer
@@ -98,9 +98,9 @@ the pages. The commands are written for Bash, such as Git Bash on Windows.
       its cause. The causes are a usage, config or git error, or a named file that is missing, that
       the system refuses to read, or that links out of the repository. Fix the cause and run the
       check again.
-   4. Run the `CI` workflow on `main` once more, from the repository's Actions tab. It runs the
-      action from the merged commit, and passes when every job shows a green check. When a job
-      fails, fix the cause on a branch and publish it as the next patch release.
+9. Run the `CI` workflow on `main` once more, from the repository's Actions tab. It runs the
+   action from the merged commit, and passes when every job shows a green check. When a job fails,
+   fix the cause on a branch and publish the fix as the next patch release.
 
 The repository's tag rulesets keep a release tag from being moved or deleted, with no bypass, and
 let only maintainers create one. Anyone with admin access to the repository can still edit or
@@ -124,11 +124,11 @@ A flagged rule can become strict once it meets all three conditions:
   the threshold, so the threshold alone says nothing about it.
 
 `python tools/measure.py --check` fails a strict rule that lacks the evidence the third condition
-asks for, and a strict rule the test set cannot measure. The rules that were already strict when
-release 0.9.0 added the third condition stay strict, except `slogan-opener` and `opening-caveat`,
-which 0.9.1 made flagged. The check fails none of them, either for missing evidence or for being
-unmeasured. Three of these exempt rules are ones the test set cannot measure, and
-[precision.md](precision.md#thresholds) lists each exempt rule that lacks the evidence.
+asks for, and a strict rule the test set cannot measure. It exempts the rules that were strict when
+release 0.9.0 added the third condition and are strict still, and fails none of them for missing
+evidence or for being unmeasured. Three of these exempt rules are ones the test set cannot measure,
+and [precision.md](precision.md#thresholds) lists each exempt rule that lacks the evidence.
+`slogan-opener` and `opening-caveat` were strict then, and release 0.9.1 made them flagged.
 
 To promote a rule, change its pattern page's status line, regenerate the table with
 `python tools/measure.py --write`, and name the promotion in the changelog.

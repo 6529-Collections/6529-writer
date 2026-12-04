@@ -90,7 +90,7 @@ or commits by bots, so reviewers read the sign-off on those.
   approval, with conversations unresolved and after a later push. The first ruleset has no bypass,
   so the required checks still decide. GitHub lists each bypass in the repository's rule insights.
   Maintainers use the bypass only while the team has a single active reviewer, who cannot approve
-  their own pull requests, and resolve each review conversation before they merge.
+  their own pull requests. They resolve each review conversation before they merge.
 
 ## Writing
 

@@ -273,7 +273,7 @@ def render_recall(faults, named, fired, unmatched: int = 0, failing: int = 0) ->
         "## The faults the judge named",
         "",
         *textwrap.wrap(
-            'Each review gives the judge\'s reason for a failing passage, such as "contrast formula; noun pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the rules meant to catch each fault. Caught counts the failing passages where one of those rules hits, and recall is Caught divided by Named. The judge names the faults that lowered a grade most and leaves out smaller ones, so a rule\'s other hits are not counted against it here. Rules that read a whole page, such as `opening`, run on whole pages only, and a review quotes an excerpt, so the faults only those rules catch show a low recall. A fault with no rule is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so the Named column counts a passage once per fault it names and does not sum to the number of passages. Every review in the set is curatorial.',
+            'Every review in the set is curatorial. Each review gives the judge\'s reason for a failing passage, such as "contrast formula; noun pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the rules meant to catch each fault. Caught counts the failing passages where one of those rules hits, and recall is Caught divided by Named. The judge names the faults that lowered a grade most and leaves out smaller ones, so a rule\'s other hits are not counted against it here. Rules that read a whole page, such as `opening`, run on whole pages only, and a review quotes an excerpt, so the faults only those rules catch show a low recall. A fault with no rule is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so the Named column counts a passage once per fault it names and does not sum to the number of passages.',
             width=100, break_long_words=False, break_on_hyphens=False),
         "",
         "| Fault the judge named | Named | Caught | Recall | Rules | Pattern |",
@@ -310,6 +310,8 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
         "test set or the rules to change it; CI fails when it is stale. -->",
         "",
         *textwrap.wrap(
+            f"A rule's label precision is the share of its hits that land on text labeled as failing, or on "
+            f"passing text where a recorded ruling found the rule's fault. "
             f"The [test set](../testset/README.md) holds "
             f"{sum(1 for r in rows if r['source'] not in ('calibration', GUIDE_SOURCE))} passages and "
             f"{sum(1 for r in rows if r['source'] == GUIDE_SOURCE)} examples from public style guides. Of the "
@@ -318,7 +320,8 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
             f"{sum(1 for r in rows if r['source'] in WEAK)} from the `rewrites`, `strings` and "
             f"`comments` sources, which come from commits in other repositories. The measurement also reads "
             f"{sum(1 for r in rows if r['source'] == 'calibration')} graded passages from the language judge's "
-            f"[calibration set](../testset/README.md#the-calibration-passages). In all, "
+            f"[calibration set](../testset/README.md#the-calibration-passages): every agreed passage outside "
+            f"the curatorial voice, except the commit messages. In all, "
             f"{sum(v for (s, l), v in counts.items() if l == 'fail')} fail and "
             f"{sum(v for (s, l), v in counts.items() if l == 'pass')} pass.",
             width=100, break_long_words=False, break_on_hyphens=False),
@@ -345,8 +348,7 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
         "in that column's passages, so they give no precision for it. Passages from one page or pull request",
         "are not independent, so a small count is weak evidence either way.",
         "",
-        "This table and the thresholds read only the strong sources, and the rest appear under",
-        "[Other evidence](#other-evidence). The strong sources are the judge's reviews, replacements and",
+        "The table and the thresholds read only the strong sources: the judge's reviews, replacements and",
         "graded pages, the 6529 Provenance commits that rewrote pages for these rules, and the hand-made",
         "cases.",
         "",
@@ -459,7 +461,8 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
         f"A flagged rule fails nothing; it prints a hit for a person to read. It still costs that person's",
         f"attention, so a flagged rule runs in a voice only while at least {FLAGGED_MIN_PRECISION:.0%} of its hits",
         f"there land on failing text, once it has {FLAGGED_MIN_HITS} hits in that voice. Below that, more of its",
-        f"hits are wrong than right, and the rule's pattern page says the judge grades it in that voice instead.",
+        f"hits land on passing text than on failing text, and the rule's pattern page says the judge grades it",
+        f"in that voice instead.",
         "",
         "A new rule ships flagged. It becomes strict when it clears the strict threshold on this set and has",
         "run on real pull requests for at least one release, in a release whose changelog names the promotion",
@@ -473,10 +476,10 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
     if thin:
         lines += [
             *textwrap.wrap(
-                "Release 0.9.0 set that bar, and the rules that were strict before it stay strict; 0.9.1 "
-                "made two of them, `slogan-opener` and `opening-caveat`, flagged. "
-                "`glossary`, `opt-out` and `unreadable` are strict and the set holds nothing they can hit. "
-                "These measured rules fall short of the bar:",
+                "A rule that was strict before release 0.9.0 set that bar keeps its status below it. "
+                "Release 0.9.1 made two such rules, `slogan-opener` and `opening-caveat`, flagged. "
+                "Three more, `glossary`, `opt-out` and `unreadable`, can hit nothing the set holds. "
+                "These strict rules fall short of the bar:",
                 width=100, break_long_words=False, break_on_hyphens=False),
             "",
             "| Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |",

@@ -22,7 +22,8 @@ so a repository that pins a release pins those files too. Rubric 1.0 ships with 
 6529-writer judge prompt --voice curatorial --source records/accessions/lot.json records/accessions/label.md
 ```
 
-The command prints one Markdown prompt. It holds:
+The command builds the prompt for the text `records/accessions/label.md` in the curatorial voice,
+with `records/accessions/lot.json` as a source. It prints one Markdown prompt, which holds:
 
 - the grading instructions, the rubric and the core guide;
 - the voice page, and for the solidity voice the developer page before it;
@@ -51,8 +52,9 @@ you rely on a model as the judge, check it in each voice you grade:
    ```
 
 2. Send `calibration-prompt.md` to the model in a fresh session. Save its answer as
-   `grades.jsonl`, one line per passage, such as `{"id": "c0123456789", "grade": 6}`. The score
-   skips blank lines and code-fence lines, so an answer pasted from a chat app needs no edit.
+   `grades.jsonl`, one line per passage, such as `{"id": "c0123456789", "grade": 6}`. `judge score`
+   skips blank lines and code-fence lines, so grades pasted with their code fence need no edit.
+   Delete any other line of the answer: a line that lacks `id` or `grade` makes the file malformed.
 3. Score the answer:
 
    ```bash
@@ -98,9 +100,9 @@ Run it again when you change the model or the 6529 Writer release.
 ## What the calibration set holds, and who graded it
 
 Each passage names who graded it in its `graded_by` field. The language judge graded the curatorial
-passages, in its reviews of Museum pull requests. The maintaining agent, a Claude agent that keeps
-this repository for its owner, punk6529 on GitHub, graded the passages of every other voice. Its
-grades and rulings give its name in `graded_by` as "6529 Writer", which is also the project's name.
+passages, in its reviews of Museum pull requests. The maintaining agent graded the passages of
+every other voice. It is the Claude agent that keeps this repository for its owner, punk6529 on
+GitHub, and its grades and rulings carry the project's name, "6529 Writer", in `graded_by`.
 
 | Voice | Passages | Grades | Scored | Prompt examples | Graded by |
 | --- | --- | --- | --- | --- | --- |
@@ -114,9 +116,10 @@ grades and rulings give its name in `graded_by` as "6529 Writer", which is also 
 Each curatorial passage keeps the judge's reasons and replacements. The 107 passages of the other
 voices are real texts from public 6529 repositories: commit messages, comments, errors, NatSpec,
 documentation, site strings, release notes and governance records. The maintaining agent graded 91
-of them on rubric 1.0 on 29 November 2026. For release 0.9.0 it added 16 more on 1 December 2026,
-each picked as an example of passing text, so that every voice has at least 5 scored passing
-passages. A blind second grade later failed 2 of the 16, and every voice still has 5 or more.
+of them on rubric 1.0 on 29 November 2026. On 1 December 2026, for release 0.9.0, it added 16
+more, each picked as an example of passing text so that every voice has at least 5 scored passing
+passages. A third Claude agent, grading blind, failed 2 of the 16. The maintaining agent ruled for
+the blind grade on both, and every voice still has 5 or more.
 
 Each passage has a status:
 
@@ -134,8 +137,9 @@ Second grades came from three reviews:
 | Two Claude agents, blind, on 2026-12-01 | 82 | 8 | The maintaining agent, reviewing its own grades for the owner | The blind grade on 5, the first grade on 2, a grade between the two on 1 |
 | A third Claude agent, blind, on 2026-12-01 | 16 | 2 | The maintaining agent | The blind grade on both |
 
-The two agents graded every passage whose grade was then the maintaining agent's: the 81 of the 91
-that the owner had not ruled on, and the one curatorial passage the agent had ruled on. The third
+The two agents graded the 82 passages that still carried the maintaining agent's grade. They were
+the 81 of the 91 that the owner had not ruled on, and the one curatorial passage the agent had ruled
+on. The third
 graded the 16 passages added for 0.9.0. Each blind grader read the rubric, the prompt, the guide and
 each passage with its context, and never the earlier grade. The two agents' grades were within one
 point of the first grade on 79 of the 82 and on the same side of 8 on 74. The third agent's were
