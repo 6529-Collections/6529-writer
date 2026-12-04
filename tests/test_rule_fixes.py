@@ -275,6 +275,9 @@ class RecordVocabulary(Case):
         self.hit("record-vocabulary", "The projection lists each work.\n", ("curatorial",))
         self.hit("record-vocabulary", "Projection records list each work.\n", ("curatorial",))
         self.clear("record-vocabulary", "The export follows the LIDO 1.1 XML Schema.\n", ("curatorial",))
+        # The capital of a sentence's first word is not a name (CodeRabbit on #31).
+        self.hit("record-vocabulary", "The Record Type identifies the stored field.\n", ("curatorial",))
+        self.clear("record-vocabulary", "The Coercive Projection Theorem gives the bound.\n", ("curatorial",))
         # A field label in bold is still the record's vocabulary.
         self.hit("record-vocabulary", "Status: Adopted<br>\n**Record type:** derived publication amendment\n", ("curatorial",))
         self.hit("record-vocabulary", "- **Payload SHA-256:** 4f2a\n", ("curatorial",))
