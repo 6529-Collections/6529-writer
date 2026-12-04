@@ -79,12 +79,33 @@ its three blockers, and each smaller finding that needs no change to the judge's
 - The skill and the organization ruleset page say that a changed-lines check reports the hits that
   touch a changed line, including the lines on either side of a deletion.
 
+### This repository's own pages
+
+- No model calibrated in the technical voice on 4 December 2026. Claude Opus 5.5 failed three times,
+  once at extra-high effort, and Claude Sonnet 5.5 and Claude Fable 5.2 failed once each. Every run
+  graded the passing reference `ce8ea9ad686` 6 against its 8, and most graded `cb9faaae8de` 7 against
+  its 9, so none kept the 80% of passing references the bar asks. The owner chose to grade this
+  release's pages with Opus 5.5 all the same. It grades about a point stricter than those
+  references.
+- The ten pages this release changed most were graded in three rounds, three runs each. The last
+  round's medians: `CONTRIBUTING.md`, `skills/6529-writer/SKILL.md`, `docs/glossary.md`,
+  `docs/org-ruleset.md`, `guide/core.md` and `judge/README.md` reach 8. `README.md`,
+  `docs/configuration.md` and `docs/precision.md` stay at 7, and the owner chose to ship them.
+  `docs/releasing.md` graded 8, 7 and 7 in its last round, each capped at 1 for a sentence that
+  said the organization ruleset runs the required workflow, which the organization has not created.
+  The sentence is fixed and the page was not graded again. The pull request for this release gives
+  every grade.
+- The README opens with 6529 Writer's name, as the owner chose, and measures its claim that language
+  models write a growing share of 6529's text, from the merge commits of 6529seize-frontend.
+
 ### Waiting for 0.10.0
 
 - The judge's instructions for alt text, which the rubric and the interface voice give differently.
 - Truth controls for the developer, editorial and interface voices, which can be called calibrated
   without one.
 - A test-set pair whose only change is a line wrap, which gives one text both labels.
+- The reference grades of `ce8ea9ad686` and `cb9faaae8de`, which no model reached on 4 December
+  2026, for the owner's ruling.
 
 ## 0.9.0 (2026-12-03)
 
