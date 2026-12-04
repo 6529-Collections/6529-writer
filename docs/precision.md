@@ -118,13 +118,14 @@ cases.
 
 Every review in the set is curatorial. Each review gives the judge's reason for a failing passage,
 such as "contrast formula; noun pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the
-words of those reasons to the rules meant to catch each fault. Caught counts the failing passages
-where one of those rules hits, and recall is Caught divided by Named. The judge names the faults
-that lowered a grade most and leaves out smaller ones, so a rule's other hits are not counted
-against it here. Rules that read a whole page, such as `opening`, run on whole pages only. A review
-quotes an excerpt, so the faults that only those rules catch show a low recall. A fault with no rule
-is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so the
-Named column counts a passage once per fault it names and does not sum to the number of passages.
+words of those reasons to the rules meant to catch each fault. Named counts the failing passages
+whose reason names the fault, Caught counts those where one of its rules hits, and recall is Caught
+divided by Named. The judge names the faults that lowered a grade most and leaves out smaller ones,
+so a rule's other hits are not counted against it here. Rules that read a whole page, such as
+`opening`, run on whole pages only. A review quotes an excerpt, so the faults that only those rules
+catch show a low recall. A fault with no rule is a gap: the judge grades it, and no rule finds it.
+One reason often names several faults, so the Named column counts a passage once per fault it names
+and does not sum to the number of passages.
 
 | Fault the judge named | Named | Caught | Recall | Rules | Pattern |
 | --- | --- | --- | --- | --- | --- |
@@ -171,12 +172,11 @@ and the public style guides' examples, in [Public style guides](#public-style-gu
 them counts toward a threshold.
 
 The maintaining agent, the Claude agent that keeps this repository and signs its grades as "6529
-Writer", graded the 107 calibration passages outside the curatorial voice on rubric 1.0. [The
-judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) records the
-second grades since. Codex graded 20 of them, and the owner ruled on the 10 it disputed. Claude
-agents graded 97 blind, and the maintaining agent ruled on the 10 they disputed. It also ruled on
-one grade that no second grade disputed, after models graded it lower. No person has reviewed the
-agent's rulings, or its grades on the passages the owner did not rule on.
+Writer", graded the 107 calibration passages outside the curatorial voice on rubric 1.0. Codex,
+OpenAI's coding agent, and other Claude agents graded many of them a second time. The owner,
+punk6529, or the maintaining agent ruled on each dispute, as [the judge's
+README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) records. No person has
+reviewed the agent's rulings, or its grades on the passages the owner did not rule on.
 
 The rewritten passages are the `rewrites`, `strings` and `comments` sources. They come from commits
 in other public 6529 repositories whose subject says they improved the writing. They are README and
@@ -270,10 +270,10 @@ also needs evidence. It needs at least 10 hits in the strong sources, on passage
 3 different pages or pull requests. It also needs at least 5 passing passages in its
 voices that it stays quiet on.
 
-The rules that were strict before release 0.9.0 set that bar stay strict, even below it.
-`slogan-opener` and `opening-caveat`, two such rules, are now flagged: they failed accurate text in
-pull requests to the 6529 Network Museum. Three strict rules, `glossary`, `opt-out` and
-`unreadable`, can hit nothing the set holds. These strict rules fall short of the bar:
+A rule that was strict before release 0.9.0 set that bar, and is strict still, keeps its status
+below it. Two rules strict then, `slogan-opener` and `opening-caveat`, are now flagged: they failed
+accurate text in pull requests to the 6529 Network Museum. Three strict rules, `glossary`, `opt-out`
+and `unreadable`, can hit nothing the set holds. These strict rules fall short of the bar:
 
 | Rule | Hits | Pages or pull requests | Passing passages it stays quiet on |
 | --- | --- | --- | --- |

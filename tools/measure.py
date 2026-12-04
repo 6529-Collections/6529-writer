@@ -285,7 +285,7 @@ def render_recall(faults, named, fired, unmatched: int = 0, failing: int = 0) ->
         "## The faults the judge named",
         "",
         *textwrap.wrap(
-            'Every review in the set is curatorial. Each review gives the judge\'s reason for a failing passage, such as "contrast formula; noun pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the rules meant to catch each fault. Caught counts the failing passages where one of those rules hits, and recall is Caught divided by Named. The judge names the faults that lowered a grade most and leaves out smaller ones, so a rule\'s other hits are not counted against it here. Rules that read a whole page, such as `opening`, run on whole pages only. A review quotes an excerpt, so the faults that only those rules catch show a low recall. A fault with no rule is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so the Named column counts a passage once per fault it names and does not sum to the number of passages.',
+            'Every review in the set is curatorial. Each review gives the judge\'s reason for a failing passage, such as "contrast formula; noun pile". [testset/faults.jsonl](../testset/faults.jsonl) maps the words of those reasons to the rules meant to catch each fault. Named counts the failing passages whose reason names the fault, Caught counts those where one of its rules hits, and recall is Caught divided by Named. The judge names the faults that lowered a grade most and leaves out smaller ones, so a rule\'s other hits are not counted against it here. Rules that read a whole page, such as `opening`, run on whole pages only. A review quotes an excerpt, so the faults that only those rules catch show a low recall. A fault with no rule is a gap: the judge grades it, and no rule finds it. One reason often names several faults, so the Named column counts a passage once per fault it names and does not sum to the number of passages.',
             width=100, break_long_words=False, break_on_hyphens=False),
         "",
         "| Fault the judge named | Named | Caught | Recall | Rules | Pattern |",
@@ -407,14 +407,10 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
             *textwrap.wrap(
                 f"The maintaining agent, the Claude agent that keeps this repository and signs its grades as "
                 f"\"6529 Writer\", graded the {sg['passages']} calibration passages outside the curatorial "
-                f"voice on rubric 1.0. [The judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) "
-                f"records the second grades since. Codex graded {sg['codex']} of them, and the owner ruled on "
-                f"the {sg['owner']} it disputed. Claude agents graded {sg['claude']} blind, and the maintaining "
-                f"agent ruled on the {sg['agent']} they disputed. "
-                + ({0: "", 1: "It also ruled on one grade that no second grade disputed, after models graded it lower. "}
-                   .get(sg["agent_later"], f"It also ruled on {sg['agent_later']} grades that no second grade "
-                                           f"disputed, after models graded them lower. "))
-                + f"No person has reviewed the agent's rulings, or its grades on the passages the owner did not "
+                f"voice on rubric 1.0. Codex, OpenAI's coding agent, and other Claude agents graded many of "
+                f"them a second time. The owner, punk6529, or the maintaining agent ruled on each dispute, as "
+                f"[the judge's README](../judge/README.md#what-the-calibration-set-holds-and-who-graded-it) "
+                f"records. No person has reviewed the agent's rulings, or its grades on the passages the owner did not "
                 f"rule on.",
                 width=100, break_long_words=False, break_on_hyphens=False),
             "",
@@ -499,9 +495,10 @@ def render(rows, table, found, problems, recall_lines=(), other=None, ev=None) -
     if thin:
         lines += [
             *textwrap.wrap(
-                "The rules that were strict before release 0.9.0 set that bar stay strict, even below it. "
-                "`slogan-opener` and `opening-caveat`, two such rules, are now flagged: they failed accurate "
-                "text in pull requests to the 6529 Network Museum. Three strict rules, "
+                "A rule that was strict before release 0.9.0 set that bar, and is strict still, keeps its "
+                "status below it. Two rules strict then, `slogan-opener` and `opening-caveat`, are now "
+                "flagged: they failed accurate text in pull requests to the 6529 Network Museum. Three "
+                "strict rules, "
                 "`glossary`, `opt-out` and `unreadable`, can hit nothing the set holds. "
                 "These strict rules fall short of the bar:",
                 width=100, break_long_words=False, break_on_hyphens=False),
