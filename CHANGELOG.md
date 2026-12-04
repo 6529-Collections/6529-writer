@@ -3,8 +3,8 @@
 ## Unreleased
 
 - The curatorial voice links the Museum's two writing standards as they stood before the Museum
-  took out their voice sections on 4 December 2026, and says that 6529 Writer's curatorial voice now
-  holds them.
+  took their voice rules out on 4 December 2026, and says that 6529 Writer's curatorial voice now
+  holds those rules.
 
 ## 0.10.0 (2026-12-04)
 

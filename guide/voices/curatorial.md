@@ -9,8 +9,8 @@ page, for example, says how the 6529 Network voted for a gift. The rules began i
 standards, as they stood until 4 December 2026: section 12, "Editorial voice and style", of the
 [curatorial publication standard](https://github.com/6529-Collections/6529networkmuseum/blob/2e02ba9270eb8a938d8c905d88d5a135da8973ea/docs/curatorial-publication-standard.md), and section 6.3,
 "Editorial voice", of the [public museum experience standard](https://github.com/6529-Collections/6529networkmuseum/blob/2e02ba9270eb8a938d8c905d88d5a135da8973ea/docs/public-museum-experience-standard.md).
-The Museum took those sections out when it adopted 6529 Writer, whose curatorial voice now holds
-them.
+That day the Museum took the voice rules out of both standards, ahead of adopting 6529 Writer,
+whose curatorial voice now holds them.
 The core guide holds where these rules do not override it.
 
 ## Describe only what the work shows, and check it against the media
