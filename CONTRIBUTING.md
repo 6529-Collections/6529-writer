@@ -113,17 +113,12 @@ or commits by bots, so reviewers read the sign-off on those.
   bypass", which has no bypass for anyone, administrators included. A person who can edit this
   repository's rulesets, a repository admin or an organization owner, can still change or remove
   that ruleset.
-- A pull request also needs every review conversation resolved and one approval from a member of
-  the `6529provenance-maintainers` team, the team that maintains the 6529 Provenance repositories.
-  A push after the approval needs a new one. These rules, and the rule that only maintainers update
-  `main`, are in a second ruleset, "main: maintainer review and merge".
-- Only maintainers merge, with a squash merge.
-- GitHub does not let the author of a pull request approve it. The second ruleset lets the
-  maintainers team bypass it through a pull request: a maintainer can then merge without the
-  approval, with conversations unresolved and after a later push. The first ruleset has no bypass,
-  so the required checks still decide. GitHub lists each bypass in the repository's rule insights.
-  Maintainers use the bypass only while the team has a single active reviewer, who cannot approve
-  their own pull requests. They resolve each review conversation before they merge.
+- Only the `6529provenance-maintainers` team can update `main`, through a
+  squash merge. One member can merge their own pull request. A maintainer
+  reviews contributions from others before merging them.
+- Resolve all review conversations before merging. GitHub records the
+  maintainer's permission to update the branch as a bypass. The checks
+  and conversation rules still apply to every merge.
 
 ## Writing
 
