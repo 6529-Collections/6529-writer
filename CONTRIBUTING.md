@@ -113,7 +113,7 @@ or commits by bots, so reviewers read the sign-off on those.
   bypass", which has no bypass for anyone, administrators included. A person who can edit this
   repository's rulesets, a repository admin or an organization owner, can still change or remove
   that ruleset.
-- Only the `6529provenance-maintainers` team can update `main`, through a
+- Only the `6529-maintainers` team can update `main`, through a
   squash merge. One member can merge their own pull request. A maintainer
   reviews contributions from others before merging them.
 - Resolve all review conversations before merging. GitHub records the
