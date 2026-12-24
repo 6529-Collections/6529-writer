@@ -101,6 +101,13 @@ class Contrast(Case):
         # The two-sentence form of "it's not X, it's Y", which the rule reads in every voice.
         self.hit("contrast", "The kiln is not sealed. It is open.\n", SPEC)
 
+    def test_was_never_y_it_was_z_hits_in_every_voice(self):
+        self.hit("contrast", "It was never about the price. It was about the people.\n", ALL)
+        self.hit("contrast", "They were never about the price. They were about the people.\n", ALL)
+
+    def test_was_never_followed_by_action_verb_passes(self):
+        self.clear("contrast", "The card was never listed. It sits in the minter's wallet.\n", ALL)
+
 
 class Drafting(Case):
     # T37.
