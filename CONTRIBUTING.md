@@ -4,6 +4,36 @@
 change here changes what each repository that pins a release is held to when it upgrades, so a
 change to a rule comes with the evidence for it.
 
+## Contributing inference
+
+Before you start, check the [help wanted
+issues](https://github.com/6529-Collections/6529-writer/labels/help%20wanted). If you
+contribute from outside the team, claim an available issue with that label before
+preparing a pull request. Start with
+[`src/writer6529/rules.py`](src/writer6529/rules.py).
+
+### Measure what a writing rule catches and misses
+
+Choose a rule and a voice. Write two original passages that differ in one meaningful
+detail. One contains the fault. The other makes a similar, accurate statement. Ask an
+agent to predict the result before you run the checker.
+
+Report the rule, voice, passages, expected result and actual result. Try another pair in
+a different context before proposing a broader rule. Include both examples in a
+regression test if you change the checker. Leave the calibration grades and release
+history untouched.
+
+You can give an AI agent this starting prompt.
+
+> Check whether a writing rule catches the intended fault without flagging a valid
+> sentence. Identify the relevant source and one counterexample to try. Give me a plan,
+> the expected result and what remains unverified. Use only public material. Do not
+> post, push or take any live action.
+
+Check each suggestion yourself. Share one reproducible example with the revision you
+checked and what you ruled out. Combine duplicate findings before submitting a report.
+Use [SECURITY.md](SECURITY.md) for sensitive reports.
+
 ## Reporting a bug
 
 Report bugs, ideas and documentation problems as
