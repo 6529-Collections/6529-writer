@@ -108,6 +108,13 @@ class Contrast(Case):
     def test_was_never_followed_by_action_verb_passes(self):
         self.clear("contrast", "The card was never listed. It sits in the minter's wallet.\n", ALL)
 
+    def test_a_factual_correction_in_the_past_tense_form_also_hits(self):
+        # A real correction shares the shape, so it matches too. The rule is flagged, not
+        # strict, and the guide's real-correction exception keeps the line once the writer
+        # answers its question.
+        self.hit("contrast",
+                 "The painting was never exhibited in Paris. It was exhibited in Lyon.\n", ALL)
+
 
 class Drafting(Case):
     # T37.
