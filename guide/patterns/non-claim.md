@@ -9,10 +9,10 @@ Ask: What is known, including its limit, said plainly?
 | | Example |
 | --- | --- |
 | Flag | "A Museum curatorial grouping reads seven accessioned Casey Reas works through related computational systems without claiming an artist-defined canonical group." |
-| Better | "Seven works by Casey Reas, given to the Museum in 2026, grouped by the Museum rather than by the artist." |
+| Better | "Seven works by Casey Reas, given to the Museum in 2026. The Museum defined this curatorial grouping." |
 | Keep | "A rights statement that quotes a license's own terms." |
 
-The Flag and Better rows are from the Museum's language rubric.
+The Flag row is from the Museum's language rubric; the Better row is adapted from it.
 
 The checker matches:
 
