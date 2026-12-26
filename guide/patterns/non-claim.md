@@ -2,17 +2,17 @@
 
 > Rule `non-claim` · flagged · curatorial and editorial
 
-"Without claiming an artist-defined canonical group" and "The Museum does not infer" describe the text's caution instead of the work. State what is known; put each limit in the record, next to the fact it limits.
+"Without claiming an artist-defined canonical group" and "The Museum does not infer" describe the text's caution instead of the work. State the limit as a fact about the work; move it to the record only when it is housekeeping a visitor does not need.
 
-Ask: What is known, said plainly?
+Ask: What is known, including its limit, said plainly?
 
 | | Example |
 | --- | --- |
 | Flag | "A Museum curatorial grouping reads seven accessioned Casey Reas works through related computational systems without claiming an artist-defined canonical group." |
-| Better | "Seven works by Casey Reas, given to the Museum in 2026." |
+| Better | "Seven works by Casey Reas, given to the Museum in 2026. The Museum defined this curatorial grouping." |
 | Keep | "A rights statement that quotes a license's own terms." |
 
-The Flag and Better rows are from the Museum's language rubric.
+The Flag row is from the Museum's language rubric; the Better row is adapted from it.
 
 The checker matches:
 
