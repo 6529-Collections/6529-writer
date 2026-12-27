@@ -113,7 +113,7 @@ or commits by bots, so reviewers read the sign-off on those.
   bypass", which has no bypass for anyone, administrators included. A person who can edit this
   repository's rulesets, a repository admin or an organization owner, can still change or remove
   that ruleset.
-- GitHub asks `6529provenance-maintainers` for reviews through
+- GitHub asks `6529-maintainers` for reviews through
   `.github/CODEOWNERS`. The requested review is optional.
 - Only members of `6529-maintainers` can merge into `main`. One member
   can squash and merge their own pull request. For other contributions,
