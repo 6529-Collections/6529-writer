@@ -139,7 +139,8 @@ def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set
         except GitError as e:
             raise GitError(f"no merge base between {base} and HEAD; fetch the full history "
                            f"(fetch-depth: 0) or compare with --since") from e
-    out = _git(root, "diff", "-U0", "--no-color", "--no-ext-diff", "--text", "--find-renames", start)
+    out = _git(root, "diff", "-U0", "--no-color", "--no-ext-diff", "--text", "--find-renames",
+               "--src-prefix=a/", "--dst-prefix=b/", start)
     lines: dict[str, set[int] | None] = {}
     current: str | None = None
     # Split on LF only: str.splitlines also splits on U+2028 and other separators a file name
