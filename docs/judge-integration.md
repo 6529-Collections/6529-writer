@@ -1,6 +1,6 @@
 # Proposal: language review in the 6529 review bot
 
-The 6529 review bot, `6529-Collections/6529reviewbot`, posts reviews on pull requests as 6529bot. A
+The 6529 review bot, `6529-Collections/6529-reviewbot`, posts reviews on pull requests as 6529bot. A
 new review kind, `language`, would have the bot grade the language of a pull request with 6529
 Writer's language judge. The judge is a language model given 6529 Writer's rubric and grading
 prompt. It grades each text from 1 to 10, passes it at 8 and caps it at 1 for an untrue statement
