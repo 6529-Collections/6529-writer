@@ -77,6 +77,33 @@ class Repo(unittest.TestCase):
         return run(self.repo, "check", *args)
 
 
+class MnemonicPrefix(Repo):
+    """The diff flags --diff reads name fixed a/ and b/ prefixes, whatever the user's git config
+    says. With diff.mnemonicPrefix on, git writes w/ in place of b/, and the parser used to look
+    for a file named w/README.md and find no changed file."""
+
+    def test_a_changed_file_is_still_found_with_the_setting_on(self):
+        git(self.repo, "config", "diff.mnemonicPrefix", "true")
+        self.write("README.md", "# Kiln\n\nThe kiln fires the glaze. We leverage a robust tool.\n")
+        self.assertEqual(gitfiles.changed(self.repo, "HEAD")["README.md"], {3})
+        out = self.check("--diff", "HEAD")
+        self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+        self.assertIn("README.md:3: banned", out.stdout)
+
+    def test_lines_between_two_changes_do_not_count_as_changed(self):
+        """diff.interHunkContext merges two nearby hunks into one; the lines between them are then
+        wrongly counted as changed. Only the changed lines may count."""
+        git(self.repo, "config", "diff.interHunkContext", "5")
+        self.write("README.md", "# Kiln\n\nFirst line.\nSecond line.\nThird line.\n"
+                   "Fourth line.\nFifth line.\nThe end.\n")
+        self.commit("r: grow the page")
+        self.write("README.md", "# Kiln\n\nFirst line, changed.\nSecond line.\nThird line.\n"
+                   "Fourth line.\nA robust line.\nThe end.\n")
+        self.assertEqual(gitfiles.changed(self.repo, "HEAD")["README.md"], {3, 7})
+        out = self.check("--diff", "HEAD")
+        self.assertIn("README.md:7: banned", out.stdout)
+
+
 class RemovedLines(Repo):
     """T19: a change that only removes lines touches the lines on both sides of the gap."""
 

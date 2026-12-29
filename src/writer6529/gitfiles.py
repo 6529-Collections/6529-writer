@@ -139,7 +139,13 @@ def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set
         except GitError as e:
             raise GitError(f"no merge base between {base} and HEAD; fetch the full history "
                            f"(fetch-depth: 0) or compare with --since") from e
-    out = _git(root, "diff", "-U0", "--no-color", "--no-ext-diff", "--text", "--find-renames", start)
+    # The parser below reads fixed parts of this output: the b/ prefix of each file name, one
+    # hunk per change, and the file as it is on disk. Pin them here, so a user's git config
+    # (diff.mnemonicPrefix, diff.noprefix, diff.interHunkContext, a textconv filter) cannot
+    # change what the parser sees.
+    out = _git(root, "diff", "-U0", "--no-color", "--no-ext-diff", "--text", "--find-renames",
+               "--src-prefix=a/", "--dst-prefix=b/", "--inter-hunk-context=0", "--no-textconv",
+               start)
     lines: dict[str, set[int] | None] = {}
     current: str | None = None
     # Split on LF only: str.splitlines also splits on U+2028 and other separators a file name
