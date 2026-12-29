@@ -84,6 +84,7 @@ WORD_RULES: list[tuple[str, re.Pattern[str]]] = [
         r"\bnot [^.,;:]{1,40},? but\b|\bneither\b[^.;:]{1,80}\bnor\b|\bwithout implying\b|"
         r", but (it|they|this|that|these|those) (do|does|did|is|are|was|were|can|could)(n.t| not)\b|"
         r"\b(is|was|are|were) not [^.;:]{1,60}\. (it|this|they|that|the work) (is|was|are|were)\b|"
+        r"\b(was|were) never [^.;:]{1,60}\. (it|this|they|that|the work) (was|were)\b|"
         r"\bless [^.,;:]{1,30} than\b|\brather than\b|\bas much as (it|they|she|he) \w+", I)),
     ("nested", re.compile(r"\([^()]*\([^()]*\)[^()]*\)")),
     ("semicolons", re.compile(r"(?<![^;.!?])([^;.!?]*;){3,}")),

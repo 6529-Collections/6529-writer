@@ -101,6 +101,20 @@ class Contrast(Case):
         # The two-sentence form of "it's not X, it's Y", which the rule reads in every voice.
         self.hit("contrast", "The kiln is not sealed. It is open.\n", SPEC)
 
+    def test_was_never_y_it_was_z_hits_in_every_voice(self):
+        self.hit("contrast", "It was never about the price. It was about the people.\n", ALL)
+        self.hit("contrast", "They were never about the price. They were about the people.\n", ALL)
+
+    def test_was_never_followed_by_action_verb_passes(self):
+        self.clear("contrast", "The card was never listed. It sits in the minter's wallet.\n", ALL)
+
+    def test_a_factual_correction_in_the_past_tense_form_also_hits(self):
+        # A real correction shares the shape, so it matches too. The rule is flagged, not
+        # strict, and the guide's real-correction exception keeps the line once the writer
+        # answers its question.
+        self.hit("contrast",
+                 "The painting was never exhibited in Paris. It was exhibited in Lyon.\n", ALL)
+
 
 class Drafting(Case):
     # T37.
