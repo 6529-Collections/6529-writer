@@ -103,6 +103,21 @@ class MnemonicPrefix(Repo):
         out = self.check("--diff", "HEAD")
         self.assertIn("README.md:7: banned", out.stdout)
 
+    def test_converted_text_does_not_move_line_numbers(self):
+        """A textconv filter makes the line numbers belong to the converted text, not to the
+        file. The file on disk is what counts."""
+        git(self.repo, "config", "diff.t2.textconv", "sed 's/First/1st/; 1a converted line'")
+        self.write(".gitattributes", "*.t2 diff=t2\n")
+        self.commit("a: mark the file")
+        self.write("notes.t2", "First line. We leverage a robust tool.\nSecond line.\n")
+        self.commit("r: add the file")
+        self.write("notes.t2", "First line. We leverage a robust tool.\nSecond line, changed.\n")
+        self.assertEqual(gitfiles.changed(self.repo, "HEAD")["notes.t2"], {2})
+        out = self.check("--diff", "HEAD")
+        # The banned word is on disk on line 1, which did not change, so nothing may be reported.
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertNotIn("converted line", out.stdout)
+
 
 class RemovedLines(Repo):
     """T19: a change that only removes lines touches the lines on both sides of the gap."""
