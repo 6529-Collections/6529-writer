@@ -587,6 +587,23 @@ class Command(unittest.TestCase):
         self.assertNotIn("secret", out.stdout)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
+    def test_a_line_that_starts_with_plus_plus_is_not_a_file_header(self):
+        # An added line "++ x" reaches the diff as "+++ x", which reads as a file
+        # header unless the hunk's line count says the hunk still holds content.
+        # The faulty line has to be in a later hunk of the same file: in the first
+        # hunk of a new file the header is read before the parser reaches "+++ x".
+        # (Scenario from jjohndoe8891-bot's review of #50; the earlier one passed
+        # on the unfixed checker.)
+        git(self.repo, "checkout", "-q", "-b", "plusplus")
+        readme = self.repo / "README.md"
+        old = readme.read_text(encoding="utf-8")
+        readme.write_text("```\n++ x\n```\n\n" + old + "\nWe leverage a robust tool.\n", encoding="utf-8")
+        git(self.repo, "commit", "-q", "-am", "p: add")
+        out = self.launch("check", "--diff", "main")
+        self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+        # Line 9 in the seed README: four new lines, then the three seeded ones.
+        self.assertIn("README.md:9: banned", out.stdout)
+
     def test_since_compares_with_the_commit_itself(self):
         before = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout.strip()
         with open(self.repo / "README.md", "a", encoding="utf-8") as f:

@@ -11,6 +11,7 @@ from collections.abc import Collection
 
 ALL = None  # Every line of the file is new.
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+HUNK_LEN = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
 ESCAPES = {"a": "\a", "b": "\b", "t": "\t", "n": "\n", "v": "\v", "f": "\f", "r": "\r", '"': '"', "\\": "\\"}
 
 
@@ -119,6 +120,15 @@ def unquote(path: str) -> str:
     return out.decode("utf-8", errors="replace")
 
 
+def _hunk_length(hunk_header: str) -> int:
+    """How many added and removed lines the hunk header counts: the sums of both
+    counts in "@@ -a,b +c,d @@", where a missing count means one line."""
+    m = HUNK_LEN.match(hunk_header)
+    if not m:
+        return 0
+    return sum(int(c) if c else 1 for c in m.groups())
+
+
 def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set[int] | None]:
     """The lines each file changed: committed, staged and unstaged changes, and every line of a
     new untracked file. Where a change only removes lines, the line before the gap and the line
@@ -148,11 +158,15 @@ def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set
                start)
     lines: dict[str, set[int] | None] = {}
     current: str | None = None
+    # Content lines left in the hunk being read. A line that starts with "+++ " is a
+    # file header only between hunks: inside a hunk it is an added line whose text
+    # starts with "++ ", and the hunk header says how many lines the hunk holds.
+    left = 0
     # Split on LF only: str.splitlines also splits on U+2028 and other separators a file name
     # can hold.
     for line in out.split("\n"):
         line = line.removesuffix("\r")
-        if line.startswith("+++ "):
+        if line.startswith("+++ ") and not left:
             path = unquote(line[4:].rstrip("\t"))
             current = None if path == "/dev/null" else path[2:] if path.startswith("b/") else path
             if current is not None:
@@ -164,6 +178,13 @@ def changed(root: pathlib.Path, base: str, exact: bool = False) -> dict[str, set
                 # A hunk that only removes lines ("+N,0") names the line before the gap, or 0 at
                 # the start of the file.
                 got.update(range(first, first + count) if count else (first, first + 1))
+            # Lines this hunk still holds: added and removed ones (context lines are off with
+            # -U0, and "\ No newline at end of file" follows an added or removed line).
+            left = _hunk_length(line)
+        elif current is not None and left:
+            # A content line of the current hunk: one added ("+") or removed ("-") line.
+            if line[:1] in ("+", "-"):
+                left -= 1
     for rel in _git(root, "ls-files", "-z", "--others", "--exclude-standard").split("\0"):
         if rel:
             lines[rel] = ALL
