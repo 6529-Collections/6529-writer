@@ -20,6 +20,13 @@ MAX = 72
 
 def check_message(message: str, rel: str = "COMMIT_EDITMSG") -> tuple[list[dict], str]:
     """Hits on the first line, and the body as Markdown text for the word rules."""
+    # `git commit -v` and `commit.verbose` append the diff below a scissors line
+    # ("# ------------------------ >8 ------------------------"). The line starts
+    # with `#`, so the comment filter alone would keep the diff as part of the body.
+    # Git cuts the message there before it saves it; the check reads the same message.
+    cut = re.search(r"^#? ?-+ >8 -+$", message, re.M)
+    if cut:
+        message = message[: cut.start()]
     lines = [line for line in message.split("\n") if not line.startswith("#")]
     while lines and not lines[0].strip():
         lines.pop(0)
