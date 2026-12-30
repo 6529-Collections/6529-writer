@@ -166,8 +166,20 @@ def items(lines: list[str]) -> Iterator[tuple[str, Block]]:
         if in_comment is not None:
             in_comment.append((n, stripped))
             if "-->" in stripped:
+                # The text after the closer belongs to the page, not to the comment.
+                after = stripped.split("-->", 1)[1]
+                if after.strip():
+                    tail = (n, after.strip())
+                    block_start = len(block)
+                    block.append(tail)
+                    if block_start == 0:
+                        kind = "prose"
+                    yield "comment", in_comment
+                    in_comment = None
+                    continue
                 yield "comment", in_comment
                 in_comment = None
+                continue
             continue
         expanded = raw.expandtabs(4)
         indent = len(expanded) - len(expanded.lstrip(" "))
