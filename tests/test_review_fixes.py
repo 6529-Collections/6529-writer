@@ -590,20 +590,19 @@ class Command(unittest.TestCase):
     def test_a_line_that_starts_with_plus_plus_is_not_a_file_header(self):
         # An added line "++ x" reaches the diff as "+++ x", which reads as a file
         # header unless the hunk's line count says the hunk still holds content.
+        # The faulty line has to be in a later hunk of the same file: in the first
+        # hunk of a new file the header is read before the parser reaches "+++ x".
+        # (Scenario from jjohndoe8891-bot's review of #50; the earlier one passed
+        # on the unfixed checker.)
         git(self.repo, "checkout", "-q", "-b", "plusplus")
-        (self.repo / "README.md").write_text(
-            "# Notes\n\nThe tool reads files.\n\nIt prints hits.\n\nWe leverage a robust tool.\n", encoding="utf-8")
-        git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-q", "-m", "p: add")
-        # Put an added "++ x" line in the same change, before the faulty line.
-        (self.repo / "notes.md").write_text("# N\n\n```\n++ x\n```\n\nWe leverage a robust tool.\n",
-                                            encoding="utf-8")
-        git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-q", "-m", "p: more")
+        readme = self.repo / "README.md"
+        old = readme.read_text(encoding="utf-8")
+        readme.write_text("```\n++ x\n```\n\n" + old + "\nWe leverage a robust tool.\n", encoding="utf-8")
+        git(self.repo, "commit", "-q", "-am", "p: add")
         out = self.launch("check", "--diff", "main")
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
-        self.assertIn("notes.md:7: banned", out.stdout)
-        self.assertIn("README.md:7: banned", out.stdout)
+        # Line 9 in the seed README: four new lines, then the three seeded ones.
+        self.assertIn("README.md:9: banned", out.stdout)
 
     def test_since_compares_with_the_commit_itself(self):
         before = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout.strip()
