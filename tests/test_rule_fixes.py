@@ -83,6 +83,34 @@ class CommitEmoji(unittest.TestCase):
         found, _ = check_message("kiln: release 1.2.3\n")
         self.assertEqual(found, [])
 
+    def test_the_verbose_diff_is_not_part_of_the_message(self):
+        # Issue #45: `git commit -v` appends the diff below a scissors line.
+        # The message is clean; the banned words are in the changed file.
+        message = (
+            "kiln: notes: add a line\n"
+            "\n"
+            "# Please enter the commit message for your changes. Lines starting\n"
+            "# with '#' will be ignored, and an empty message aborts the commit.\n"
+            "#\n"
+            "# On branch main\n"
+            "# Changes to be committed:\n"
+            "#\tnew file:   a.txt\n"
+            "#\n"
+            "# ------------------------ >8 ------------------------\n"
+            "# Changes to be committed:\n"
+            "#\tnew file:   a.txt\n"
+            "#\n"
+            "diff --git a/a.txt b/a.txt\n"
+            "new file mode 100644\n"
+            "--- /dev/null\n"
+            "+++ b/a.txt\n"
+            "@@ -0,0 +1 @@\n"
+            "+We leverage a robust tool.\n"
+        )
+        found, body = check_message(message)
+        self.assertEqual(found, [])
+        self.assertNotIn("leverage", body)
+
 
 class Contrast(Case):
     # T36.
