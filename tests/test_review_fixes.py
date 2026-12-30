@@ -613,5 +613,13 @@ class Command(unittest.TestCase):
         self.assertIn("file=a%2Cb.md,", out.stdout)
 
 
+class CommentCloseLine(unittest.TestCase):
+    def test_text_after_a_multi_line_comment_is_checked(self):
+        self.assertIn("banned", rules("Text.\n\n<!-- a note\nends here --> We leverage a robust tool.\n"))
+
+    def test_the_same_sentence_on_one_line_is_checked(self):
+        self.assertIn("banned", rules("Text.\n\n<!-- a note ends here --> We leverage a robust tool.\n"))
+
+
 if __name__ == "__main__":
     unittest.main()
