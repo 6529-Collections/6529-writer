@@ -587,6 +587,24 @@ class Command(unittest.TestCase):
         self.assertNotIn("secret", out.stdout)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
+    def test_a_line_that_starts_with_plus_plus_is_not_a_file_header(self):
+        # An added line "++ x" reaches the diff as "+++ x", which reads as a file
+        # header unless the hunk's line count says the hunk still holds content.
+        git(self.repo, "checkout", "-q", "-b", "plusplus")
+        (self.repo / "README.md").write_text(
+            "# Notes\n\nThe tool reads files.\n\nIt prints hits.\n\nWe leverage a robust tool.\n", encoding="utf-8")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "p: add")
+        # Put an added "++ x" line in the same change, before the faulty line.
+        (self.repo / "notes.md").write_text("# N\n\n```\n++ x\n```\n\nWe leverage a robust tool.\n",
+                                            encoding="utf-8")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "p: more")
+        out = self.launch("check", "--diff", "main")
+        self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+        self.assertIn("notes.md:7: banned", out.stdout)
+        self.assertIn("README.md:7: banned", out.stdout)
+
     def test_since_compares_with_the_commit_itself(self):
         before = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout.strip()
         with open(self.repo / "README.md", "a", encoding="utf-8") as f:
